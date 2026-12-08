@@ -1,0 +1,41 @@
+import { Badge } from "@/components/ui/badge";
+
+export function PaginaPendiente({
+  etapa,
+  titulo,
+  resumen,
+  tareas,
+}: {
+  etapa: string;
+  titulo: string;
+  resumen: string;
+  tareas: readonly string[];
+}) {
+  return (
+    <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge className="h-auto min-h-8 px-3 py-1 text-base">Etapa {etapa}</Badge>
+        <Badge
+          variant="outline"
+          className="h-auto min-h-8 border-oro px-3 py-1 text-base text-foreground"
+        >
+          Pendiente
+        </Badge>
+      </div>
+      <h1 className="text-3xl font-bold tracking-tight">{titulo}</h1>
+      <p>{resumen}</p>
+      <section aria-labelledby="tareas-pendientes" className="flex flex-col gap-3">
+        <h2 id="tareas-pendientes" className="text-2xl font-bold">
+          Qué falta hacer
+        </h2>
+        <ul className="flex flex-col gap-3">
+          {tareas.map((tarea) => (
+            <li key={tarea} className="rounded-xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+              {tarea}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  );
+}

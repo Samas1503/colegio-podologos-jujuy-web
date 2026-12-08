@@ -1,0 +1,37 @@
+name: Historia
+description: Trabajo de una etapa, listo para implementar
+title: "feat: "
+body:
+  - type: dropdown
+    id: etapa
+    attributes:
+      label: Etapa
+      options:
+        - "1. Legajos y credencial"
+        - "2. Agenda de turnos"
+        - "3. Portal público"
+        - "4. Historia clínica"
+        - "5. Gestión económica"
+    validations:
+      required: true
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      description: "Como [rol], quiero [acción], para [beneficio]."
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Copiar o enlazar el criterio de la propuesta. No agregar alcance nuevo.
+    validations:
+      required: true
+  - type: checkboxes
+    id: cuidado
+    attributes:
+      label: Cuidado con los datos
+      options:
+        - label: No incluí datos personales, precios ni secretos.
+          required: true

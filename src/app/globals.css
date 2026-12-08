@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-marca: var(--marca);
+  --color-marca-oscura: var(--marca-oscura);
+  --color-oro: var(--oro);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f4f7f4;
+  --foreground: #14241c;
+  --card: #ffffff;
+  --card-foreground: #14241c;
+  --popover: #ffffff;
+  --popover-foreground: #14241c;
+  --primary: #0b5d3b;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f0ea;
+  --secondary-foreground: #06402a;
+  --muted: #e6f0ea;
+  --muted-foreground: #2c4036;
+  --accent: #f7f3e8;
+  --accent-foreground: #06402a;
+  --destructive: #8c1d18;
+  --border: #c5d5cb;
+  --input: #c5d5cb;
+  --ring: #0b5d3b;
+  --marca: #0b5d3b;
+  --marca-oscura: #06402a;
+  --oro: #c9a24a;
+  --chart-1: #0b5d3b;
+  --chart-2: #1f7a4d;
+  --chart-3: #c9a24a;
+  --chart-4: #06402a;
+  --chart-5: #2c4036;
+  --radius: 0.75rem;
+  --sidebar: #06402a;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #c9a24a;
+  --sidebar-primary-foreground: #06402a;
+  --sidebar-accent: #0b5d3b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #0b5d3b;
+  --sidebar-ring: #c9a24a;
+}
+
+/* El sitio sale en claro. Este bloque existe para que un `.dark` accidental
+   no vuelva a la paleta negra de la plantilla. No activar sin una decisión. */
+.dark {
+  --background: #042018;
+  --foreground: #f4f7f4;
+  --card: #06402a;
+  --card-foreground: #f4f7f4;
+  --popover: #06402a;
+  --popover-foreground: #f4f7f4;
+  --primary: #1f7a4d;
+  --primary-foreground: #ffffff;
+  --secondary: #0b5d3b;
+  --secondary-foreground: #ffffff;
+  --muted: #0b5d3b;
+  --muted-foreground: #e6f0ea;
+  --accent: #083524;
+  --accent-foreground: #f7f3e8;
+  --destructive: #ffb4ab;
+  --border: #0b5d3b;
+  --input: #0b5d3b;
+  --ring: #c9a24a;
+  --sidebar: #042018;
+  --sidebar-foreground: #f4f7f4;
+  --sidebar-primary: #c9a24a;
+  --sidebar-primary-foreground: #042018;
+  --sidebar-accent: #0b5d3b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #0b5d3b;
+  --sidebar-ring: #c9a24a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-lg leading-relaxed text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  header :focus-visible,
+  footer :focus-visible,
+  aside :focus-visible {
+    outline-color: var(--oro);
+  }
+}
