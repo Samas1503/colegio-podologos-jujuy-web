@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Preguntas abiertas del proyecto
+    url: https://github.com/Samas1503/colegio-podologos-jujuy-web/blob/main/docs/preguntas-abiertas.md
+    about: Antes de abrir un pedido nuevo, revisar si ya está como punto a definir.

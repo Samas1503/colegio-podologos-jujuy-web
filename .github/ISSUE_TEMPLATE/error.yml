@@ -1,0 +1,32 @@
+name: Error
+description: Algo no funciona como dice la documentación
+title: "fix: "
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasó
+      description: Qué hizo y qué vio. Sin datos de personas reales.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué debería pasar
+      description: Indicar la spec o el criterio de aceptación.
+    validations:
+      required: true
+  - type: input
+    id: donde
+    attributes:
+      label: Dónde
+      placeholder: "Por ejemplo: /reservar en el celular"
+    validations:
+      required: true
+  - type: checkboxes
+    id: cuidado
+    attributes:
+      label: Cuidado con los datos
+      options:
+        - label: No pegué datos personales, precios, secretos ni capturas con información real.
+          required: true

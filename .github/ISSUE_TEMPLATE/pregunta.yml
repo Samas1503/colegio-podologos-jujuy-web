@@ -1,0 +1,24 @@
+name: Pregunta
+description: Algo que la propuesta no cierra y hay que decidir con el Colegio
+title: "pregunta: "
+body:
+  - type: textarea
+    id: pregunta
+    attributes:
+      label: Pregunta
+    validations:
+      required: true
+  - type: textarea
+    id: opciones
+    attributes:
+      label: Qué dicen hoy los documentos
+      description: No proponer un requisito nuevo como si ya estuviera acordado.
+    validations:
+      required: true
+  - type: checkboxes
+    id: registro
+    attributes:
+      label: Registro
+      options:
+        - label: Si se acepta la pregunta, también se agrega a docs/preguntas-abiertas.md.
+          required: true
