@@ -1,6 +1,6 @@
 # Backlog
 
-Trabajo que sale de los criterios de aceptación y de las specs. Nada de esto está hecho. Lo marcado como referencia espera la respuesta de [preguntas abiertas](preguntas-abiertas.md) antes de tratarse como alcance firme.
+Trabajo que sale de los criterios de aceptación y de las specs. Nada de esto está hecho. El detalle implementable está en [docs/specs/](specs/README.md). Lo marcado como referencia espera la respuesta de [preguntas abiertas](preguntas-abiertas.md) antes de tratarse como alcance firme.
 
 ## Etapa 1
 
@@ -9,9 +9,9 @@ Trabajo que sale de los criterios de aceptación y de las specs. Nada de esto es
 - [ ] Carga de las planillas del Colegio y lista de datos contradictorios para revisar con ellos.
 - [ ] Por legajo: documentación presentada y faltante.
 - [ ] Listado de quienes no presentaron.
-- [ ] QR de la credencial que abre `/verificar/[matricula]`.
-- [ ] Verificación pública: solo matrícula y si está habilitada.
-- [ ] El matriculado consulta su legajo y su credencial, con el permiso que se defina.
+- [ ] QR de la credencial que abre `/verificar/[token]` con un token opaco.
+- [ ] Verificación pública: solo nombre, matrícula, habilitación y Colegio.
+- [ ] El profesional matriculado consulta su legajo y su credencial, con el permiso que se defina.
 
 ## Etapa 2
 
@@ -22,9 +22,10 @@ Trabajo que sale de los criterios de aceptación y de las specs. Nada de esto es
 - [ ] El turno queda en el Google Calendar configurado.
 - [ ] Chatbot de WhatsApp para solicitar turnos.
 - [ ] Referencia: elección de profesional y de prestación con duración.
-- [ ] Referencia: tira de días y horarios en mañana y tarde, con baja en tiempo real.
+- [ ] Referencia: tira de días y horarios en mañana y tarde; se actualiza por sondeo y el 409 decide, con canal propio solo si se define PA-2.4.
 - [ ] Referencia: confirmar, reprogramar y cancelar, con aviso al profesional.
 - [ ] Referencia: horarios, bloqueos y reintento del recordatorio.
+- [ ] No mostrar el próximo turno por DNI, porque RN-2.7 del backend lo rechaza por enumeración.
 
 ## Etapa 3
 

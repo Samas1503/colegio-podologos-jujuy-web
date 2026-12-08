@@ -405,7 +405,7 @@ Depende de la etapa 1 porque el padrón refleja habilitación de legajos. Depend
 - PA-3.2: fuente/enlace estructurado de cada norma; mientras tanto el enlace va dentro del Markdown.
 - PA-3.3 / [P-39](../preguntas-abiertas.md): título profesional en el padrón.
 - PA-3.4: imágenes de contenidos.
-- [P-42](../preguntas-abiertas.md): confirmación del reparto navegador/servidor por límite de IP.
+- [P-42](../preguntas-abiertas.md): resuelta el 2026-12-08; verificación, disponibilidad y reserva salen del navegador (PA-0.10 del backend).
 
 ## 15. Desglose de tareas
 

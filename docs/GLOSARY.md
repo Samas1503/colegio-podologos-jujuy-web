@@ -6,9 +6,9 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Colegio.** Colegio de Podólogos de la Provincia de Jujuy, creado en el marco de la Ley 5784/13.
 
-**Matrícula.** Inscripción de un profesional en el Colegio. En la credencial y en la URL de verificación se muestra como un identificador corto, no como el DNI.
+**Matrícula.** Inscripción de un profesional en el Colegio. En la credencial se muestra destacada; no es el DNI ni el token del QR.
 
-**Matriculado.** Podólogo inscripto en el Colegio. En el sistema también se lo llama profesional.
+**Matriculado.** Podólogo inscripto en el Colegio. En la interfaz se lo nombra «profesional matriculado». Su código de rol es `profesional`, igual que en el backend; «matriculado» no es código de rol.
 
 **Habilitado.** Matriculado que puede ejercer. Estar inscripto no alcanza: hubo personas inscriptas que ya no estaban habilitadas. El padrón público muestra solo habilitados.
 
@@ -20,7 +20,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Presidencia, secretaría, tesorería.** Autoridades con tareas distintas. Secretaría y presidencia actualizan el portal. Tesorería lleva legajos y, en la etapa 5, los fondos.
 
-**Credencial.** Carné profesional, personal e intransferible, con un código QR. Hay un frente horizontal, un dorso y una versión vertical. La paleta de este sitio sale de ese diseño.
+**Credencial.** Carné profesional, personal e intransferible, con un código QR. Hay un frente horizontal, un dorso y una versión vertical. La impresa no lleva DNI ni vencimiento; «Activo» ya no aplica y tampoco aplica ningún estado impreso. Sí lleva fecha de emisión y matrícula destacada. La habilitación vigente se consulta por QR.
 
 **Padrón.** Listado público de profesionales habilitados. Tiene que coincidir con el estado del legajo.
 
@@ -40,18 +40,22 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Tenant.** Institución dentro de la API genérica. Este sitio es el tenant del Colegio de Jujuy. Otro colegio sería otro tenant, no otro frontend.
 
+**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `comision`, `profesional` y `paciente`. `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`.
+
 **Route group.** Carpeta de Next.js entre paréntesis, como `(publico)`. Ordena el código y no cambia la URL.
 
 **Design token.** Nombre estable de un valor visual. Por ejemplo, el verde `#0B5D3B` es el token de marca, no un color suelto en cada pantalla.
 
 **Guardia de rol.** Lugar del código que va a exigir un rol. Hoy avisa y no bloquea.
 
-**Proxy.** Archivo `src/proxy.ts` de Next.js 16. Reemplaza al antiguo middleware. En este repo solo marca las zonas protegidas.
+**Proxy de rutas.** Archivo `src/proxy.ts` de Next.js 16. Reemplaza al antiguo middleware y marca las zonas protegidas. No es el proxy de stream.
 
-**DNI.** Documento con el que el paciente se identifica para reservar. No es una cuenta.
+**Proxy de stream.** Route handler del servidor de Next que reenvía SSE de la API sin exponer el token al navegador. Es distinto de `src/proxy.ts`.
 
-**Verificación pública.** Página que responde si una matrícula está habilitada. No muestra el legajo.
+**DNI.** Documento con el que el paciente se identifica para reservar. No es una cuenta ni habilita a consultar turnos ajenos.
 
-**Tiempo real.** Aviso, vía Supabase, de que un horario dejó de estar libre. El canal todavía no está definido por la API.
+**Verificación pública.** Página que responde nombre, matrícula, habilitación y Colegio para el token opaco del QR. No muestra el legajo.
+
+**Tiempo real.** En afecciones, SSE a través del proxy de stream de Next con eventos mínimos y sondeo de respaldo. En disponibilidad de turnos, sondeo y rechazo final 409. Supabase Realtime no aplica; Supabase queda solo para Auth.
 
 **ADR.** Architecture Decision Record. Decisión corta y fechada en `docs/adr/`.

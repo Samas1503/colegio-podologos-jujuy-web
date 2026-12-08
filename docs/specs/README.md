@@ -79,29 +79,26 @@ El QR de la etapa 1 abre `/verificar/[token]` aunque el portal venga después. L
 
 Estas rutas no existen todavía en el mapa del sitio o cambian respecto del esqueleto. Se actualizan al implementar cada etapa.
 
-| Ruta                                      | Cambio                             |
-| ----------------------------------------- | ---------------------------------- |
-| `/ingresar`                               | Nueva                              |
-| `/panel/legajos/nuevo`                    | Nueva                              |
-| `/panel/legajos/[profesionalId]`          | Nueva                              |
-| `/verificar/[token]`                      | Reemplaza `/verificar/[matricula]` |
-| `/panel/portal`                           | Nueva                              |
-| `/cursos/[id]`                            | Nueva                              |
-| `/eventos/[id]`                           | Nueva                              |
-| `/profesional/mis-pacientes/nueva`        | Nueva                              |
-| `/profesional/mis-pacientes/[historiaId]` | Nueva                              |
+| Ruta                                      | Cambio                                  |
+| ----------------------------------------- | --------------------------------------- |
+| `/ingresar`                               | Nueva                                   |
+| `/panel/legajos/nuevo`                    | Nueva                                   |
+| `/panel/legajos/[profesionalId]`          | Nueva                                   |
+| `/verificar/[token]`                      | Reemplaza la verificación por matrícula |
+| `/panel/portal`                           | Nueva                                   |
+| `/cursos/[id]`                            | Nueva                                   |
+| `/eventos/[id]`                           | Nueva                                   |
+| `/profesional/mis-pacientes/nueva`        | Nueva                                   |
+| `/profesional/mis-pacientes/[historiaId]` | Nueva                                   |
 
 ## Inconsistencias encontradas
 
-| Inconsistencia                                                                                                                                                                                                             | Dónde se corrige                  |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `src/lib/api/rutas.ts` e `integracion-api.md` usan rutas borrador que no coinciden con el contrato objetivo (`/v1/auth/sesion`, `/v1/padron`, `/v1/legajos`, disponibilidad, contenidos, finanzas y agenda).               | Etapa 0, T-0.10                   |
-| El frontend borrador usa rol `matriculado`; el backend usa `profesional`.                                                                                                                                                  | Etapa 0, T-0.01                   |
-| `AGENT.md` y `backlog.md` dicen que la verificación muestra solo matrícula y habilitación; la decisión actual muestra nombre, matrícula, habilitación y Colegio. PA-1.3 del backend queda abierta para cerrar ese sentido. | Etapa 1, T-1.16                   |
-| `sistema-de-diseno.md` y `wireframes.md` muestran «Activo» o estado impreso; la credencial definida no lo lleva.                                                                                                           | Etapa 1, T-1.16                   |
-| `--input` actual no llega a 3:1 para borde de control.                                                                                                                                                                     | Etapa 0, T-0.02                   |
-| `ux-reserva-de-turnos.md` propone mostrar el próximo turno por DNI; RN-2.7 del backend lo rechaza por enumeración.                                                                                                         | Etapa 2, T-2.16                   |
-| `integracion-api.md` y `GLOSARY.md` describen tiempo real vía Supabase; ADR 0008 del backend elige Neon y Supabase Realtime no aplica.                                                                                     | Etapa 0, T-0.10 y etapa 2, T-2.16 |
-| El teléfono para WhatsApp sigue siendo decisión de UX del Colegio, aunque el backend ya admite `telefono` E.164 opcional.                                                                                                  | [P-29](../preguntas-abiertas.md)  |
-| El límite por IP del backend obliga a revisar qué llamadas públicas salen del navegador.                                                                                                                                   | [P-42](../preguntas-abiertas.md)  |
-| La API local documenta el mismo puerto que `next dev`.                                                                                                                                                                     | [P-40](../preguntas-abiertas.md)  |
+| Inconsistencia                                                                                                                                                                    | Dónde se corrige                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `src/lib/api/rutas.ts` usa rutas borrador que no coinciden con el contrato objetivo; `integracion-api.md` ya quedó alineado en docs el 2026-12-08.                                | Etapa 0, T-0.10                                       |
+| El frontend borrador usa rol `matriculado`; docs y specs ya usan `profesional`.                                                                                                   | Etapa 0, T-0.01                                       |
+| `--input` actual no llega a 3:1 para borde de control.                                                                                                                            | Etapa 0, T-0.02                                       |
+| `src/lib/supabase/navegador.ts` existe como cliente público del borrador; los docs ya no lo usan para tiempo real y su retiro queda en la etapa 0.                                | Etapa 0, T-0.26                                       |
+| El teléfono para WhatsApp sigue siendo decisión de UX del Colegio, aunque el backend ya admite `telefono` E.164 opcional.                                                         | [P-29](../preguntas-abiertas.md)                      |
+| Resuelta (2026-12-08): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel. | [P-42](../preguntas-abiertas.md), PA-0.10 del backend |
+| La API local documenta el mismo puerto que `next dev`.                                                                                                                            | [P-40](../preguntas-abiertas.md)                      |

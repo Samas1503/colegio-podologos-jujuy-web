@@ -161,7 +161,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 - **Dado** presidencia abre la credencial de un legajo ficticio
 - **Cuando** elige imprimir usando el locator accesible `getByRole('button', { name: 'Imprimir credencial' })`.
 - **Y** la API simulada responde 200 en `GET /v1/profesionales/{profesionalId}/credencial` (`getCredencial`) con `{ id: '<uuid>', nombreCompleto: 'Ana Ejemplo', matricula: 'MP-0000', emitidaEn: '<fecha>', urlVerificacion: 'https://<dominio>/verificar/<token>', fotoUrl: null }`.
-- **Entonces** la vista print tiene páginas de 85 × 55 mm, matrícula destacada y fecha de emisión formateada en la zona del tenant, y no contiene «DNI», «Vence» ni «Activo».
+- **Entonces** la vista print tiene páginas de 85 × 55 mm, matrícula destacada y fecha de emisión formateada en la zona del tenant, y no contiene «DNI», «Vence» ni «Activo»; ese estado impreso ya no aplica.
 - Test e2e: `e2e/etapa-1/credencial.spec.ts › «imprime credencial de 85 por 55 sin datos prohibidos»`.
 
 ### H-1.14 — consultar legajo y credencial propios
@@ -229,7 +229,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 - **RN-1.1.** Solo `habilitado` se muestra como «Habilitado» en verde con texto. `no_habilitado` se muestra «No habilitado»; `pendiente` se muestra «Pendiente de revisión» con advertencia, ícono y texto.
 - **RN-1.2.** La verificación pública muestra únicamente nombre, matrícula, habilitación y Colegio. Nada de documento, teléfono, correo, dirección, foto ni legajo.
 - **RN-1.3.** El QR lleva un token opaco. La matrícula no se usa como token ni como segmento de URL de verificación.
-- **RN-1.4.** La credencial impresa es de 85 × 55 mm, frente y dorso; sin DNI, sin fecha de vencimiento, sin estado «Activo» impreso, con fecha de emisión y matrícula destacada. La habilitación se consulta por QR porque cambia.
+- **RN-1.4.** La credencial impresa es de 85 × 55 mm, frente y dorso; sin DNI, sin fecha de vencimiento, sin estado «Activo» impreso —ya no aplica—, con fecha de emisión y matrícula destacada. La habilitación se consulta por QR porque cambia.
 - **RN-1.5.** El dorso lleva tres afirmaciones de la acreditación, QR, «Verificación de matrícula» y línea de la presidencia.
 - **RN-1.6.** QR en SVG generado en el servidor, corrección M, zona tranquila de cuatro módulos y lado impreso de al menos 2 cm. La `urlVerificacion` la arma el backend dentro de `CredencialDetalle`; el frontend no arma la URL ni conoce el dominio.
 - **RN-1.7.** El prontuario es anual (`Documento.anio`).
@@ -432,7 +432,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 ### Verificación pública del QR
 
-- **Ruta y grupo:** `/verificar/[token]`, grupo `(publico)`; reemplaza `/verificar/[matricula]`
+- **Ruta y grupo:** `/verificar/[token]`, grupo `(publico)`; la entrada manual por matrícula del esqueleto ya no aplica
 - **Propósito:** responder si la credencial corresponde a una persona habilitada, sin mostrar el legajo.
 - **Quién:** Público.
 - **Componentes:** bloque Credencial compartido, sello de resultado, `cifra` para matrícula, `Alert` para inválido.
@@ -509,7 +509,7 @@ Además de la base de la etapa 0:
 - Un e2e por historia, con nombres exactos citados en la sección 4.
 - axe en todas las pantallas de la etapa: ingreso, inicios, lista, alta, ficha, documentación, credenciales, mi legajo, mi credencial, verificar y verificación por token.
 - Visual en tres viewports para verificación habilitada, no habilitada e inválida, y para credencial frente/dorso.
-- Test de impresión emulando `media: 'print'`: página 85 × 55 mm, ausencia de «DNI», «Vence» y «Activo», presencia de fecha de emisión y matrícula.
+- Test de impresión emulando `media: 'print'`: página 85 × 55 mm, ausencia de «DNI», «Vence» y «Activo» porque ya no aplica, presencia de fecha de emisión y matrícula.
 - Tests unitarios de esquemas zod del alta y del formato de errores de matrícula duplicada.
 - La API simulada cubre `getMe`, profesionales, tipos de documento, documentos, faltantes, credencial, emisión/revocación y verificación con datos ficticios en formato objetivo.
 
@@ -543,7 +543,7 @@ La etapa 3 lee el estado de habilitación que esta etapa mantiene. La etapa 2 us
 - [P-27](../preguntas-abiertas.md): recuperación de contraseña y primer ingreso.
 - PA-1.5: alta manual de cuentas con runbook del backend.
 - [P-41](../preguntas-abiertas.md): credencial vertical.
-- [P-42](../preguntas-abiertas.md): llamadas públicas desde el navegador.
+- [P-42](../preguntas-abiertas.md): resuelta el 2026-12-08; la verificación sale del navegador (PA-0.10 del backend).
 - PA-1.3: confirmar en el backend los cuatro campos de verificación decididos por el frontend.
 - PA-1.6: si quien deja de estar habilitado conserva la credencial vigente.
 
@@ -561,10 +561,10 @@ La etapa 3 lee el estado de habilitación que esta etapa mantiene. La etapa 2 us
 | T-1.08 | Implementar cambio de habilitación con confirmación y explicación del efecto.                                                                                                                    | Test de confirmación verde; cancelar no cambia el estado.                               |
 | T-1.09 | Construir `/panel/documentacion` con filtro anual y listado de no presentados.                                                                                                                   | Test de faltantes verde.                                                                |
 | T-1.10 | Implementar marcar documento presentado con optimismo controlado y reversión.                                                                                                                    | Test de éxito y de fallo de API verde.                                                  |
-| T-1.11 | Renombrar `/verificar/[matricula]` a `/verificar/[token]` y consumir `verifyCredencial`.                                                                                                         | Los tres estados de verificación pasan en e2e.                                          |
+| T-1.11 | Renombrar la ruta de verificación del esqueleto a `/verificar/[token]` y consumir `verifyCredencial`.                                                                                            | Los tres estados de verificación pasan en e2e.                                          |
 | T-1.12 | Completar `/verificar` informativa sin búsqueda hasta P-22.                                                                                                                                      | Revisión de contenido y test de enlace al padrón.                                       |
 | T-1.13 | Crear bloque Credencial compartido para verificación, panel y profesional.                                                                                                                       | Capturas visuales de habilitado, no habilitado e inválido en tres viewports.            |
-| T-1.14 | Implementar vista e impresión de credencial 85 × 55 mm con fecha de emisión y sin DNI, vencimiento ni «Activo».                                                                                  | Test con `media: print` comprueba tamaño y textos prohibidos ausentes.                  |
+| T-1.14 | Implementar vista e impresión de credencial 85 × 55 mm con fecha de emisión y sin DNI ni vencimiento; «Activo» ya no aplica.                                                                     | Test con `media: print` comprueba tamaño y textos prohibidos ausentes.                  |
 | T-1.15 | Construir `mi-legajo` y `mi-credencial` contra `getMiLegajo`/`getMiCredencial`, con estado de cuenta no vinculada.                                                                               | Test profesional verde con API simulada; sin invención de `profesionalId`.              |
 | T-1.16 | Actualizar `AGENT.md`, `backlog.md`, `sistema-de-diseno.md`, `wireframes.md`, `integracion-api.md` y `mapa-del-sitio.md` con verificación de cuatro campos, credencial corregida y rutas nuevas. | No quedan instrucciones vigentes que contradigan la spec.                               |
 | T-1.17 | Prueba de aceptación y capacitación breve con el Colegio, con lista de revisión fuera de git.                                                                                                    | Checklist completo y observaciones registradas como preguntas o tareas.                 |

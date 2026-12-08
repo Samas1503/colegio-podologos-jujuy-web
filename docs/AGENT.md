@@ -12,13 +12,15 @@ Las cinco etapas están especificadas y sin implementar. No completar una etapa 
 
 ## Grupos de rutas y roles
 
-| Grupo           | URL                                                                                                                        | Roles previstos                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `(publico)`     | `/`, `/padron`, `/verificar`, `/verificar/[matricula]`, `/cursos`, `/eventos`, `/autoridades`, `/legislacion`, `/reservar` | Nadie. El paciente no inicia sesión.                 |
-| `(panel)`       | `/panel/...`                                                                                                               | `presidencia`, `secretaria`, `tesoreria`, `comision` |
-| `(profesional)` | `/profesional/...`                                                                                                         | `matriculado`                                        |
+| Grupo           | URL                                                                                                                                                                              | Roles previstos                                      |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `(publico)`     | `/`, `/padron`, `/verificar`, `/verificar/[token]`, `/cursos`, `/cursos/[id]`, `/eventos`, `/eventos/[id]`, `/autoridades`, `/legislacion`, `/reservar`, `/ingresar` (`noindex`) | Nadie. El paciente no inicia sesión.                 |
+| `(panel)`       | `/panel/...`                                                                                                                                                                     | `presidencia`, `secretaria`, `tesoreria`, `comision` |
+| `(profesional)` | `/profesional/...`                                                                                                                                                               | `profesional`                                        |
 
 La lista vive en `src/config/navegacion.ts` y la política en `src/lib/auth/politica-rutas.ts`. Los permisos finos son una pregunta abierta: no cerrarlos en código.
+
+El código de rol es `profesional`, igual que en el backend; «profesional matriculado» es solo la etiqueta visible. Hoy `src/lib/auth/roles.ts` todavía dice matriculado y se corrige en T-0.01 de la etapa 0.
 
 ## Cómo llamar a la API
 
@@ -32,15 +34,18 @@ const cliente = crearClienteApi({
   obtenerToken: async () => null,
 });
 
-await cliente.solicitar(rutasApi.padron);
+// `rutas.ts` se alinea con el contrato objetivo en T-0.10;
+// hasta entonces no copiar rutas viejas del borrador en pantallas nuevas.
 ```
 
 - La base sale de `entornoPublico()` en `src/config/entorno.ts`.
-- Toda ruta cuelga de `/v1`. El mapa borrador está en `src/lib/api/rutas.ts` y se explica en [`docs/integracion-api.md`](integracion-api.md).
-- El cliente manda `Accept: application/json` y `X-Tenant-Slug`. El nombre del encabezado es provisional.
-- El token, si existe, va en `Authorization: Bearer`. No guardarlo en el repo.
+- Toda ruta cuelga de `/v1`. El mapa borrador está en `src/lib/api/rutas.ts` y se alinea con el contrato objetivo en T-0.10; el contrato se explica en [`docs/integracion-api.md`](integracion-api.md).
+- La sesión se consulta con `GET /v1/auth/me`; los roles salen de esa respuesta, nunca de `user_metadata`.
+- El cliente manda `Accept: application/json` y `X-Tenant-Slug` como selector de tenant, no como prueba de identidad.
+- El token, si existe, va en `Authorization: Bearer` solo del lado del servidor. No guardarlo en el repo.
+- Tiempo real: el único stream del contrato es el de afecciones y pasa por un route handler del servidor de Next que reenvía SSE con eventos mínimos; la disponibilidad de turnos se actualiza por sondeo y el 409 decide. Si PA-2.4 define otro stream, usa el mismo patrón de proxy.
+- Supabase queda solo para Auth con `@supabase/ssr` y cookies httpOnly. `crearClienteSupabaseNavegador()` ya no aplica como mecanismo de tiempo real; se retira o se reduce a Auth en una tarea de la etapa 0.
 - No congelar tipos de respuesta hasta que la API publique el esquema. Hoy los recursos devuelven `unknown` a propósito.
-- Tiempo real: `crearClienteSupabaseNavegador()` en `src/lib/supabase/navegador.ts`. Si faltan las variables públicas, devuelve `null`.
 
 ## Diseño y accesibilidad
 
@@ -53,6 +58,7 @@ Leer [`docs/sistema-de-diseno.md`](sistema-de-diseno.md). Reglas que no se negoc
 - El foco visible es un anillo de 3px. No borrarlo.
 - No activar modo oscuro. El sitio sale en claro.
 - Botón `default` de shadcn ya está agrandado. No volver a `h-8` en una acción principal.
+- «Activo» ya no aplica en la credencial impresa ni como estado impreso: la habilitación se consulta por QR.
 
 ## Convenciones
 
@@ -100,10 +106,11 @@ Los de shadcn se instalan con `npx shadcn@latest add <nombre>` y después se rev
 - No poner secretos, precios, presupuestos, acuerdos ni datos personales.
 - No commitear un `.env` real ni la `service role` de Supabase.
 - No usar el proxy como si ya autenticara.
-- No mostrar en la verificación pública otra cosa que la matrícula y si está habilitada.
+- No mostrar en la verificación pública otra cosa que nombre, matrícula, habilitación y Colegio.
+- No mostrar el próximo turno de un DNI.
 - No tratar un placeholder como un comprobante de habilitación.
 - No copiar al repo la credencial de muestra si trae una persona real, un teléfono o un correo.
 
 ## Dónde están las specs
 
-Índice en [`docs/README.md`](README.md). Etapas en `docs/etapas/`. Flujo de turnos en `docs/ux-reserva-de-turnos.md`. Contrato esperado de la API en `docs/integracion-api.md`.
+Índice en [`docs/README.md`](README.md). Specs detalladas en [`docs/specs/`](specs/README.md). Etapas resumidas en `docs/etapas/`. Flujo de turnos en `docs/ux-reserva-de-turnos.md`. Contrato objetivo de la API en `docs/integracion-api.md`.

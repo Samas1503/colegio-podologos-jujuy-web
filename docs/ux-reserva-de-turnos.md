@@ -15,7 +15,7 @@ Una decisión por pantalla. Siempre se puede volver al paso anterior. El botón 
 1. **Profesional.** Título con el nombre del Colegio y un saludo corto. Pregunta: «¿Con quién se atiende?». Cada profesional es una pastilla grande. Cada uno tiene su propia agenda. _Referencia del video._ La propuesta habla de días y horarios libres y no obliga a elegir profesional primero; en un colegio con varias agendas, el video lo pone como primer paso.
 2. **Prestación.** Una tarjeta con el nombre y la duración, por ejemplo «Consulta — 30 min». El catálogo lo carga el Colegio. _Referencia del video; el catálogo no existe todavía._
 3. **Día.** El mes arriba. Una tira horizontal de días. El día elegido muestra el nombre del día y un borde visible, no solo un cambio de color.
-4. **Hora.** Pastillas agrupadas en MAÑANA y TARDE. Solo horarios libres. Si otra persona reserva ese horario, desaparece sin recargar a mano.
+4. **Hora.** Pastillas agrupadas en MAÑANA y TARDE. Solo horarios libres. Si otra persona reserva ese horario, desaparece en el próximo sondeo y el 409 final decide. El detalle vigente está en la [spec de la etapa 2](specs/etapa-2-agenda-de-turnos.md).
 5. **DNI.** Un solo campo, con etiqueta «DNI» y el teclado numérico. Sin cuenta ni contraseña.
 6. **Resumen fijo.** Abajo, siempre visible: día, hora y profesional. Botón «Reservar». No reserva si el horario dejó de estar libre: se vuelve al paso de la hora y se explica con una frase.
 7. **Confirmación.** Una marca clara, el texto «Turno reservado» y la fecha y la hora en grande. No hace falta interpretar un color.
@@ -43,7 +43,7 @@ Los nombres del dibujo son ficticios.
 
 ## Identificación
 
-El DNI es el dato con el que la propuesta identifica a quien reserva. No se pide crear una clave. Si el DNI ya tiene turnos, se puede mostrar el próximo en la confirmación; un historial largo no es el criterio de esta etapa.
+El DNI es el dato con el que la propuesta identifica a quien reserva. No se pide crear una clave. No se muestra el próximo turno de un DNI ni un historial: el backend lo rechaza por enumeración (RN-2.7).
 
 Nombre y teléfono del paciente no están en el criterio de la reserva. El teléfono aparece en la etapa 4 como identificador clínico. No sumarlo al formulario de turno hasta que se decida.
 
@@ -68,7 +68,7 @@ En el escritorio, la referencia del video es una barra lateral:
 - Horarios y bloqueos
 - Recordatorios
 
-La tabla del día dice la fecha y marca «En vivo» cuando el tiempo real está conectado. Columnas: hora, quién reservó, profesional, estado.
+La tabla del día dice la fecha y muestra la hora de la última actualización. Columnas: hora, quién reservó, profesional, estado.
 
 Estados de la referencia: Libre, Nuevo, Reservado, Confirmado, Cancelado.
 

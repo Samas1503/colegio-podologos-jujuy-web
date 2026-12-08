@@ -59,13 +59,14 @@ Objetivo: WCAG 2.2 AA.
 
 ## Credencial
 
-Bloques que la pantalla de credencial y la de verificación tienen que reconocer:
+El diseño existente de la credencial se conserva como referencia visual. La pieza que implementa la etapa 1 es una credencial impresa de 85 × 55 mm con:
 
-- Encabezado verde con el nombre del Colegio, la ley y la leyenda «Credencial profesional».
-- Filete oro.
-- Foto, nombre, título.
-- Matrícula y estado (activo u otro) en una barra verde.
-- Dorso: tres afirmaciones de la acreditación, QR, «Verificación de matrícula» y la línea de la presidencia.
-- Versión vertical para llevar como identificación, con los mismos datos en otro orden.
+- frente: encabezado verde con el nombre del Colegio, la ley y la leyenda «Credencial profesional», y filete oro;
+- frente: matrícula destacada en la barra verde, nombre, título y foto;
+- frente: fecha de emisión;
+- dorso: tres afirmaciones de la acreditación, QR, «Verificación de matrícula» y la línea de la presidencia;
+- sin DNI, sin vencimiento y sin estado impreso ni palabra equivalente. El QR abre `/verificar/[token]` y el estado vigente se consulta ahí;
+- referencia visual separada: la pantalla de verificación, que no es parte de la pieza impresa;
+- versión vertical para llevar como identificación, con los mismos datos en otro orden; si se imprime desde el sistema y con qué medidas es la [pregunta 41](preguntas-abiertas.md).
 
-No se agregan teléfono ni correo de una persona a la maqueta del repo.
+También se corrige el dibujo ASCII de la referencia en `wireframes.md` y las maquetas guardadas cuando se carguen. No se agregan teléfono ni correo de una persona a la maqueta del repo.

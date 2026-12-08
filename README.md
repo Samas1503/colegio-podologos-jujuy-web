@@ -2,7 +2,7 @@
 
 Sitio web del **Colegio de Podólogos de la Provincia de Jujuy** (Argentina, Ley 5784/13).
 
-Desde acá se van a consultar los profesionales habilitados, verificar una matrícula con el QR de la credencial, reservar un turno y, por etapas, administrar legajos, cursos, historias clínicas y las finanzas del Colegio. Está pensado para el teléfono: quienes piden turno suelen ser adultos mayores, y el personal lo usa durante la atención.
+Desde acá se van a consultar los profesionales habilitados, verificar una credencial con el QR, reservar un turno y, por etapas, administrar legajos, cursos, historias clínicas y las finanzas del Colegio. Está pensado para el teléfono: quienes piden turno suelen ser adultos mayores, y el personal lo usa durante la atención.
 
 Este repositorio es solo el frontend de este Colegio. El servidor es genérico y lo comparte cualquier institución: [gestion-profesionales-api](https://github.com/Samas1503/gestion-profesionales-api). Quien implementa las funciones es Samuel Paredes. Acá está la base para hacerlo: esqueleto que corre, navegación por rol y la documentación de las cinco etapas. Las pantallas todavía no tienen lógica.
 
@@ -73,24 +73,25 @@ Están en [`.env.example`](.env.example). Ninguna es secreta: son valores públi
 | `NEXT_PUBLIC_APP_URL`           | Dirección de este sitio.                                                |
 | `NEXT_PUBLIC_API_BASE_URL`      | Base de la API, sin barra final. Las rutas cuelgan de `/v1`.            |
 | `NEXT_PUBLIC_TENANT_SLUG`       | Tenant de este Colegio. Valor de desarrollo: `colegio-podologos-jujuy`. |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Proyecto Supabase, para el tiempo real de los turnos.                   |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima. Nunca la service role.                                   |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Proyecto Supabase, para Supabase Auth (ingreso).                        |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima de Supabase Auth. Nunca la service role.                  |
 
-Si Supabase queda vacío, el cliente del navegador devuelve `null` y la app sigue de pie.
+Supabase queda solo para Auth con `@supabase/ssr`; no se usa para tiempo real.
 
 ## Carpetas y rutas
 
 ```text
-src/app/(publico)/          sitio abierto: /, /padron, /verificar, /verificar/[matricula],
-                            /cursos, /eventos, /autoridades, /legislacion, /reservar
+src/app/(publico)/          sitio abierto: /, /padron, /verificar, /verificar/[matricula]
+                            (/verificar/[matricula] pasa a /verificar/[token] en la etapa 1), /cursos, /eventos,
+                            /autoridades, /legislacion, /reservar
 src/app/(panel)/panel/      Colegio: /panel, legajos, documentacion, credenciales,
                             agenda, cursos, historia-clinica, finanzas
-src/app/(profesional)/profesional/   matriculado: mi-legajo, mi-credencial, mi-agenda, mis-pacientes
+src/app/(profesional)/profesional/   rol profesional: mi-legajo, mi-credencial, mi-agenda, mis-pacientes
 src/components/             marca, navegación, aviso de rol, páginas pendientes, ui de shadcn
 src/config/                 nombre del sitio, entorno, enlaces
 src/lib/api/                cliente /v1 y rutas borrador
 src/lib/auth/               roles y qué prefijo va a exigir cada uno
-src/lib/supabase/           cliente público, o null
+src/lib/supabase/           cliente público de Supabase, hoy sin uso; queda solo para Auth (T-0.26)
 src/proxy.ts                marca las zonas privadas; no autentica
 docs/                       specs, diseño, cerebro
 .cursor/skills/cerebro/     habilidad para retomar el contexto
@@ -100,9 +101,9 @@ Los grupos entre paréntesis no salen en la URL. El mapa con roles está en [doc
 
 ## Relación con gestion-profesionales-api
 
-Ese repositorio es el backend multi-tenant (NestJS, Supabase/Postgres). Este sitio es un cliente más, el del Colegio de Jujuy. No duplica la base ni las reglas de habilitación: las pide a `/v1`.
+Ese repositorio es el backend multi-tenant (NestJS, Postgres en Neon, Supabase Auth). Este sitio es un cliente más, el del Colegio de Jujuy. No duplica la base ni las reglas de habilitación: las pide a `/v1`.
 
-El contrato que el frontend espera, todavía borrador, está en [docs/integracion-api.md](docs/integracion-api.md). El contexto vivo del backend es [su cerebro](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md). Cuando ese archivo publique rutas y campos, se actualizan `src/lib/api/rutas.ts` y la doc de integración. Hasta entonces las respuestas del cliente quedan en `unknown` a propósito.
+El contrato objetivo del frontend está en [docs/integracion-api.md](docs/integracion-api.md). El contexto vivo del backend es [su cerebro](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md). Cuando ese archivo publique rutas y campos, se actualizan `src/lib/api/rutas.ts` y la doc de integración. Hasta entonces las respuestas del cliente quedan en `unknown` a propósito.
 
 ## Documentación
 

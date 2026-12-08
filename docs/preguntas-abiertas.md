@@ -29,7 +29,7 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 17. **Zonas de la ficha gráfica.** La propuesta pide marcar la zona afectada y no define el dibujo.
 18. **Foto y teléfono** del paciente, pedidos en la reunión como identificadores de la historia. Confirmar si van en la etapa 4.
 19. **Cantidad final de matriculados** y cómo se reconcilian las planillas contradictorias. La reunión habló de cerca de 30.
-20. **Idioma y forma de las rutas** de la API (`/v1/padron` frente a otro nombre, y el encabezado del tenant).
+20. **Idioma y forma de las rutas** de la API en el contrato publicado: las rutas objetivo ya están en las specs del backend, y queda abierta su publicación final en `v1.yaml`.
 21. **Dónde vive la sesión:** Supabase Auth o la API.
 
 ## De las specs por etapa (2026-12-08)
@@ -54,7 +54,7 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 39. **Título en el padrón.** Es PA-3.3 del backend: el wireframe muestra «Lic. en Podología» y `PadronItem` no trae el título.
 40. **Puerto local.** La API documenta `localhost:3000`, el mismo puerto de `next dev`.
 41. **Credencial vertical.** ¿Se imprime también desde el sistema? ¿Con qué medidas?
-42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend?
+42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend? **Resuelta el 2026-12-08:** el backend la acepta (PA-0.10 del backend): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel (RN-0.23 y RN-0.37 de la spec de etapa 0 del backend).
 
 Las specs de `docs/specs/` citan estas preguntas como P-nn.
 

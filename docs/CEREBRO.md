@@ -47,7 +47,8 @@ Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tr
 ## Registro de decisiones
 
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
-- **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin «Activo» y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
+- **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin estado impreso («Activo» ya no aplica) y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
+- **2026-12-08.** Docs viejos alineados con docs/specs (AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README, etapa 1). Código de rol `profesional` en ambos repos; “matriculado” solo como palabra de interfaz. Tiempo real: SSE por proxy de Next (afecciones) y sondeo + 409 (turnos); Supabase solo Auth. Código pendiente: T-0.01, T-0.10 y la tarea de Supabase de la etapa 0.
 
 ## Preguntas abiertas
 
@@ -58,7 +59,6 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 - Permisos de comisión y del matriculado.
 - Contrato real de `/v1`, cuando el otro repo lo publique.
 - Publicación en v1.yaml de los cambios propuestos por las specs del backend.
-- P-42: límite por IP y llamadas públicas desde el navegador.
 - P-29: el recordatorio necesita teléfono y la UX todavía no lo pide.
 
 ## Próximos pasos
@@ -76,8 +76,14 @@ Se armó el esqueleto (Next.js, Tailwind, shadcn, Vitest, Playwright, CI) y la d
 
 ### 2026-12-08 — Specs por etapa
 
-Se redactaron los 8 archivos de `docs/specs/` (índice, etapa 0, etapas 1 a 5 y el anexo A de la etapa 4) y luego se alinearon con las specs del backend. Las preguntas abiertas llegan a 42. Pendiente: actualizar AGENT, backlog, sistema de diseño, wireframes, integración API y mapa del sitio cuando se implementen; publicar en v1.yaml los cambios propuestos por el backend.
+Se redactaron los 8 archivos de `docs/specs/` (índice, etapa 0, etapas 1 a 5 y el anexo A de la etapa 4) y luego se alinearon con las specs del backend. Las preguntas abiertas llegan a 42.
+
+En la ronda de corrección posterior se alinearon los documentos viejos con `docs/specs/`: AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README y etapa 1. También se amplió T-0.01 y se agregó la tarea de retiro del cliente de Supabase como tiempo real. Pendiente: publicar en v1.yaml los cambios propuestos por el backend y ejecutar las tareas de código de la etapa 0.
 
 ### 2026-12-08 — Referencias visuales
 
 Se agregó en la etapa 0 el apartado «Referencias visuales de interfaz» (tres enlaces de Pinterest: `pin.it/2XY5jemA8`, que no se pudo abrir; `pin.it/7I4eyx2V6` y `pin.it/57fsTwYHp`) y se aplicó al mapa corporal del anexo A de la etapa 4. Los colores salen siempre de los tokens del Colegio (`#0B5D3B`, `#C9A24A`), nunca de las imágenes.
+
+### 2026-12-08 — Límite por IP y llamadas públicas
+
+Se alineó el frontend con la resolución del backend (PA-0.10): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel. P-42 quedó resuelta y se sacó de las preguntas que traban el próximo paso. En el árbol de carpetas del README se corrigió la ruta actual `/verificar/[matricula]`, que pasa a `/verificar/[token]` en la etapa 1.
