@@ -18,13 +18,14 @@ Este frontend es un tenant (`colegio-podologos-jujuy`). No reimplementa reglas d
 
 ## Etapas
 
-| #   | Etapa                                                        | Estado                                             |
-| --- | ------------------------------------------------------------ | -------------------------------------------------- |
-| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md) | Spec lista. Código: pantallas vacías.              |
-| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)            | Spec y UX listas. Sin reservas.                    |
-| 3   | [Portal público](etapas/03-portal-publico.md)                | Spec lista. Falta decidir Google Sites.            |
-| 4   | [Historia clínica](etapas/04-historia-clinica.md)            | Spec lista. Zonas del pie sin definir.             |
-| 5   | [Gestión económica](etapas/05-gestion-economica.md)          | Spec lista. Sin importes y sin conceptos cerrados. |
+| #   | Etapa                                                        | Estado                                             | Spec detallada                                            |
+| --- | ------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------------------------- |
+| 0   | Fundación UX y sistema de diseño, transversal                | Spec detallada lista. Sin implementación.          | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
+| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md) | Spec lista. Código: pantallas vacías.              | [spec](specs/etapa-1-legajos-y-credencial.md)             |
+| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)            | Spec y UX listas. Sin reservas.                    | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
+| 3   | [Portal público](etapas/03-portal-publico.md)                | Spec lista. Falta decidir Google Sites.            | [spec](specs/etapa-3-portal-publico.md)                   |
+| 4   | [Historia clínica](etapas/04-historia-clinica.md)            | Spec lista. Zonas del pie sin definir.             | [spec](specs/etapa-4-historia-clinica.md)                 |
+| 5   | [Gestión económica](etapas/05-gestion-economica.md)          | Spec lista. Sin importes y sin conceptos cerrados. | [spec](specs/etapa-5-gestion-economica.md)                |
 
 ## Decisiones
 
@@ -41,11 +42,12 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Estado del código
 
-Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tres zonas, sin datos. Cliente de API y cliente público de Supabase preparados y sin usar en las pantallas. CI en `.github/workflows/ci.yml`. No hay despliegue productivo.
+Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tres zonas, sin datos. Cliente de API y cliente público de Supabase preparados y sin usar en las pantallas. CI en `.github/workflows/ci.yml`. No hay despliegue productivo. Specs por etapa en `docs/specs/`.
 
 ## Registro de decisiones
 
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
+- **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin «Activo» y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
 
 ## Preguntas abiertas
 
@@ -55,15 +57,27 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 - Si el portal reemplaza a Google Sites.
 - Permisos de comisión y del matriculado.
 - Contrato real de `/v1`, cuando el otro repo lo publique.
+- Publicación en v1.yaml de los cambios propuestos por las specs del backend.
+- P-42: límite por IP y llamadas públicas desde el navegador.
+- P-29: el recordatorio necesita teléfono y la UX todavía no lo pide.
 
 ## Próximos pasos
 
-1. Alinear `src/lib/api/rutas.ts` con el cerebro de la API cuando exista el contrato.
-2. Recién ahí, implementar la etapa 1: sesión, legajos, documentación y verificación pública.
-3. No cargar datos reales mientras la guardia siga en modo aviso.
+1. Revisar las specs con el Colegio y con el backend.
+2. Etapa 0 del frontend (T-0.01 en adelante).
+3. Recién después, etapa 1.
+4. No cargar datos reales mientras la guardia siga en modo aviso.
 
 ## Bitácora de sesiones
 
 ### 2026-12-08 — Fundación
 
 Se armó el esqueleto (Next.js, Tailwind, shadcn, Vitest, Playwright, CI) y la documentación de las cinco etapas, la UX de turnos, el diseño y el contrato borrador de la API. Quedó este cerebro y la habilidad `.cursor/skills/cerebro`. El smoke de Playwright recorrió portada, padrón, verificación, reserva y legajos en celular y escritorio. No hay funcionalidad de negocio. Pendiente: el contrato publicado por gestion-profesionales-api.
+
+### 2026-12-08 — Specs por etapa
+
+Se redactaron los 8 archivos de `docs/specs/` (índice, etapa 0, etapas 1 a 5 y el anexo A de la etapa 4) y luego se alinearon con las specs del backend. Las preguntas abiertas llegan a 42. Pendiente: actualizar AGENT, backlog, sistema de diseño, wireframes, integración API y mapa del sitio cuando se implementen; publicar en v1.yaml los cambios propuestos por el backend.
+
+### 2026-12-08 — Referencias visuales
+
+Se agregó en la etapa 0 el apartado «Referencias visuales de interfaz» (tres enlaces de Pinterest: `pin.it/2XY5jemA8`, que no se pudo abrir; `pin.it/7I4eyx2V6` y `pin.it/57fsTwYHp`) y se aplicó al mapa corporal del anexo A de la etapa 4. Los colores salen siempre de los tokens del Colegio (`#0B5D3B`, `#C9A24A`), nunca de las imágenes.

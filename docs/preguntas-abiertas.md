@@ -32,4 +32,30 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 20. **Idioma y forma de las rutas** de la API (`/v1/padron` frente a otro nombre, y el encabezado del tenant).
 21. **Dónde vive la sesión:** Supabase Auth o la API.
 
+## De las specs por etapa (2026-12-08)
+
+22. **Verificar sin QR.** `/verificar` sin token: ¿solo instrucciones y enlace al padrón, o búsqueda por matrícula contra el padrón público? Por defecto, solo instrucciones.
+23. **Título profesional y generador offline de la credencial.** Propuesta del backend: `CredencialDetalle` entrega `emitidaEn`, `urlVerificacion` y `fotoUrl` (null por PA-1.7); el frontend imprime. Falta el título profesional y saber si el generador offline sigue (spec etapa 1 / PA-1.7).
+24. **Emitir y revocar credenciales.** Propuesta del backend: `issueCredencial` y `revokeCredencial` para presidencia y secretaría (spec etapa 1). Falta publicarlas en v1.yaml.
+25. **Legajo propio.** Propuesta del backend: `GET /v1/profesionales/yo`, `GET /v1/profesionales/yo/credencial` y `profesionalId` en `Sesion` (spec etapas 0 y 1). Falta publicarlas en v1.yaml.
+26. **Documentación propia.** La matriz dice que el profesional presenta su documentación. Propuesta del backend: PA-1.2 depende del almacén de archivos. ¿Sube archivos o solo consulta el estado?
+27. **Cuentas.** Propuesta del backend: alta manual con runbook (PA-1.5). Queda abierta la recuperación de contraseña y el primer ingreso.
+28. **Profesionales en la reserva.** Propuesta del backend: `listProfesionalesAgenda` (spec etapa 2). Falta publicarla en v1.yaml.
+29. **Teléfono en la reserva.** Propuesta del backend: acepta `telefono` E.164 opcional y sin teléfono no programa el recordatorio (spec etapa 2 / RN-2.6 y RN-2.13). Falta la decisión de UX del Colegio.
+30. **Confirmar, cancelar y reprogramar.** Propuesta del backend: esas acciones pasan a exigir sesión del profesional; la autogestión del paciente queda en PA-2.5 (spec etapa 2).
+31. **Tiempo real.** Propuesta del backend: ADR 0008 elige Neon; Supabase Realtime no aplica, la disponibilidad se refresca por sondeo y el rechazo final es 409; un canal propio queda en PA-2.4.
+32. **Contenidos del portal.** Propuesta del backend: CRUD con `ContenidoPublico`/`Contenido`, publicar o despublicar con PATCH `publicado` y cuerpo Markdown (spec etapa 3). Falta publicarlo en v1.yaml.
+33. **Padrón en buscadores.** ¿Se indexa el padrón público en Google? Por defecto, no.
+34. **Historia clínica en el contrato.** Propuesta del backend: pacientes, detalle de historia y entradas con fichas incluidas (spec etapa 4); la foto queda en PA-4.4. Falta publicarla en v1.yaml.
+35. **Pantalla del panel para historia clínica.** Si nadie del panel accede a historias, ¿se mantiene `/panel/historia-clinica`? Por defecto, solo informativa.
+36. **Finanzas en el contrato.** Propuesta del backend: esquemas de resumen y cuotas, filtros y paginación (spec etapa 5). Falta la moneda.
+37. **Formato de error.** Propuesta del backend: RFC 9457 problem+json con `codigo` y `requestId` (RN-0.18 de la spec etapa 0 del backend). El frontend entiende NestJS hasta que se publique.
+38. **Encabezado del tenant.** Propuesta del backend: `X-Tenant-Slug` se mantiene como selector, no como identidad (RN-0.8). El cliente lo envía para usuarios con varios tenants.
+39. **Título en el padrón.** Es PA-3.3 del backend: el wireframe muestra «Lic. en Podología» y `PadronItem` no trae el título.
+40. **Puerto local.** La API documenta `localhost:3000`, el mismo puerto de `next dev`.
+41. **Credencial vertical.** ¿Se imprime también desde el sistema? ¿Con qué medidas?
+42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend?
+
+Las specs de `docs/specs/` citan estas preguntas como P-nn.
+
 Cuando una de estas se cierre, se anota la fecha en el [cerebro](CEREBRO.md) y se actualiza la spec. No se borra la pregunta: se marca como resuelta.
