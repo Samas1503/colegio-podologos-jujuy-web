@@ -1,6 +1,6 @@
 # Plan de la fase 1 del frontend
 
-> **Replanificado el 2026-12-09 para el entregable del sábado 13/12/2026**: etapas 0, 1 (con la adenda de campos del legajo) y 3 (portal público). La etapa 2 (agenda de turnos) pasa al próximo entregable y no se implementa. Ver §9 (alcance, oleadas y camino crítico).
+> **Replanificado el 2026-12-09 para el entregable de la reunión del domingo 13/12/2026 a las 22:00 (hora de Jujuy)**, con la demo de punta a punta el sábado 12/12 por la tarde o la noche y el congelamiento de funcionalidades el domingo 13/12 a las 18:00. Alcance: etapas 0, 1 (con la adenda de campos del legajo) y 3 (portal público). La etapa 2 (agenda de turnos) pasa al próximo entregable y no se implementa. Ver §9 (alcance, oleadas y camino crítico).
 
 Fase 1 = etapa 0 (fundación UX y sistema de diseño) + etapa 1 (legajos y credencial), más la landing pública y el portal de legajos que pidió el responsable. Rama `feat/fase-1`. Este plan no contiene datos personales, importes ni nada de la etapa 6.
 
