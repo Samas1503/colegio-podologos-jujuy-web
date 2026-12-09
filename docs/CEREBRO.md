@@ -6,7 +6,7 @@ Contexto corto para retomar el trabajo. Las specs largas están enlazadas. No co
 
 ## Qué es
 
-Sitio web del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13). Legajos, credencial con QR, turnos, portal, historia clínica y finanzas, en cinco etapas más una sexta planificada (cuotas y auditoría). Mobile-first, para adultos mayores y para el personal con el teléfono en la atención.
+Sitio web del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13). Legajos, credencial con QR, turnos, portal, historia clínica y finanzas, en cinco etapas más una sexta planificada (comisión por uso del sistema). Mobile-first, para adultos mayores y para el personal con el teléfono en la atención.
 
 ## Relación con el backend
 
@@ -18,14 +18,15 @@ Este frontend es un tenant (`colegio-podologos-jujuy`). No reimplementa reglas d
 
 ## Etapas
 
-| #   | Etapa                                                        | Estado                                             | Spec detallada                                            |
-| --- | ------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------------------------- |
-| 0   | Fundación UX y sistema de diseño, transversal                | Spec detallada lista. Sin implementación.          | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
-| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md) | Spec lista. Código: pantallas vacías.              | [spec](specs/etapa-1-legajos-y-credencial.md)             |
-| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)            | Spec y UX listas. Sin reservas.                    | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
-| 3   | [Portal público](etapas/03-portal-publico.md)                | Spec lista. Falta decidir Google Sites.            | [spec](specs/etapa-3-portal-publico.md)                   |
-| 4   | [Historia clínica](etapas/04-historia-clinica.md)            | Spec lista. Zonas del pie sin definir.             | [spec](specs/etapa-4-historia-clinica.md)                 |
-| 5   | [Gestión económica](etapas/05-gestion-economica.md)          | Spec lista. Sin importes y sin conceptos cerrados. | [spec](specs/etapa-5-gestion-economica.md)                |
+| #   | Etapa                                                         | Estado                                                    | Spec detallada                                            |
+| --- | ------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| 0   | Fundación UX y sistema de diseño, transversal                 | Spec detallada lista. Sin implementación.                 | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
+| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md)  | Spec lista. Código: pantallas vacías.                     | [spec](specs/etapa-1-legajos-y-credencial.md)             |
+| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)             | Spec y UX listas. Sin reservas.                           | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
+| 3   | [Portal público](etapas/03-portal-publico.md)                 | Spec lista. Falta decidir Google Sites.                   | [spec](specs/etapa-3-portal-publico.md)                   |
+| 4   | [Historia clínica](etapas/04-historia-clinica.md)             | Spec lista. Zonas del pie sin definir.                    | [spec](specs/etapa-4-historia-clinica.md)                 |
+| 5   | [Gestión económica](etapas/05-gestion-economica.md)           | Spec lista. Sin importes y sin conceptos cerrados.        | [spec](specs/etapa-5-gestion-economica.md)                |
+| 6   | [Comisión por uso del sistema](etapas/06-comision-por-uso.md) | Planificada (~1 año). No implementar hasta su aprobación. |
 
 ## Decisiones
 
@@ -88,6 +89,8 @@ Se agregó en la etapa 0 el apartado «Referencias visuales de interfaz» (tres 
 
 Se alineó el frontend con la resolución del backend (PA-0.10): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel. P-42 quedó resuelta y se sacó de las preguntas que traban el próximo paso. En el árbol de carpetas del README se corrigió la ruta actual `/verificar/[matricula]`, que pasa a `/verificar/[token]` en la etapa 1.
 
-### 2026-12-08 — Cuotas a la etapa 6 y llamadas del navegador
+### 2026-12-08 — Llamadas del navegador y corrección sobre cuotas
 
-Decisiones del responsable. 1) Padrón, contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next con caché; solo verificación, disponibilidad y reserva salen del navegador (RN-0.37 del backend; riesgo de IP compartida en PA-0.11 del backend). 2) El registro y la auditoría de pagos de cuotas por asociado salen de la etapa 5 y quedan planificados en la etapa 6 (~1 año): se retiraron la sección Cuotas del panel de finanzas, H-5.5, H-5.8 y H-5.9, CA-5.2 y `CUOTA_EXISTENTE`. La etapa 5 conserva resumen y movimientos. No hay seeds, fixtures ni mocks de cuotas. En código se sacó «cuotas» de los textos del panel y de `rutas.ts`.
+- Padrón, contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next con caché; solo verificación, disponibilidad y reserva salen del navegador (RN-0.37 del backend; riesgo de IP compartida en PA-0.11 del backend).
+- Corrección del responsable: las cuotas que pagan los asociados se siguen registrando en la etapa 5. Un commit anterior las había pasado por error a la etapa 6; se restauraron la sección Cuotas del panel de finanzas, H-5.5, H-5.8, H-5.9, CA-5.2, `CUOTA_EXISTENTE` y los textos de cuotas en `src/`.
+- Lo que sí queda para unos 12 meses después es la comisión que cobra el desarrollador por el uso del sistema. La etapa 6 queda como [etapa 6, comisión por uso](specs/etapa-6-comision-por-uso.md), solo planificada.

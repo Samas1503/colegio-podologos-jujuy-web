@@ -15,4 +15,5 @@ export const rutasApi = {
   eventos: "/v1/eventos",
   historiasClinicas: "/v1/historias-clinicas",
   movimientos: "/v1/movimientos",
+  cuotas: "/v1/cuotas",
 } as const;

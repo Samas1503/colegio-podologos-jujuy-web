@@ -58,6 +58,7 @@ Tabla corta de orientación. Los DTO, errores y parámetros exactos están en el
 | 4         | `GET /v1/pacientes`<br>`POST /v1/pacientes`<br>`PATCH /v1/pacientes/{pacienteId}`                                                                                                         | Identificación del paciente.                           |
 | 4         | `GET /v1/historias-clinicas`<br>`POST /v1/historias-clinicas`<br>`GET /v1/historias-clinicas/{historiaId}`<br>`POST /v1/historias-clinicas/{historiaId}/entradas`                         | Historia clínica propia.                               |
 | 5         | `GET /v1/finanzas/movimientos`<br>`POST /v1/finanzas/movimientos`<br>`GET /v1/finanzas/resumen`                                                                                           | Movimientos y fondos de tesorería.                     |
+| 5         | `GET /v1/finanzas/cuotas`<br>`POST /v1/finanzas/cuotas`<br>`PATCH /v1/finanzas/cuotas/{cuotaId}`                                                                                          | Cuotas de tesorería.                                   |
 
 ## Paginación e idempotencia
 

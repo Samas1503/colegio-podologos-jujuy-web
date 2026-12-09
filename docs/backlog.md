@@ -47,11 +47,6 @@ Trabajo que sale de los criterios de aceptación y de las specs. Nada de esto es
 
 - [ ] Tesorería registra ingresos y gastos.
 - [ ] Tesorería consulta el estado de los fondos.
+- [ ] Tesorería consulta el estado de cuota de cada matriculado.
 - [ ] Prueba de aceptación con datos reales, fuera del repositorio.
 - [ ] A confirmar: el detalle de conceptos y quién más puede ver la pantalla.
-
-## Etapa 6 (planificada)
-
-No iniciar hasta su aprobación (~1 año después de la puesta en marcha). No hay tareas abiertas.
-
-- [ ] Tesorería consulta el estado de cuota de cada matriculado y su auditoría. Ver [etapa 6](etapas/06-cuotas-y-auditoria.md).

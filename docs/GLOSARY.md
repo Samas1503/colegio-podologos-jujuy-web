@@ -32,7 +32,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Historia clínica.** Registro digital del paciente, con la ficha gráfica. Solo la abre el profesional autorizado. En la reunión se pidió identificar al paciente con foto y teléfono.
 
-**Cuota.** Aporte del matriculado al Colegio. Su registro y su auditoría son de la etapa 6, planificada: no se implementa ni se cargan pagos hasta su aprobación. Este repositorio no define montos.
+**Cuota.** Aporte del matriculado al Colegio. En la etapa 5 se consulta su estado. Este repositorio no define montos.
 
 **Geblix.** Programa de consultorio que hoy usan para agenda, recordatorios, chatbot e historia clínica. La etapa 2 lo reemplaza en la agenda. No se comunica con Google Calendar y por eso se superponen turnos.
 
