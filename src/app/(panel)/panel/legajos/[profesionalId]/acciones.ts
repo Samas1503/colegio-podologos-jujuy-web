@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { ETIQUETAS_CACHE } from "@/lib/api/publico-servidor";
 import { apiServidor } from "@/lib/api/servidor";
 import { mensajeDeError } from "@/lib/api/errores";
 import { requerirRoles } from "@/lib/auth/sesion";
@@ -36,5 +37,8 @@ export async function cambiarHabilitacion(
     };
   }
   revalidatePath(`/panel/legajos/${profesionalId}`);
+  // H-3.10: el padrón y el perfil público reflejan el cambio sin esperar la caché.
+  updateTag(ETIQUETAS_CACHE.padron);
+  updateTag(ETIQUETAS_CACHE.perfil(profesionalId));
   return { ok: true };
 }
