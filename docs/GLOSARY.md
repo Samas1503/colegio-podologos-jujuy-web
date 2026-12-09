@@ -40,7 +40,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Tenant.** Institución dentro de la API genérica. Este sitio es el tenant del Colegio de Jujuy. Otro colegio sería otro tenant, no otro frontend.
 
-**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `comision`, `profesional` y `paciente`. `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`.
+**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `comision`, `profesional` y `paciente`. Para la etapa 6 se planifican `administrador_institucion` (rol de tenant) y `administrador_plataforma` (rol de plataforma, fuera de las membresías). `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`.
 
 **Route group.** Carpeta de Next.js entre paréntesis, como `(publico)`. Ordena el código y no cambia la URL.
 
@@ -60,12 +60,14 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **ADR.** Architecture Decision Record. Decisión corta y fechada en `docs/adr/`.
 
-**Administrador de plataforma.** Rol propuesto por el backend (código `administrador_plataforma`), fuera de las membresías de tenant y de la RLS por tenant. Consulta el reporte de comisión por uso entre instituciones y es el único que crea y edita contratos y facturas de plataforma de la etapa 6. Hoy no existe.
+**Administrador de plataforma.** Rol propuesto por el backend (código `administrador_plataforma`), fuera de las membresías de tenant y de la RLS por tenant. Consulta el reporte de comisión por uso entre instituciones y es el único que crea y edita contratos y facturas de plataforma de la etapa 6. Se identifica con roles en la base de datos, en una tabla de roles de plataforma sin tenant (backend). Hoy no existe.
 
 **Comisión por uso.** Etapa 6, planificada. Suscripción de plataforma por asociado activo, cobrada a cada institución mediante un contrato semestral o anual y facturas mensuales con una línea por asociado activo del mes. Se cobra por Mercado Pago, con destino a la cuenta del responsable (integración a configurar luego). Es distinta de la cuota del Colegio (etapa 5). Sin valores en el repositorio.
 
-**Usuario activo.** Para la comisión por uso (etapa 6), cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece.
+**Usuario activo.** Para la comisión por uso (etapa 6), cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece. La validación del registro la hace el administrador de la institución (`administrador_institucion`, planificado) o el secretario/encargado (`secretaria`). Se cuenta dentro de la primera semana de cada mes.
 
-**Contrato de plataforma.** Etapa 6, planificada. Acuerdo semestral o anual entre el responsable y una institución, con el monto mensual por asociado como dato configurable. La institución lo ve en solo lectura, desde tesorería.
+**Administrador de la institución.** Rol de tenant planificado por el backend (código `administrador_institucion`). Valida el registro de los usuarios de su institución, junto con `secretaria`. Distinto de `administrador_plataforma`.
+
+**Contrato de plataforma.** Etapa 6, planificada. Acuerdo semestral o anual entre el responsable y una institución, con el monto mensual por asociado como dato configurable. Presidencia, secretaría y tesorería de la institución lo ven en solo lectura.
 
 **Factura de plataforma.** Etapa 6, planificada. Factura mensual emitida bajo un contrato de plataforma, con una línea por cada asociado activo del mes. La institución la ve en solo lectura. Distinta de las cuotas del Colegio (etapa 5).

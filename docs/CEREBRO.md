@@ -109,3 +109,12 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - PA-6.7 resuelta: la institución ve sus contratos y sus facturas mensuales con el detalle de cada asociado. Rol elegido: `tesoreria`, solo lectura. Solo `administrador_plataforma` crea y edita y ve el reporte entre instituciones.
 - Pantallas planificadas en la spec de la etapa 6: lista y detalle de contratos, lista y detalle de facturas mensuales con líneas por asociado, con la paleta del Colegio y el sistema de diseño. Rutas propuestas bajo `/panel/uso-del-sistema/`.
 - P-45 queda resuelta en parte. Siguen abiertas PA-6.6 y PA-6.8. La etapa 5 (cuotas) no cambia.
+
+### 2026-12-08 — Etapa 6: rol de plataforma, auditoría, validación de usuarios y conteo
+
+- PA-6.6 resuelta: el administrador de la plataforma se identifica con roles en la base de datos (tabla de roles de plataforma sin tenant, backend).
+- PA-6.8 resuelta: sus acciones se auditan igual que las de todos los roles, en una auditoría de plataforma aparte con la misma estructura que `auditoria` y `tenant_id` opcional.
+- Validación del registro: administrador de la institución (`administrador_institucion`, rol de tenant planificado) o secretario/encargado (`secretaria`, existente). Registro con quién, rol y cuándo, separado de la habilitación de la etapa 1. Solo los usuarios validados así cuentan como activos.
+- Conteo: dentro de la primera semana de cada mes (días 1 a 7), con el estado en el momento de la corrida. Altas posteriores: mes siguiente. Bajas posteriores: siguen en la factura del mes.
+- Visibilidad: las pantallas de contratos y facturas exigen `requerirRol(["presidencia", "secretaria", "tesoreria"])`, solo lectura; cada vista queda auditada.
+- P-45 queda resuelta. La etapa 5 (cuotas) no cambia.

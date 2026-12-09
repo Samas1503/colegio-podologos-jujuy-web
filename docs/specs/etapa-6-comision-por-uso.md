@@ -20,15 +20,24 @@ Este documento es solo un plan. No hay pantallas, rutas, fixtures, mocks, tests 
 - **PA-6.4 resuelta.** El período de facturación se fija en un contrato semestral o anual entre el responsable y cada institución. El contrato deja muy claro y de manera detallada el monto que se pagará mensualmente por cada asociado de la institución. La facturación es mensual, bajo ese contrato.
 - **PA-6.5 resuelta.** El medio de cobro es Mercado Pago, con destino a la cuenta del responsable. La integración se configura más adelante.
 - **PA-6.7 resuelta.** La institución tiene que poder ver los contratos y las facturas que va a pagar mes a mes, con el detalle de cada asociado por el que paga.
+- **PA-6.6 resuelta.** Al administrador de la plataforma se lo identifica con roles en la base de datos: una tabla de roles de plataforma sin tenant, fuera de las membresías de tenant (backend, sección 3.1).
+- **PA-6.8 resuelta.** Las acciones del administrador de la plataforma se auditan igual que las de todos los roles, en una tabla de auditoría de plataforma aparte, con la misma estructura que `auditoria` (backend, sección 3.3).
+- **Validación del registro (2026-12-08).** La validación del registro de un usuario la hace un administrador o un secretario/encargado de la institución. Solo los usuarios validados así cuentan como activos (sección 3.1).
+- **Momento del conteo (2026-12-08).** Los asociados activos se cuentan siempre dentro de la primera semana de cada mes, con el estado en el momento del conteo (sección 3.3).
+- **Visibilidad (2026-12-08).** Presidencia y secretaría también ven los contratos y las facturas de su institución, en solo lectura, además de tesorería. Toda consulta queda auditada (sección 4).
 
-Siguen abiertas PA-6.6 (cómo se identifica el administrador de plataforma) y PA-6.8 (auditoría de plataforma). En este repositorio, P-45 agrupa las preguntas de la etapa 6 y queda resuelta en parte (ver sección 9).
+Con esto quedan resueltas PA-6.1 a PA-6.8. En este repositorio, P-45 agrupa las preguntas de la etapa 6 y queda resuelta (ver sección 9).
 
 ## 3. Alcance funcional previsto
 
 ### 3.1 Usuario activo
 
 - Un usuario activo es cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece.
-- Cómo se muestra o se registra esa validación en el sistema, y si cuentan usuarios de la institución que no son asociados, se define al aprobar la etapa.
+- **Quién valida (2026-12-08):** un administrador o un secretario/encargado de la institución.
+  - **Secretario/encargado:** es el rol `secretaria`, que ya existe.
+  - **Administrador de la institución:** no hay un rol de administrador dentro del tenant. El backend lo agrega como rol planificado `administrador_institucion`, distinto de `administrador_plataforma`.
+- **Registro de la validación:** el backend guarda quién validó, con qué rol y cuándo, con historial. Es un registro separado de la habilitación del legajo de la etapa 1, porque la habilitación es del ejercicio profesional y del padrón, y la validación es del uso del sistema por una cuenta, que puede no tener legajo.
+- **Quién cuenta:** cada usuario con acceso y validación vigente, sea o no profesional matriculado. La unidad de conteo es el usuario.
 
 ### 3.2 Contrato de plataforma
 
@@ -41,16 +50,20 @@ Siguen abiertas PA-6.6 (cómo se identifica el administrador de plataforma) y PA
 - Bajo el contrato vigente, cada mes se emite una factura de plataforma por institución.
 - Cada factura tiene una línea por cada asociado activo del mes: una foto de qué asociados estaban activos ese mes. Si después cambia el acceso o la validación de un asociado, la factura ya emitida no cambia.
 - Solo el administrador de la plataforma crea y edita facturas. La institución las ve en solo lectura.
+- **Momento de la foto (decidido el 2026-12-08):** los asociados activos se cuentan siempre dentro de la primera semana de cada mes. Hay una corrida de conteo entre el día 1 y el día 7, en la zona horaria de la institución, y cuenta el estado en el momento de la corrida.
+  - Un usuario que obtiene acceso o es validado después de la corrida entra en la factura del mes siguiente, si sigue activo.
+  - Un usuario que pierde el acceso o cuya validación se revoca después de la corrida sigue en la factura de ese mes.
+  - En el detalle de la factura, la institución ve la fecha del conteo.
 
 ### 3.4 Diferencia con las cuotas del Colegio (etapa 5)
 
-| Tema             | Cuotas del Colegio (etapa 5)                | Comisión por uso (etapa 6, planificada)                                              |
-| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Quién paga       | El asociado, al Colegio                     | El tenant (por ejemplo, el Colegio), al desarrollador de la plataforma               |
-| Por qué concepto | La cuota social o profesional del Colegio   | El derecho a usar el sistema, por asociado activo                                    |
-| Instrumento      | Registro de cuota por matriculado y período | Contrato semestral o anual y facturas mensuales de plataforma                        |
-| Quién registra   | Tesorería del tenant                        | Solo el administrador de la plataforma                                               |
-| Quién ve         | Tesorería del tenant                        | El administrador de la plataforma; tesorería del tenant, solo lo suyo (solo lectura) |
+| Tema             | Cuotas del Colegio (etapa 5)                | Comisión por uso (etapa 6, planificada)                                                                        |
+| ---------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Quién paga       | El asociado, al Colegio                     | El tenant (por ejemplo, el Colegio), al desarrollador de la plataforma                                         |
+| Por qué concepto | La cuota social o profesional del Colegio   | El derecho a usar el sistema, por asociado activo                                                              |
+| Instrumento      | Registro de cuota por matriculado y período | Contrato semestral o anual y facturas mensuales de plataforma                                                  |
+| Quién registra   | Tesorería del tenant                        | Solo el administrador de la plataforma                                                                         |
+| Quién ve         | Tesorería del tenant                        | El administrador de la plataforma; presidencia, secretaría y tesorería del tenant, solo lo suyo (solo lectura) |
 
 Las dos cosas usan la palabra «cuota» en el lenguaje cotidiano. Para evitar confusión, la etapa 6 se llama «comisión por uso». Registrar una no crea ni modifica la otra. Las pantallas de cuotas de la etapa 5 no cambian.
 
@@ -61,15 +74,23 @@ Las dos cosas usan la palabra «cuota» en el lenguaje cotidiano. Para evitar co
 
 ## 4. Acceso
 
-- **Reporte entre instituciones:** solo el administrador de la plataforma. El frontend del Colegio no muestra enlaces, menús ni rutas hacia ese reporte. Hoy no existe un rol de administrador de plataforma; el backend propone `administrador_plataforma`, fuera de las membresías de tenant y de la RLS por tenant. Si ese reporte usa esta interfaz o una propia de la plataforma se decide al aprobar la etapa.
-- **Contratos y facturas de la propia institución:** la institución los ve. **Rol elegido: `tesoreria`.** Es el rol que lleva fondos, recaudación, gastos y, en la etapa 5, el estado de cuotas; no hay un rol «administrador del Colegio» y la guardia de finanzas de la etapa 5 ya exige `tesoreria`. Coincide con lo propuesto en la [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-6-comision-por-uso.md). Si presidencia también debe verlos, se decide al aprobar la etapa.
-- Tesorería solo lee: no crea, edita, anula ni paga desde estas pantallas mientras no se configure Mercado Pago.
-- Presidencia, secretaría, comisión, profesional, paciente y el público no ven estas pantallas. Si intentan abrirlas, reciben el aviso de sin permiso. La respuesta no revela si el recurso existe.
-- Cada consulta queda registrada en el backend, sin valores de arancel.
+- **Reporte entre instituciones:** solo el administrador de la plataforma. El frontend del Colegio no muestra enlaces, menús ni rutas hacia ese reporte. El administrador de la plataforma se identifica con roles en la base de datos (PA-6.6): tabla de roles de plataforma, fuera de las membresías de tenant. Si ese reporte usa esta interfaz o una propia de la plataforma se decide al aprobar la etapa.
+- **Contratos y facturas de la propia institución (decidido el 2026-12-08):** los ven `presidencia`, `secretaria` y `tesoreria`, en solo lectura. Antes se proponía solo `tesoreria`. Las páginas exigen `requerirRol(["presidencia", "secretaria", "tesoreria"])` en el servidor.
+- **Validación del registro de usuarios:** `secretaria` y el rol planificado `administrador_institucion`.
+- Los roles que ven contratos y facturas solo leen: no crean, editan, anulan ni pagan desde estas pantallas mientras no se configure Mercado Pago.
+- `comision`, `profesional`, `paciente` y el público no ven estas pantallas. Si intentan abrirlas, reciben el aviso de sin permiso. La respuesta no revela si el recurso existe.
+- **Auditoría:** toda consulta a contratos y facturas queda registrada en el backend, también las de solo lectura, sin valores de arancel. Las lecturas de los roles de la institución van a la auditoría de su institución; las acciones del administrador de la plataforma, a la auditoría de plataforma (PA-6.8).
+
+| Acción                                                | `administrador_plataforma` | `presidencia` | `secretaria` | `tesoreria` | `comision`, `profesional`, `paciente` | Público |
+| ----------------------------------------------------- | -------------------------- | ------------- | ------------ | ----------- | ------------------------------------- | ------- |
+| Crear y editar contratos y facturas de plataforma     | Sí                         | No            | No           | No          | No                                    | No      |
+| Ver el reporte entre instituciones                    | Sí                         | No            | No           | No          | No                                    | No      |
+| Ver contratos de su institución (solo lectura)        | Sí                         | Sí            | Sí           | Sí          | No                                    | No      |
+| Ver facturas mensuales de su institución y sus líneas | Sí                         | Sí            | Sí           | Sí          | No                                    | No      |
 
 ## 5. Pantallas de la institución (planificadas)
 
-Todas las pantallas son de solo lectura, para `tesoreria`, y muestran solo datos de su institución. Siguen el [sistema de diseño](../sistema-de-diseno.md): paleta del Colegio (verde `#0B5D3B`, verde oscuro `#06402A`, oro `#C9A24A` solo en filetes y detalles), Atkinson Hyperlegible, cuerpo de 18px, objetivos táctiles de 48px y WCAG 2.2 AA. Los estados nunca se comunican solo con color: siempre hay texto.
+Todas las pantallas son de solo lectura, para `presidencia`, `secretaria` y `tesoreria` (`requerirRol(["presidencia", "secretaria", "tesoreria"])` en el servidor), y muestran solo datos de su institución. Siguen el [sistema de diseño](../sistema-de-diseno.md): paleta del Colegio (verde `#0B5D3B`, verde oscuro `#06402A`, oro `#C9A24A` solo en filetes y detalles), Atkinson Hyperlegible, cuerpo de 18px, objetivos táctiles de 48px y WCAG 2.2 AA. Los estados nunca se comunican solo con color: siempre hay texto.
 
 Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
@@ -77,7 +98,8 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
 - **Ruta y grupo:** `/panel/uso-del-sistema/contratos`, grupo `(panel)` (propuesta)
 - **Propósito:** ver los contratos de plataforma de la institución con el responsable.
-- **Quién:** `tesoreria`, solo lectura. Los demás roles del tenant no acceden.
+- **Quién:** `presidencia`, `secretaria` y `tesoreria`, solo lectura. `comision`, `profesional` y `paciente` no acceden.
+- **Auditoría:** cada vista queda registrada en el backend.
 - **Componentes:** `Table` desde md, tarjetas en mobile, `Badge` textual para vigencia y estado, `Empty`, `Skeleton`.
 - **Datos:** contratos de plataforma del tenant (planificados en el backend): tipo de vigencia (semestral o anual), fecha de inicio, fecha de fin, monto mensual por asociado (tal como lo devuelve la API) y estado.
 - **Estados:**
@@ -93,7 +115,8 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
 - **Ruta y grupo:** `/panel/uso-del-sistema/contratos/[contratoId]`, grupo `(panel)` (propuesta)
 - **Propósito:** ver el detalle de un contrato: vigencia, tipo, monto mensual por asociado y las facturas mensuales emitidas bajo ese contrato.
-- **Quién:** `tesoreria`, solo lectura.
+- **Quién:** `presidencia`, `secretaria` y `tesoreria`, solo lectura.
+- **Auditoría:** cada vista queda registrada en el backend.
 - **Componentes:** `Card` con los datos del contrato, encabezado verde oscuro con filete oro, lista de facturas del contrato con enlace a cada una, `Badge` textual.
 - **Datos:** contrato de plataforma y sus facturas mensuales (planificados en el backend).
 - **Estados:**
@@ -110,7 +133,8 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
 - **Ruta y grupo:** `/panel/uso-del-sistema/facturas`, grupo `(panel)` (propuesta)
 - **Propósito:** ver las facturas mensuales que la institución va a pagar.
-- **Quién:** `tesoreria`, solo lectura.
+- **Quién:** `presidencia`, `secretaria` y `tesoreria`, solo lectura.
+- **Auditoría:** cada vista queda registrada en el backend.
 - **Componentes:** `Table` desde md, tarjetas en mobile, filtro por año o contrato, `Badge` textual para el estado de pago, `Empty`.
 - **Datos:** facturas de plataforma del tenant (planificadas en el backend): mes, contrato, cantidad de asociados activos, total (tal como lo devuelve la API) y estado de pago.
 - **Estados:**
@@ -126,9 +150,10 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
 - **Ruta y grupo:** `/panel/uso-del-sistema/facturas/[facturaId]`, grupo `(panel)` (propuesta)
 - **Propósito:** ver el detalle de una factura mensual: contrato, mes, estado de pago y una línea por cada asociado por el que la institución paga ese mes.
-- **Quién:** `tesoreria`, solo lectura.
-- **Componentes:** `Card` de resumen (mes, contrato, vigencia, cantidad de asociados, total, estado de pago), `Table` de líneas desde md, tarjetas en mobile, búsqueda local por nombre o matrícula, `Badge` textual.
-- **Datos:** factura de plataforma con sus líneas (planificadas en el backend). Cada línea: asociado activo (nombre y, si corresponde, matrícula) y monto mensual por asociado del contrato (tal como lo devuelve la API). Las líneas son la foto de los asociados activos del mes.
+- **Quién:** `presidencia`, `secretaria` y `tesoreria`, solo lectura.
+- **Auditoría:** cada vista queda registrada en el backend.
+- **Componentes:** `Card` de resumen (mes, contrato, vigencia, fecha del conteo, cantidad de asociados, total, estado de pago), `Table` de líneas desde md, tarjetas en mobile, búsqueda local por nombre o matrícula, `Badge` textual.
+- **Datos:** factura de plataforma con sus líneas (planificadas en el backend). Cada línea: asociado activo (nombre y, si corresponde, matrícula) y monto mensual por asociado del contrato (tal como lo devuelve la API). Las líneas son la foto de los asociados activos tomada en la corrida de conteo de los días 1 a 7 del mes.
 - **Estados:**
   - Cargando: skeleton con la forma del resumen y de las líneas por asociado.
   - Vacío: «Esta factura no tiene asociados activos registrados.»
@@ -161,5 +186,5 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
 ## 9. Preguntas abiertas
 
-- PA-6.1 a PA-6.5 y PA-6.7: resueltas (ver sección 2).
-- P-45: resuelta en parte el 2026-12-08 (asociado activo, período, medio de cobro y visibilidad del tenant). Quedan abiertas la identificación del administrador de plataforma (PA-6.6) y la auditoría de plataforma (PA-6.8). Ver [preguntas abiertas](../preguntas-abiertas.md).
+- PA-6.1 a PA-6.8: resueltas (ver sección 2).
+- P-45: resuelta el 2026-12-08. Ver [preguntas abiertas](../preguntas-abiertas.md).
