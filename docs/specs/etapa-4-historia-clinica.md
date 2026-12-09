@@ -30,11 +30,11 @@ El mapa corporal interactivo y las afecciones codificadas se especifican en el [
 | `presidencia` | No                                   | No            |
 | `secretaria`  | No                                   | No            |
 | `tesoreria`   | No                                   | No            |
-| `comision`    | No                                   | No            |
 | `paciente`    | No accede por interfaz en esta etapa | No            |
 | Público       | No                                   | No            |
 
 El control real es de API/RLS. La interfaz no es la barrera: igualmente evita exponer datos, prefetch y títulos sensibles.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 
 ## 4. Historias de usuario
 

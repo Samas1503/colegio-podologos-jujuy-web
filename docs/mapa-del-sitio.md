@@ -7,7 +7,7 @@ El paciente no tiene cuenta: reserva con el DNI. El público entra sin sesión. 
 ```mermaid
 flowchart TD
   publico["Público y paciente, sin cuenta"]
-  colegio["Presidencia, secretaría, tesorería, comisión"]
+  colegio["Presidencia, secretaría, tesorería"]
   matriculado["Profesional matriculado (rol profesional)"]
 
   publico --> inicio["/ Inicio"]
@@ -49,7 +49,6 @@ flowchart TD
 | Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio.                     |
 | `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos.                                                    |
 | `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos, gastos y cuotas.                         |
-| `comision`                   | `/panel`                | Consulta según permisos que todavía hay que definir.                                                |
 | `profesional`                | `/profesional`          | Su documentación, su agenda, las historias de sus pacientes y las capacitaciones.                   |
 
 La guardia de cada zona sigue sin estar activa hasta la etapa 1, cuando su tarea de guardias reemplace la decisión provisional del [ADR 0004](adr/0004-guardias-sin-autenticar.md). El ADR no se reescribe: queda como decisión histórica.

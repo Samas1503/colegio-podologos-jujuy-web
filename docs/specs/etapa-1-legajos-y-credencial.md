@@ -20,17 +20,18 @@ Criterios trazados: CA-1.1 acceso solo autorizado; CA-1.2 un legajo por matricul
 
 ## 3. Roles
 
-| Rol           | Legajos y documentación                                                           | Credencial                                     | Verificación |
-| ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- | ------------ |
-| `presidencia` | Todo el ciclo                                                                     | Emitir/revocar: sí según propuesta del backend | Sí           |
-| `secretaria`  | Todo el ciclo                                                                     | Emitir/revocar: sí según propuesta del backend | Sí           |
-| `tesoreria`   | Lee legajos y registra documentación; no crea legajo                              | No emite ni revoca                             | Sí           |
-| `comision`    | Sin acceso a legajos por defecto; permiso fino en [P-4](../preguntas-abiertas.md) | No                                             | Sí           |
-| `profesional` | Propio, solo lectura                                                              | Propia, solo lectura                           | Sí           |
-| `paciente`    | No                                                                                | No                                             | Sí           |
-| Público       | No                                                                                | No                                             | Sí           |
+| Rol           | Legajos y documentación                              | Credencial                                     | Verificación |
+| ------------- | ---------------------------------------------------- | ---------------------------------------------- | ------------ |
+| `presidencia` | Todo el ciclo                                        | Emitir/revocar: sí según propuesta del backend | Sí           |
+| `secretaria`  | Todo el ciclo                                        | Emitir/revocar: sí según propuesta del backend | Sí           |
+| `tesoreria`   | Lee legajos y registra documentación; no crea legajo | No emite ni revoca                             | Sí           |
+| `profesional` | Propio, solo lectura                                 | Propia, solo lectura                           | Sí           |
+| `paciente`    | No                                                   | No                                             | Sí           |
+| Público       | No                                                   | No                                             | Sí           |
 
-Las celdas no cerradas no se inventan en la UI: el acceso queda deny by default hasta la decisión. El código `profesional` se muestra como «profesional matriculado».
+Las celdas no cerradas no se inventan en la UI: el acceso queda deny by default hasta la decisión.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
+El código `profesional` se muestra como «profesional matriculado».
 
 ## 4. Historias de usuario
 
@@ -60,7 +61,7 @@ Trazabilidad: CA-1.1. Pantalla o pieza: /panel/legajos.
 
 - **Dado** la sesión ficticia existe pero el rol no tiene acceso a legajos
 - **Cuando** intenta abrir un legajo.
-- **Y** la API simulada responde 200 en `/v1/auth/me` con `{ userId: '<uuid>', tenant: { id: '<uuid>', slug: '<slug>', nombre: '<colegio>' }, roles: ['comision'], profesionalId: null }` y 403 en `GET /v1/profesionales` con problem+json `codigo: 'SIN_PERMISO'`.
+- **Y** la API simulada responde 200 en `/v1/auth/me` con `{ userId: '<uuid>', tenant: { id: '<uuid>', slug: '<slug>', nombre: '<colegio>' }, roles: ['profesional'], profesionalId: null }` y 403 en `GET /v1/profesionales` con problem+json `codigo: 'SIN_PERMISO'`.
 - **Entonces** se ve la pantalla 403 con a quién pedir acceso y ninguna fila del legajo. La aserción accesible principal es `getByRole('heading', { name: 'No tiene permiso para ver esto' })`.
 - Test e2e: `e2e/etapa-1/guardias.spec.ts › «muestra sin permiso para un rol que no corresponde»`.
 
@@ -247,7 +248,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 - **Ruta y grupo:** `/ingresar`, grupo `(publico)`, `noindex`
 - **Propósito:** autenticar a personas con cuenta sin convertir al paciente en usuario.
-- **Quién:** `presidencia`, `secretaria`, `tesoreria`, `comision`, `profesional`.
+- **Quién:** `presidencia`, `secretaria`, `tesoreria`, `profesional`.
 - **Componentes:** `Card`, `Field`, `Input`, `Button`, `Alert`, `Spinner`; permitir pegar y gestores de contraseñas.
 - **Datos:** Supabase Auth con `@supabase/ssr` en el servidor; después `GET /v1/auth/me` (`getMe`, DTO objetivo `Sesion { userId, tenant, roles[], profesionalId | null }`) para roles. Server Action; el navegador no llama a la API con token.
 - **Estados:**
@@ -298,7 +299,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 - **Ruta y grupo:** `/panel/legajos`, grupo `(panel)`
 - **Propósito:** encontrar un legajo por nombre o matrícula y revisar su habilitación.
-- **Quién:** `presidencia`, `secretaria`, `tesoreria`; `comision` a definir por [P-4](../preguntas-abiertas.md).
+- **Quién:** `presidencia`, `secretaria`, `tesoreria`.
 - **Componentes:** `Input` de búsqueda, `Select` o `ToggleGroup` de estado, `Command` si el volumen lo justifica, `Table` desde md, tarjetas compactas en mobile, `Empty`, `Skeleton`.
 - **Datos:** `GET /v1/profesionales?q&estadoHabilitacion&limite=100&cursor` (`listProfesionales`, DTO objetivo `Pagina<Profesional>`; filtros en la URL, cursor no; propuesto en la spec del backend, etapa 1; hoy v1.yaml: lista sin esquema de paginación completo).
 - **Estados:**
@@ -332,7 +333,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 - **Ruta y grupo:** `/panel/legajos/[profesionalId]`, grupo `(panel)`
 - **Propósito:** reunir datos entregados, habilitación, documentación y acceso a credencial de una persona.
-- **Quién:** `presidencia`, `secretaria`, `tesoreria`; `comision` a definir.
+- **Quién:** `presidencia`, `secretaria`, `tesoreria`.
 - **Componentes:** `Tabs` o secciones ancladas, `Badge` con texto, `AlertDialog` para habilitación, `Table`, `Breadcrumb`.
 - **Datos:** `GET /v1/profesionales/{profesionalId}` (`getProfesional`, DTO objetivo `ProfesionalDetalle` con `documentacion.presentados/faltantes`); `PATCH /v1/profesionales/{profesionalId}` (`updateProfesional`, DTO `ProfesionalCambios`, `409 MATRICULA_DUPLICADA`); `GET /v1/documentos?profesionalId=<uuid>` (`listDocumentos`, DTO objetivo `Pagina<Documento>` con `tipoDocumento {id,codigo,nombre}`).
 - **Estados:**
@@ -349,7 +350,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 - **Ruta y grupo:** `/panel/documentacion`, grupo `(panel)`
 - **Propósito:** ver faltantes por año, listar quienes no presentaron y registrar presentados.
-- **Quién:** `presidencia`, `secretaria`, `tesoreria`; `comision` a definir.
+- **Quién:** `presidencia`, `secretaria`, `tesoreria`.
 - **Componentes:** `Select` de año, `ToggleGroup` presentado/faltante, `Table` desde md, tarjetas en mobile, `Alert`, `Button`.
 - **Datos:** `GET /v1/tipos-documento` (`listTiposDocumento`, propuesto en la spec del backend, etapa 1; hoy v1.yaml: no existe), `POST /v1/tipos-documento` (`createTipoDocumento`, DTO `TipoDocumentoAlta`, `409 CODIGO_DUPLICADO`) y `PATCH /v1/tipos-documento/{tipoDocumentoId}` (`updateTipoDocumento`, DTO `TipoDocumentoCambios`) para presidencia y secretaría; `GET /v1/documentos` (`listDocumentos`, DTO `Pagina<Documento>`, filtros `profesionalId`, `tipoDocumentoId`, `estado`, `anio`); `POST /v1/documentos` (`createDocumento`, DTO `DocumentoAlta`, `409 DOCUMENTO_DUPLICADO`, `422 REFERENCIA_INVALIDA`); `PATCH /v1/documentos/{documentoId}` (`updateDocumento`, DTO `DocumentoCambios`); `GET /v1/documentos/faltantes` (`listDocumentosFaltantes`, DTO `FaltanteProfesional[]`, filtros `anio`, `tipoDocumentoId`, `estadoHabilitacion`).
 - **Estados:**
@@ -366,7 +367,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 - **Ruta y grupo:** `/panel/credenciales`, grupo `(panel)`
 - **Propósito:** revisar la pieza de credencial, el QR y preparar impresión.
-- **Quién:** `presidencia` y `secretaria`; `tesoreria` y `comision` no acceden según la decisión del backend.
+- **Quién:** `presidencia` y `secretaria`; `tesoreria` no accede según la decisión del backend.
 - **Componentes:** bloque compartido Credencial, `Tabs` frente/dorso, `Button` de impresión, `AlertDialog` para emitir/revocar, `Skeleton`.
 - **Datos:** `GET /v1/profesionales/{profesionalId}/credencial` (`getCredencial`, DTO `CredencialDetalle { id, nombreCompleto, matricula, emitidaEn, urlVerificacion, fotoUrl|null }`, `404 NO_ENCONTRADO`, `422 CONFIGURACION_INCOMPLETA`); `POST` misma ruta (`issueCredencial`, `Idempotency-Key` opcional) y `POST /v1/profesionales/{profesionalId}/credencial/revocar` (`revokeCredencial`, 204). Los dos POST son propuestos en la spec del backend, etapa 1; hoy v1.yaml: no existen.
 - **Estados:**
@@ -533,7 +534,7 @@ La etapa 3 lee el estado de habilitación que esta etapa mantiene. La etapa 2 us
 ## 14. Preguntas abiertas
 
 - [P-2](../preguntas-abiertas.md): plazo de la primera carga.
-- [P-4](../preguntas-abiertas.md): permisos de comisión y matriculados.
+- [P-4](../preguntas-abiertas.md): permisos de la comisión directiva y de los matriculados.
 - [P-19](../preguntas-abiertas.md): cantidad final de matriculados y reconciliación.
 - [P-22](../preguntas-abiertas.md): verificación sin QR.
 - [P-23](../preguntas-abiertas.md): título profesional y generador offline; la fecha y URL ya tienen propuesta del backend.

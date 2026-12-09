@@ -31,12 +31,13 @@ Listados objetivo: `Pagina<T> = { datos, siguienteCursor }`, `limite` de 1 a 100
 | `presidencia` | presidencia             | `/panel`                                             | `GET /v1/auth/me` (`Sesion.roles`) |
 | `secretaria`  | secretaría              | `/panel`                                             | `GET /v1/auth/me`                  |
 | `tesoreria`   | tesorería               | `/panel`                                             | `GET /v1/auth/me`                  |
-| `comision`    | comisión                | `/panel`, con permisos a definir                     | `GET /v1/auth/me`                  |
 | `profesional` | profesional matriculado | `/profesional`                                       | `GET /v1/auth/me`                  |
 | `paciente`    | paciente                | sin uso en el frontend: el paciente no inicia sesión | contrato del backend               |
 | Público       | público                 | sitio abierto                                        | sin sesión                         |
 
-El código del rol del profesional matriculado es `profesional`, igual que en el backend. La T-0.01 corrige el código viejo del borrador de `src/lib/auth/roles.ts`. Una persona puede tener más de un rol porque la base lo permite; si combina un rol de panel y `profesional`, el encabezado muestra un selector de zona con texto visible.
+El código del rol del profesional matriculado es `profesional`, igual que en el backend.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
+La T-0.01 corrige el código viejo del borrador de `src/lib/auth/roles.ts`. Una persona puede tener más de un rol porque la base lo permite; si combina un rol de panel y `profesional`, el encabezado muestra un selector de zona con texto visible.
 
 ## 4. Historias de usuario
 
@@ -76,7 +77,7 @@ Trazabilidad: sin CA directa. Pantalla o pieza: pantalla de sistema sin permiso.
 
 - **Dado** una sesión ficticia tiene un rol autenticado pero sin permiso para la zona
 - **Cuando** intenta abrir la URL protegida.
-- **Y** la API simulada responde 200 en `/v1/auth/me` con `{ userId: '<uuid>', tenant: { id: '<uuid>', slug: '<slug>', nombre: '<colegio>' }, roles: ['comision'], profesionalId: null }` y 403 en el recurso.
+- **Y** la API simulada responde 200 en `/v1/auth/me` con `{ userId: '<uuid>', tenant: { id: '<uuid>', slug: '<slug>', nombre: '<colegio>' }, roles: ['profesional'], profesionalId: null }` y 403 en el recurso.
 - **Entonces** se ve el texto claro de sin permiso, no aparece ningún dato privado en el HTML y la respuesta de red no expone el recurso. La aserción accesible principal es `getByRole('heading', { name: 'No tiene permiso para ver esto' })`.
 - Test e2e: `e2e/etapa-0/sesion.spec.ts › «muestra sin permiso sin datos privados»`.
 
@@ -328,7 +329,7 @@ Curva de entrada `cubic-bezier(0.2, 0, 0, 1)`; salidas 30% más cortas. Solo `tr
 
 - **Ruta y grupo:** `(panel)/panel`
 - **Propósito:** navegación y barrera visual de las secciones administrativas.
-- **Quién:** `presidencia`, `secretaria`, `tesoreria`, `comision` según permiso fino.
+- **Quién:** `presidencia`, `secretaria`, `tesoreria` según permiso fino.
 - **Componentes:** lista de navegación de producto, `separator`, `breadcrumb` cuando haya profundidad, selector de zona si la persona también tiene `profesional`. Composición según «Referencias visuales de interfaz»: barra lateral con acción primaria en pastilla, ítem activo con `aria-current`, filas con chevron y `Tabs` en detalles.
 - **Datos:** `GET /v1/auth/me` (`getMe`, DTO objetivo `Sesion { userId, tenant: { id, slug, nombre }, roles[], profesionalId | null }`; errores `401 NO_AUTENTICADO`, `403 SIN_PERMISO`, `400 TENANT_REQUERIDO`, `429 DEMASIADAS_SOLICITUDES`) en Server Component; `React.cache` por request para `obtenerSesion()`.
 - **Estados:**

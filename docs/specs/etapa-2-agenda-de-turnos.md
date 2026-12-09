@@ -22,16 +22,17 @@ La operación de agenda vive en `/profesional/mi-agenda`. `/panel/agenda` queda 
 
 ## 3. Roles
 
-| Rol                  | Reserva                | Agenda propia | Agenda del panel               | Horarios y bloqueos |
-| -------------------- | ---------------------- | ------------- | ------------------------------ | ------------------- |
-| Público / `paciente` | Sí, sin sesión         | No            | No                             | No                  |
-| `profesional`        | A definir              | Sí            | Propio si el panel lo habilita | Sí según matriz     |
-| `presidencia`        | A definir              | No            | A definir                      | A definir           |
-| `secretaria`         | A definir              | No            | A definir                      | A definir           |
-| `tesoreria`          | A definir              | No            | A definir                      | A definir           |
-| `comision`           | No según matriz actual | No            | A definir                      | A definir           |
+| Rol                  | Reserva        | Agenda propia | Agenda del panel               | Horarios y bloqueos |
+| -------------------- | -------------- | ------------- | ------------------------------ | ------------------- |
+| Público / `paciente` | Sí, sin sesión | No            | No                             | No                  |
+| `profesional`        | A definir      | Sí            | Propio si el panel lo habilita | Sí según matriz     |
+| `presidencia`        | A definir      | No            | A definir                      | A definir           |
+| `secretaria`         | A definir      | No            | A definir                      | A definir           |
+| `tesoreria`          | A definir      | No            | A definir                      | A definir           |
 
-La reserva por DNI no crea cuenta ni convierte al paciente en usuario autenticado. Las celdas abiertas no se resuelven en la interfaz.
+La reserva por DNI no crea cuenta ni convierte al paciente en usuario autenticado.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
+Las celdas abiertas no se resuelven en la interfaz.
 
 ## 4. Historias de usuario
 
@@ -283,7 +284,7 @@ Trazabilidad: CA-2.6. Pantalla o pieza: /reservar completo.
 
 - **Ruta y grupo:** `/panel/agenda`, grupo `(panel)`
 - **Propósito:** diseñar la vista completa del panel mientras P-4 y PA-2.8 definen permisos y selección de profesional.
-- **Quién:** matriz abierta para presidencia, secretaría, tesorería y comisión. Ver [P-4](../preguntas-abiertas.md) y PA-2.8.
+- **Quién:** matriz abierta para presidencia, secretaría y tesorería. Ver [P-4](../preguntas-abiertas.md) y PA-2.8.
 - **Componentes:** `Table`, `Tabs`, `Sheet` de filtros en mobile, `Dialog` de detalle, `Alert`, `Button`, `ToggleGroup`.
 - **Datos:** Pantalla diseñada detrás de P-4 y PA-2.8. El objetivo técnico comparte `GET /v1/turnos`, horarios, bloqueos y notificaciones, pero el backend no acepta `profesionalId` del cliente mientras PA-2.8 esté abierta; por eso no se implementa como operación principal.
 - **Estados:**

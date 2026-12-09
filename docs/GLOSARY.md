@@ -40,7 +40,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Tenant.** Institución dentro de la API genérica. Este sitio es el tenant del Colegio de Jujuy. Otro colegio sería otro tenant, no otro frontend.
 
-**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `comision`, `profesional` y `paciente`. Para la etapa 6 se planifican `administrador_institucion` (rol de tenant) y `administrador_plataforma` (rol de plataforma, fuera de las membresías). `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`.
+**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `profesional` y `paciente`. Para la etapa 6 se planifican `administrador_institucion` (rol de tenant) y `administrador_plataforma` (rol de plataforma, fuera de las membresías). `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`. 2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 
 **Route group.** Carpeta de Next.js entre paréntesis, como `(publico)`. Ordena el código y no cambia la URL.
 

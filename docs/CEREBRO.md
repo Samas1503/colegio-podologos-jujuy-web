@@ -47,6 +47,7 @@ Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tr
 
 ## Registro de decisiones
 
+- **2026-12-09.** Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
 - **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin estado impreso («Activo» ya no aplica) y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
 - **2026-12-08.** Docs viejos alineados con docs/specs (AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README, etapa 1). Código de rol `profesional` en ambos repos; “matriculado” solo como palabra de interfaz. Tiempo real: SSE por proxy de Next (afecciones) y sondeo + 409 (turnos); Supabase solo Auth. Código pendiente: T-0.01, T-0.10 y la tarea de Supabase de la etapa 0.
@@ -57,7 +58,7 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 - Si la primera entrega es solo la etapa 1.
 - Si el portal reemplaza a Google Sites.
-- Permisos de comisión y del matriculado.
+- Permisos del matriculado.
 - Contrato real de `/v1`, cuando el otro repo lo publique.
 - Publicación en v1.yaml de los cambios propuestos por las specs del backend.
 - P-29: el recordatorio necesita teléfono y la UX todavía no lo pide.

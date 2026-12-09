@@ -6,7 +6,7 @@ Este sitio concentra, por etapas, la información de los matriculados, la verifi
 
 ## Para quién es
 
-- Autoridades, secretaría, tesorería y comisión, que administran el Colegio.
+- Autoridades, secretaría y tesorería, que administran el Colegio.
 - Matriculados, cerca de 30 según la reunión del 5 de diciembre de 2026.
 - Pacientes, en gran parte adultos mayores, que muchas veces piden el turno con ayuda de un familiar.
 - Público general, que verifica una credencial o consulta el padrón.

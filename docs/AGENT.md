@@ -12,11 +12,11 @@ Las cinco etapas están especificadas y sin implementar. La sexta (comisión por
 
 ## Grupos de rutas y roles
 
-| Grupo           | URL                                                                                                                                                                              | Roles previstos                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `(publico)`     | `/`, `/padron`, `/verificar`, `/verificar/[token]`, `/cursos`, `/cursos/[id]`, `/eventos`, `/eventos/[id]`, `/autoridades`, `/legislacion`, `/reservar`, `/ingresar` (`noindex`) | Nadie. El paciente no inicia sesión.                 |
-| `(panel)`       | `/panel/...`                                                                                                                                                                     | `presidencia`, `secretaria`, `tesoreria`, `comision` |
-| `(profesional)` | `/profesional/...`                                                                                                                                                               | `profesional`                                        |
+| Grupo           | URL                                                                                                                                                                              | Roles previstos                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `(publico)`     | `/`, `/padron`, `/verificar`, `/verificar/[token]`, `/cursos`, `/cursos/[id]`, `/eventos`, `/eventos/[id]`, `/autoridades`, `/legislacion`, `/reservar`, `/ingresar` (`noindex`) | Nadie. El paciente no inicia sesión.     |
+| `(panel)`       | `/panel/...`                                                                                                                                                                     | `presidencia`, `secretaria`, `tesoreria` |
+| `(profesional)` | `/profesional/...`                                                                                                                                                               | `profesional`                            |
 
 La lista vive en `src/config/navegacion.ts` y la política en `src/lib/auth/politica-rutas.ts`. Los permisos finos son una pregunta abierta: no cerrarlos en código.
 

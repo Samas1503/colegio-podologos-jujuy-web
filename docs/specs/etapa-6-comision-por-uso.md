@@ -3,6 +3,7 @@
 > **Planificada — no implementar hasta su aprobación (~1 año).**
 
 Estado: planificada, sin implementar. Fecha: 2026-12-08.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 
 Etapa resumida: [etapa resumida](../etapas/06-comision-por-uso.md). Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-6-comision-por-uso.md).
 
@@ -90,18 +91,18 @@ Las dos cosas usan la palabra «cuota» en el lenguaje cotidiano. Para evitar co
 - **Ampliado el 2026-12-08:** el responsable confirmó que `administrador_institucion` (planificado) también los ve, en solo lectura y auditado igual que los demás roles. Las páginas exigen `requerirRol(["presidencia", "secretaria", "tesoreria", "administrador_institucion"])` en el servidor.
 - **Validación del registro de usuarios:** `secretaria` y el rol planificado `administrador_institucion`.
 - Los roles que ven contratos y facturas solo leen: no crean, editan, anulan ni pagan desde estas pantallas mientras no se configure Mercado Pago.
-- `comision`, `profesional`, `paciente` y el público no ven estas pantallas. Si intentan abrirlas, reciben el aviso de sin permiso. La respuesta no revela si el recurso existe.
+- `profesional`, `paciente` y el público no ven estas pantallas. Si intentan abrirlas, reciben el aviso de sin permiso. La respuesta no revela si el recurso existe.
 - **Auditoría:** toda consulta a contratos y facturas queda registrada en el backend, también las de solo lectura, sin valores de arancel. Las lecturas de los roles de la institución van a la auditoría de su institución; las acciones del administrador de la plataforma, a la auditoría de plataforma (PA-6.8).
 
-| Acción                                                                      | `administrador_plataforma` | `administrador_institucion` (planificado) | `presidencia` | `secretaria` | `tesoreria` | `comision`, `profesional`, `paciente` | Público |
-| --------------------------------------------------------------------------- | -------------------------- | ----------------------------------------- | ------------- | ------------ | ----------- | ------------------------------------- | ------- |
-| Crear y editar contratos y facturas de plataforma                           | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
-| Ver el reporte entre instituciones                                          | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
-| Ver contratos de su institución (solo lectura)                              | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                                    | No      |
-| Ver facturas mensuales de su institución y sus líneas                       | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                                    | No      |
-| Crear o anular una solicitud de alta de socio                               | No                         | Sí                                        | No            | No           | No          | No                                    | No      |
-| Aprobar o rechazar una solicitud de alta de socio                           | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
-| Designar o quitar roles de personal (por ejemplo `secretaria`, `tesoreria`) | No                         | Sí                                        | No            | No           | No          | No                                    | No      |
+| Acción                                                                      | `administrador_plataforma` | `administrador_institucion` (planificado) | `presidencia` | `secretaria` | `tesoreria` | `profesional`, `paciente` | Público |
+| --------------------------------------------------------------------------- | -------------------------- | ----------------------------------------- | ------------- | ------------ | ----------- | ------------------------- | ------- |
+| Crear y editar contratos y facturas de plataforma                           | Sí                         | No                                        | No            | No           | No          | No                        | No      |
+| Ver el reporte entre instituciones                                          | Sí                         | No                                        | No            | No           | No          | No                        | No      |
+| Ver contratos de su institución (solo lectura)                              | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                        | No      |
+| Ver facturas mensuales de su institución y sus líneas                       | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                        | No      |
+| Crear o anular una solicitud de alta de socio                               | No                         | Sí                                        | No            | No           | No          | No                        | No      |
+| Aprobar o rechazar una solicitud de alta de socio                           | Sí                         | No                                        | No            | No           | No          | No                        | No      |
+| Designar o quitar roles de personal (por ejemplo `secretaria`, `tesoreria`) | No                         | Sí                                        | No            | No           | No          | No                        | No      |
 
 ## 5. Pantallas de la institución (planificadas)
 
@@ -113,7 +114,7 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 
 - **Ruta y grupo:** `/panel/uso-del-sistema/contratos`, grupo `(panel)` (propuesta)
 - **Propósito:** ver los contratos de plataforma de la institución con el responsable.
-- **Quién:** `presidencia`, `secretaria`, `tesoreria` y `administrador_institucion`, solo lectura. `comision`, `profesional` y `paciente` no acceden.
+- **Quién:** `presidencia`, `secretaria`, `tesoreria` y `administrador_institucion`, solo lectura. `profesional` y `paciente` no acceden.
 - **Auditoría:** cada vista queda registrada en el backend.
 - **Componentes:** `Table` desde md, tarjetas en mobile, `Badge` textual para vigencia y estado, `Empty`, `Skeleton`.
 - **Datos:** contratos de plataforma del tenant (planificados en el backend): tipo de vigencia (semestral o anual), fecha de inicio, fecha de fin, monto mensual por asociado (tal como lo devuelve la API) y estado.

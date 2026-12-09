@@ -25,11 +25,12 @@ CA-5.3 se cumple con validación en el entorno del Colegio y una prueba de acept
 | `tesoreria`          | Sí                   | Sí                                     |
 | `presidencia`        | No                   | No                                     |
 | `secretaria`         | No                   | No                                     |
-| `comision`           | No                   | No                                     |
 | `profesional`        | No en esta etapa     | Propia: pregunta del backend, sin ruta |
 | Público / `paciente` | No                   | No                                     |
 
-La guardia actual del esqueleto no distingue tesorería del resto. En esta etapa la página exige `requerirRol(['tesoreria'])` en servidor porque las políticas objetivo del backend son restrictivas para ese solo rol.
+La guardia actual del esqueleto no distingue tesorería del resto.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
+En esta etapa la página exige `requerirRol(['tesoreria'])` en servidor porque las políticas objetivo del backend son restrictivas para ese solo rol.
 
 ## 4. Historias de usuario
 
@@ -140,7 +141,7 @@ Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
 
 - **Ruta y grupo:** `/panel/finanzas?seccion=resumen`, grupo `(panel)`
 - **Propósito:** consultar el estado de fondos calculado por la API.
-- **Quién:** `tesoreria`; `presidencia`, `secretaria` y `comision` no acceden mientras no exista una decisión distinta.
+- **Quién:** `tesoreria`; `presidencia` y `secretaria` no acceden mientras no exista una decisión distinta.
 - **Componentes:** `Tabs`, tres cifras de producto si el esquema las trae, `Card` sobrio, `Skeleton`, `Empty`.
 - **Datos:** `GET /v1/finanzas/resumen?desde=<fecha>&hasta=<fecha>` (`getResumenFondos`, DTO `ResumenFondos { desde, hasta, totalIngresos, totalGastos, saldo, saldoAcumulado }`; ambos filtros requeridos; propuesto en la spec del backend, etapa 5; hoy v1.yaml: endpoint sin esquema). Selector de período con «Este mes» por defecto.
 - **Estados:**
