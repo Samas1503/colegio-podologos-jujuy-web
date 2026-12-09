@@ -172,10 +172,11 @@ W-14 recibe `src/app/(publico)/page.tsx` y `src/components/portada/**` de W-1 de
 
 ### 9.5 Camino crítico
 
-1. **Miércoles 9/12**: integrar la oleada 1 (base de legajos, credencial, verificación e ingreso) y B-1; lanzar la oleada 2.
+**Choque de calendario:** la orden dice «viernes 12/12» y «sábado 13/12», pero en 2026 el 12/12 es sábado y el 13/12 es domingo. Se toma la opción conservadora: demo completa el **viernes 11/12 a la noche**; el sábado 12 y el domingo 13 quedan para arreglos y la reunión. Pendiente de confirmar con el responsable.
+
+1. **Miércoles 9/12**: integrar la oleada 1 (legajos, credencial, verificación e ingreso) y B-1; lanzar la oleada 2.
 2. **Jueves 10/12**: integrar la oleada 2 (etapa 3 completa contra la API simulada); con el padrón oficial, ajustar §7 (B-2) y lanzar la oleada 3.
-3. **Viernes 12/12 por la mañana y la tarde**: integrar la oleada 3; primera prueba de punta a punta contra el backend real (auth dev, legajos, credencial, verificación, padrón y contenidos); corregir diferencias de contrato.
-4. **Viernes 12/12 a la noche**: demo completa funcionando con front y back en local; todos los checks en verde; PR en borrador.
-5. **Sábado 13/12**: arreglos y reunión.
+3. **Viernes 11/12**: integrar la oleada 3; prueba de punta a punta contra el backend real (auth dev, legajos, credencial, verificación, padrón y contenidos); corregir diferencias de contrato; a la noche, demo completa con todos los checks en verde y PR en borrador.
+4. **Sábado 12/12 y domingo 13/12**: arreglos y reunión.
 
 Dependencias que pueden bloquear: que el backend implemente a tiempo padrón, contenidos y los DTOs público e interno de la adenda (mientras tanto el frontend avanza contra la API simulada); el padrón oficial para cerrar los campos del legajo; P-33 (padrón indexable) y PA-3.2 (fuente de cada norma) quedan con la opción conservadora.
