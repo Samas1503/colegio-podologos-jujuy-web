@@ -17,6 +17,7 @@ const ETIQUETA_USUARIO_DEV: Record<UsuarioDev, string> = {
   "profesional-sin-legajo": "Profesional sin legajo vinculado",
   paciente: "Paciente (sin acceso al portal)",
   "multi-tenant": "Usuario con dos instituciones",
+  "administrador-institucion": "Administración de la institución",
   "secretaria-b": "Secretaría de otra institución",
 };
 

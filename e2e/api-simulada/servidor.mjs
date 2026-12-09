@@ -393,6 +393,49 @@ async function atender(req, res) {
     return enviar(res, 200, formacionDe(mFormacion[1]));
   }
 
+  const mUsuario =
+    /^\/v1\/usuarios(?:\/([^/]+)(?:\/(validar|rechazar|roles)(?:\/([a-z_]+))?)?)?$/.exec(ruta);
+  if (mUsuario) {
+    const [, usuarioId, accion, rolRuta] = mUsuario;
+    const ROLES_ASIGNABLES = ["presidencia", "secretaria", "tesoreria", "profesional"];
+    const puedeValidar = permitido(sesion, ["secretaria", "administrador_institucion"]);
+    const puedeAsignar = permitido(sesion, ["administrador_institucion"]);
+    if (!usuarioId && metodo === "GET") {
+      if (!puedeValidar) return problema(res, 403, "SIN_PERMISO");
+      const e = url.searchParams.get("estadoRegistro");
+      return paginar(
+        res,
+        estado.usuarios.filter((u) => !e || u.estadoRegistro === e),
+        url,
+      );
+    }
+    const u = estado.usuarios.find((x) => x.id === usuarioId);
+    if (accion === "validar" || accion === "rechazar") {
+      if (!puedeValidar) return problema(res, 403, "SIN_PERMISO");
+      if (!u) return problema(res, 404, "NO_ENCONTRADO");
+      if (u.estadoRegistro !== "pendiente") return problema(res, 409, "REGISTRO_YA_RESUELTO");
+      u.estadoRegistro = accion === "validar" ? "validado" : "rechazado";
+      return enviar(res, 200, u);
+    }
+    if (accion === "roles") {
+      if (!puedeAsignar) return problema(res, 403, "SIN_PERMISO");
+      if (!u) return problema(res, 404, "NO_ENCONTRADO");
+      // No escalamiento: nadie se asigna roles a sí mismo ni da roles fuera de la lista.
+      if (u.id === sesion.userId) return problema(res, 403, "SIN_PERMISO");
+      if (metodo === "POST") {
+        const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+        if (!ROLES_ASIGNABLES.includes(cuerpo.rol)) return problema(res, 400, "SOLICITUD_INVALIDA");
+        if (u.estadoRegistro !== "validado") return problema(res, 409, "REGISTRO_NO_VALIDADO");
+        if (!u.roles.includes(cuerpo.rol)) u.roles.push(cuerpo.rol);
+        return enviar(res, 200, u);
+      }
+      if (metodo === "DELETE" && rolRuta) {
+        u.roles = u.roles.filter((r) => r !== rolRuta);
+        return enviar(res, 204);
+      }
+    }
+  }
+
   const mContenido = /^\/v1\/contenidos(?:\/([^/]+))?(\/restaurar)?$/.exec(ruta);
   if (mContenido) {
     const [, contenidoId, restaurar] = mContenido;

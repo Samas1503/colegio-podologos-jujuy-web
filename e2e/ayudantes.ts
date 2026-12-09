@@ -10,7 +10,8 @@ export type UsuarioDePrueba =
   | "tesoreria"
   | "profesional"
   | "profesional-sin-legajo"
-  | "paciente";
+  | "paciente"
+  | "administrador-institucion";
 
 /**
  * Deja la sesión lista sin pasar por la pantalla de ingreso: pone la cookie httpOnly con el

@@ -32,6 +32,8 @@ export type Sesion = {
   /** Llega como string desde la API; `sesion.ts` descarta códigos desconocidos. */
   roles: Rol[];
   profesionalId: Uuid | null;
+  /** Códigos `recurso.accion` del catálogo del backend (propuesto). Ver src/lib/auth/permisos.ts. */
+  permisos?: string[];
 };
 
 export const ESTADOS_HABILITACION = ["habilitado", "no_habilitado", "pendiente"] as const;
@@ -237,6 +239,7 @@ export const USUARIOS_DEV = [
   "profesional-sin-legajo",
   "paciente",
   "multi-tenant",
+  "administrador-institucion",
   "secretaria-b",
 ] as const;
 export type UsuarioDev = (typeof USUARIOS_DEV)[number];
@@ -300,6 +303,28 @@ export type FiltrosContenidos = {
   publicado?: boolean;
   /** Borrado lógico: solo para roles autorizados (propuesto, a alinear con el backend). */
   incluirEliminados?: boolean;
+  limite?: number;
+  cursor?: string;
+};
+
+/** Usuarios y roles (base del entregable; contrato propuesto, a alinear con el backend). */
+export const ESTADOS_REGISTRO = ["pendiente", "validado", "rechazado"] as const;
+export type EstadoRegistro = (typeof ESTADOS_REGISTRO)[number];
+
+export type UsuarioInstitucion = {
+  id: Uuid;
+  nombreVisible: string;
+  email: string;
+  estadoRegistro: EstadoRegistro;
+  roles: Rol[];
+  profesionalId: Uuid | null;
+  creadoEn: FechaHora;
+};
+
+export type FiltrosUsuarios = {
+  estadoRegistro?: EstadoRegistro;
+  rol?: Rol;
+  q?: string;
   limite?: number;
   cursor?: string;
 };

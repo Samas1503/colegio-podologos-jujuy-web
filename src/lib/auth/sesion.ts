@@ -6,6 +6,7 @@ import { esErrorApi } from "@/lib/api/errores";
 import type { Sesion } from "@/lib/api/tipos";
 import { leerTokenSesion } from "@/lib/auth/cookie";
 import { esRol, tieneAlgunRol, type Rol } from "@/lib/auth/roles";
+import { tienePermiso, type Permiso } from "@/lib/auth/permisos";
 
 /**
  * Sesión actual según `GET /v1/auth/me`, una sola vez por request.
@@ -38,6 +39,20 @@ export async function requerirRoles(permitidos: readonly Rol[], volver?: string)
     redirect(volver ? `/ingresar?volver=${encodeURIComponent(volver)}` : "/ingresar");
   }
   return tieneAlgunRol(sesion.roles, permitidos)
+    ? { estado: "permitido", sesion }
+    : { estado: "sin-permiso", sesion };
+}
+
+/**
+ * Guardia por permiso (preferida para páginas y actions nuevas). Mismo contrato que
+ * `requerirRoles`: sin sesión redirige al ingreso; sin el permiso devuelve `sin-permiso`.
+ */
+export async function requerirPermiso(permiso: Permiso, volver?: string): Promise<Acceso> {
+  const sesion = await obtenerSesion();
+  if (!sesion) {
+    redirect(volver ? `/ingresar?volver=${encodeURIComponent(volver)}` : "/ingresar");
+  }
+  return tienePermiso(sesion, permiso)
     ? { estado: "permitido", sesion }
     : { estado: "sin-permiso", sesion };
 }

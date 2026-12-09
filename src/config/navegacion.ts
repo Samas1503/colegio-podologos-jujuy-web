@@ -1,7 +1,11 @@
+import type { Permiso } from "@/lib/auth/permisos";
+
 export type EnlaceNav = {
   href: string;
   etiqueta: string;
   descripcion: string;
+  /** Si está, el enlace solo aparece en el menú de quien tiene el permiso. */
+  permiso?: Permiso;
 };
 
 export const enlacesPublicosPrincipales = [
@@ -57,26 +61,37 @@ export const enlacesPanel = [
   },
   {
     href: "/panel/legajos",
+    permiso: "profesionales.leer",
     etiqueta: "Legajos",
     descripcion: "Datos y habilitación de cada matriculado.",
   },
   {
     href: "/panel/documentacion",
+    permiso: "documentos.leer",
     etiqueta: "Documentación pendiente",
     descripcion: "Quién presentó y qué falta.",
   },
   {
     href: "/panel/credenciales",
+    permiso: "credenciales.emitir",
     etiqueta: "Credenciales",
     descripcion: "Credencial con QR de verificación.",
   },
   {
+    href: "/panel/usuarios",
+    permiso: "usuarios.validar",
+    etiqueta: "Usuarios",
+    descripcion: "Validar registros, asignar roles y designar personal.",
+  },
+  {
     href: "/panel/cursos",
+    permiso: "contenidos.gestionar",
     etiqueta: "Cursos y eventos",
     descripcion: "Publicar capacitaciones y actividades.",
   },
   {
     href: "/panel/portal",
+    permiso: "contenidos.gestionar",
     etiqueta: "Portal",
     descripcion: "Autoridades y legislación del sitio público.",
   },
@@ -90,11 +105,13 @@ export const enlacesProfesional = [
   },
   {
     href: "/profesional/mi-legajo",
+    permiso: "legajo_propio.leer",
     etiqueta: "Mi legajo",
     descripcion: "Datos y documentación propia.",
   },
   {
     href: "/profesional/mi-credencial",
+    permiso: "credencial_propia.leer",
     etiqueta: "Mi credencial",
     descripcion: "Credencial y código QR.",
   },

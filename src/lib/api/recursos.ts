@@ -1,5 +1,6 @@
 import { conConsulta, rutasApi } from "@/lib/api/rutas";
 import type { ClienteApi } from "@/lib/api/cliente";
+import type { Rol } from "@/lib/auth/roles";
 import type {
   Contenido,
   ContenidoAlta,
@@ -14,6 +15,8 @@ import type {
   FiltrosContenidosPublicos,
   FiltrosDocumentos,
   FiltrosPadron,
+  FiltrosUsuarios,
+  UsuarioInstitucion,
   Formacion,
   FiltrosFaltantes,
   FiltrosProfesionales,
@@ -74,6 +77,21 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
     getFormacion: (profesionalId: string) => s<Formacion>(rutasApi.formacion(profesionalId)),
 
     verifyCredencial: (token: string) => s<Verificacion>(rutasApi.verificacion(token)),
+
+    listUsuarios: (filtros: FiltrosUsuarios = {}) =>
+      s<Pagina<UsuarioInstitucion>>(conConsulta(rutasApi.usuarios, filtros)),
+    validarUsuario: (usuarioId: string) =>
+      s<UsuarioInstitucion>(rutasApi.validarUsuario(usuarioId), { method: "POST" }),
+    rechazarUsuario: (usuarioId: string, motivo?: string) =>
+      s<UsuarioInstitucion>(rutasApi.rechazarUsuario(usuarioId), {
+        method: "POST",
+        cuerpo: motivo ? { motivo } : undefined,
+      }),
+    asignarRol: (usuarioId: string, rol: Rol) =>
+      s<UsuarioInstitucion>(rutasApi.rolesUsuario(usuarioId), { method: "POST", cuerpo: { rol } }),
+    /** Retiro lógico del rol (borrado lógico de la asignación). */
+    retirarRol: (usuarioId: string, rol: Rol) =>
+      s<void>(rutasApi.rolUsuario(usuarioId, rol), { method: "DELETE" }),
 
     listContenidos: (filtros: FiltrosContenidos = {}) =>
       s<Pagina<Contenido>>(conConsulta(rutasApi.contenidos, filtros)),
