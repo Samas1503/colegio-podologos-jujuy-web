@@ -40,7 +40,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Tenant.** Institución dentro de la API genérica. Este sitio es el tenant del Colegio de Jujuy. Otro colegio sería otro tenant, no otro frontend.
 
-**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `comision`, `profesional` y `paciente`. Para la etapa 6 se planifican `administrador_institucion` (rol de tenant) y `administrador_plataforma` (rol de plataforma, fuera de las membresías). `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`.
+**Código de rol.** Los códigos del backend son `presidencia`, `secretaria`, `tesoreria`, `profesional` y `paciente`. Para la etapa 6 se planifican `administrador_institucion` (rol de tenant) y `administrador_plataforma` (rol de plataforma, fuera de las membresías). `paciente` no se usa en el frontend porque el paciente no inicia sesión; el público no tiene código. «Profesional matriculado» es la etiqueta visible del rol `profesional`. 2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 
 **Route group.** Carpeta de Next.js entre paréntesis, como `(publico)`. Ordena el código y no cambia la URL.
 
@@ -79,3 +79,5 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 **Socio activo.** Etapa 6, planificada. Socio de la institución con acceso al sistema, validación vigente y solicitud de alta de socio aprobada. Es lo que se cuenta y se factura.
 
 **Personal administrativo.** Usuarios de una institución con roles de personal, por ejemplo `secretaria` o `tesoreria`, designados directamente por `administrador_institucion`, sin solicitud de alta ni aprobación de plataforma. No cuentan como socios activos ni se facturan, salvo que la persona también sea socia (2026-12-08).
+
+**Código interno de afecciones.** Simbología propia del Colegio: 30 códigos numéricos con su ícono, que el profesional marca en el mapa del pie. Complementa al CIE-10. Solo para profesionales: el paciente y el público nunca lo ven (decisión del 2026-12-09). Ver el [anexo C de la etapa 4](specs/etapa-4-anexo-c-codigo-interno-afecciones.md).

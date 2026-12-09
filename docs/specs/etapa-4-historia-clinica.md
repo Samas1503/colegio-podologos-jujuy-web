@@ -2,6 +2,8 @@
 
 Estado: spec, sin implementar. Fecha: 2026-12-08.
 
+Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
+
 Etapa resumida: [etapa resumida](../etapas/04-historia-clinica.md). Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-historia-clinica.md). Roadmap del backend: [roadmap del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/roadmap/etapa-4-historia-clinica.md). Base transversal: [etapa 0](etapa-0-fundacion-ux-y-sistema-de-diseno.md).
 
 ## 1. Objetivo y alcance
@@ -10,7 +12,9 @@ Permitir que el profesional cree y consulte historias clínicas de sus pacientes
 
 La etapa incorpora lo mínimo de forma segura. No copia Geblix entero ni define nomenclatura clínica sin los profesionales.
 
-El mapa corporal interactivo y las afecciones codificadas se especifican en el [anexo A](etapa-4-anexo-mapa-corporal-y-afecciones.md), que amplía CA-4.2 con criterios propios `CA-4A`.
+El mapa corporal interactivo y las afecciones codificadas se especifican en el [anexo A](etapa-4-anexo-mapa-corporal-y-afecciones.md), que amplía CA-4.2 con criterios propios `CA-4A`. La historia clínica completa —encuentros, plantillas configurables por institución, renderizador dinámico, consentimiento y firma, exportación— se especifica en el [anexo B — historia clínica configurable](etapa-4-historia-clinica-podologica.md), alineada con la interfaz común del núcleo genérico del backend.
+
+**Núcleo genérico (2026-12-09).** El backend diseña la historia clínica como un núcleo relacional genérico (`pacientes`, `historias_clinicas`, `encuentros` con `tipo` `evaluacion_inicial`/`control`/`urgencia` y `estado` `borrador`/`cerrado`, antecedentes, alergias, medicaciones, diagnósticos CIE-10, procedimientos, derivaciones, evoluciones append-only, consentimientos, firmas y adjuntos) más plantillas versionadas. Lo especificado en esta etapa base —alta de paciente e historia, notas de consulta con zonas, corrección por entrada nueva— queda como el camino simple del mismo núcleo: las notas de consulta son evoluciones del núcleo y el registro estructurado completo es el del anexo B.
 
 **Mapa 3D (2026-12-08).** El usuario aprobó el [prototipo 3D del mapa de afecciones](https://colegio-podologos-prototipo-mapa.netlify.app). El mapa del anexo A pasa a ser un modelo 3D interactivo con three.js. La «Ficha gráfica» de esta etapa marca zonas para una nota de consulta y usa el mismo modelo 3D, las mismas zonas del catálogo (`catalogo_zonas.codigo`) y la misma lista equivalente, sin marcadores de afecciones codificadas ni canal en vivo. Mientras la ficha gráfica no se migre, su versión SVG sigue como está especificada más abajo; la unificación se decide al implementar.
 
@@ -20,21 +24,23 @@ El mapa corporal interactivo y las afecciones codificadas se especifican en el [
 
 **Dentro.** `/profesional/mis-pacientes`; `/profesional/mis-pacientes/nueva`; `/profesional/mis-pacientes/[historiaId]`; componente `FichaGrafica`; alta de paciente e historia; entradas inmutables con zonas incluidas; `/panel/historia-clinica` informativa sin datos.
 
-**Fuera.** Videoconsultas; copiar historias desde Geblix ([P-9](../preguntas-abiertas.md), migración del backend); compartir historias entre profesionales; acceso de auditoría del panel; foto del paciente hasta PA-4.4; impresión de historias; edición o borrado de entradas.
+**Fuera.** Videoconsultas; copiar historias desde Geblix ([P-9](../preguntas-abiertas.md), migración del backend); compartir historias entre profesionales; acceso de auditoría del panel; foto del paciente hasta PA-4.4; edición o borrado de entradas. La impresión/exportación de historias se especifica en el [anexo B](etapa-4-historia-clinica-podologica.md) (por layout de la versión, con permiso `historia.exportar`), no en esta etapa base.
 
 ## 3. Roles
 
-| Rol           | Historias clínicas                   | Ficha gráfica |
-| ------------- | ------------------------------------ | ------------- |
-| `profesional` | Propio                               | Propio        |
-| `presidencia` | No                                   | No            |
-| `secretaria`  | No                                   | No            |
-| `tesoreria`   | No                                   | No            |
-| `comision`    | No                                   | No            |
-| `paciente`    | No accede por interfaz en esta etapa | No            |
-| Público       | No                                   | No            |
+| Rol                         | Historias clínicas                                             | Ficha gráfica |
+| --------------------------- | -------------------------------------------------------------- | ------------- |
+| `profesional`               | Propio                                                         | Propio        |
+| `presidencia`               | No                                                             | No            |
+| `secretaria`                | No                                                             | No            |
+| `tesoreria`                 | No                                                             | No            |
+| `administrador_institucion` | No contenido clínico; administra plantillas solo en el anexo B | No            |
+| `administrador_plataforma`  | No acceso clínico del tenant                                   | No            |
+| `paciente`                  | No accede por interfaz en esta etapa                           | No            |
+| Público                     | No                                                             | No            |
 
 El control real es de API/RLS. La interfaz no es la barrera: igualmente evita exponer datos, prefetch y títulos sensibles.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 
 ## 4. Historias de usuario
 
@@ -147,7 +153,7 @@ Trazabilidad: CA-4.1. Pantalla o pieza: /profesional/mis-pacientes/[historiaId].
 - **RN-4.5.** Guardar la entrada con zonas no es optimista: espera confirmación y solo entonces muestra «Nota guardada».
 - **RN-4.6.** Cerrar sesión limpia caché del router.
 - **RN-4.7.** La inactividad con aviso y cierre es «a definir» con el Colegio; no se inventan minutos.
-- **RN-4.8.** No se imprimen historias en esta etapa.
+- **RN-4.8.** No se imprimen historias en esta etapa base; la exportación e impresión pertenecen al anexo B.
 - **RN-4.9.** Ningún dato clínico viaja por canales de tiempo real.
 - **RN-4.10.** Los logs del frontend y herramientas de error no registran datos clínicos ni identificadores de paciente.
 

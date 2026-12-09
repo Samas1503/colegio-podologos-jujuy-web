@@ -36,4 +36,4 @@ Esos datos reales no se commitean. La prueba se hace en el entorno del Colegio.
 | ----------------- | ----------------------------------------- | ------------------------------------------- |
 | `/panel/finanzas` | Tesorería, salvo que se acuerde otra cosa | Ingresos, gastos, fondos y estado de cuota. |
 
-Si la comisión ve esta pantalla, y con qué detalle, no está definido. La guardia actual del panel no distingue tesorería del resto.
+La guardia actual del panel no distingue tesorería del resto.

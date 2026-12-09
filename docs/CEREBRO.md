@@ -47,6 +47,8 @@ Rama `feat/fase-1`: etapas 0, 1 y 3 contra la API real (`NEXT_PUBLIC_API_BASE_UR
 
 ## Registro de decisiones
 
+- **2026-12-09.** Sesión y guardias por permiso desde `/v1/auth/me` ([ADR 0005](adr/0005-sesion-y-guardias-por-permiso.md)). Historia clínica configurable por plantillas ([anexo B](specs/etapa-4-historia-clinica-podologica.md)). Código interno de afecciones solo para profesionales; el paciente nunca lo ve ([ADR 0006](adr/0006-iconos-del-codigo-interno-de-afecciones.md)).
+- **2026-12-09.** Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
 - **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin estado impreso («Activo» ya no aplica) y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
 - **2026-12-08.** Docs viejos alineados con docs/specs (AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README, etapa 1). Código de rol `profesional` en ambos repos; “matriculado” solo como palabra de interfaz. Tiempo real: SSE por proxy de Next (afecciones) y sondeo + 409 (turnos); Supabase solo Auth. Código pendiente: T-0.01, T-0.10 y la tarea de Supabase de la etapa 0.
@@ -70,6 +72,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 3. Demo el sábado 12/12; congelamiento el domingo 13/12 a las 18:00.
 
 ## Bitácora de sesiones
+
+### 2026-12-09 — Specs de seguridad, historia clínica configurable y código de afecciones
+
+Rama `docs/specs-etapas`: se quitó el rol `comision`; anexo de seguridad de etapa 0; anexo B reorientado a plantillas; anexo C del código interno de afecciones. Pendiente: validación de los íconos por la autora de la plantilla y alinear las pantallas con el núcleo de etapa 4 del backend.
 
 ### 2026-12-08 — Fundación
 

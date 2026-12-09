@@ -28,9 +28,9 @@ Condición de alcance: [P-3](../preguntas-abiertas.md). Si el portal institucion
 | `presidencia` | Sí              | Sí          |
 | `secretaria`  | Sí              | Sí          |
 | `tesoreria`   | Sí              | A definir   |
-| `comision`    | Sí              | A definir   |
 
 El paciente no inicia sesión. Publicar incluye cursos, eventos, autoridades y legislación.
+2026-12-09: Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 
 ## 4. Historias de usuario
 
@@ -297,7 +297,7 @@ Trazabilidad: CA-3.1. Pantalla o pieza: /panel/portal.
 
 - **Ruta y grupo:** `/panel/cursos`, grupo `(panel)`
 - **Propósito:** crear, editar, publicar o despublicar cursos y eventos sin ayuda técnica.
-- **Quién:** `presidencia` y `secretaria`; `tesoreria` y `comision` a definir.
+- **Quién:** `presidencia` y `secretaria`; `tesoreria` a definir.
 - **Componentes:** `Field`, `Input`, `Textarea`, `Select` tipo, `Tabs` borradores/publicados, `Button`, `AlertDialog`, vista previa de producto.
 - **Datos:** `GET /v1/contenidos?tipo&publicado&limite&cursor` (`listContenidos`, DTO `Pagina<Contenido>`), `POST /v1/contenidos` (`createContenido`, DTO `ContenidoAlta { tipo, titulo, cuerpo?, inicio?, fin?, abiertoOtrasProvincias?, publicado? }`, 201, 400/401/403), `GET /v1/contenidos/{contenidoId}` (`getContenido`, 200 `Contenido`, 404), `PATCH /v1/contenidos/{contenidoId}` (`updateContenido`, DTO `ContenidoCambios` con al menos un campo; publicar/despublicar con `publicado`, 400/403/404) y `DELETE /v1/contenidos/{contenidoId}` (`deleteContenido`, 204, destructiva). Propuestos en la spec del backend, etapa 3; hoy v1.yaml: solo existe alta incompleta de contenidos.
 - **Estados:**
