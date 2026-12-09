@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 export default function Page(props: PageProps<"/panel/legajos/[profesionalId]">) {
   return (
     <Suspense fallback={<Loading />}>
-      <ContenidoFicha params={props.params} />
+      <ContenidoFicha params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }
@@ -54,10 +54,18 @@ function requestIdDe(error: unknown): string | null {
 
 async function ContenidoFicha({
   params,
+  searchParams,
 }: {
   params: PageProps<"/panel/legajos/[profesionalId]">["params"];
+  searchParams: PageProps<"/panel/legajos/[profesionalId]">["searchParams"];
 }) {
-  const { profesionalId } = await params;
+  const [{ profesionalId }, consulta] = await Promise.all([params, searchParams]);
+  const aviso =
+    consulta.creado === "1"
+      ? "Legajo creado."
+      : consulta.actualizado === "1"
+        ? "Legajo actualizado."
+        : null;
   const acceso = await requerirPermiso("profesionales.leer", `/panel/legajos/${profesionalId}`);
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
   const { sesion } = acceso;
@@ -117,6 +125,7 @@ async function ContenidoFicha({
       formacion={formacion}
       errorFormacion={resultadoFormacion.status === "rejected" ? resultadoFormacion.reason : null}
       puedeEditar={puedeEditar}
+      aviso={aviso}
       verDatosPersonales={verDatosPersonales}
     />
   );
@@ -138,6 +147,7 @@ function Ficha({
   formacion,
   errorFormacion,
   puedeEditar,
+  aviso,
   verDatosPersonales,
 }: {
   profesional: ProfesionalDetalle;
@@ -146,6 +156,7 @@ function Ficha({
   formacion: Formacion | null;
   errorFormacion: unknown;
   puedeEditar: boolean;
+  aviso: string | null;
   verDatosPersonales: boolean;
 }) {
   const entradas = entradasDeDatos(profesional.datos ?? {});
@@ -181,7 +192,20 @@ function Ficha({
           ) : null}
           <h1 className="text-3xl font-bold">{profesional.nombreCompleto}</h1>
           <EstadoHabilitacionInsignia estado={profesional.estadoHabilitacion} />
+          {puedeEditar ? (
+            <Button asChild variant="outline">
+              <Link href={`/panel/legajos/${profesional.id}/editar`}>Editar legajo</Link>
+            </Button>
+          ) : null}
         </div>
+        {aviso ? (
+          <p
+            role="status"
+            className="rounded-xl border border-exito bg-exito-fondo px-4 py-3 font-bold text-exito"
+          >
+            {aviso}
+          </p>
+        ) : null}
         <p className="cifra text-2xl font-bold text-primary">{profesional.matricula}</p>
 
         <InsigniasConfianza

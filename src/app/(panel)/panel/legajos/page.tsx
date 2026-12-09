@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
 import type { Pagina, Profesional } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
+import { tienePermiso } from "@/lib/auth/permisos";
+import { BotonNuevoLegajo } from "@/components/legajos/formulario/boton-nuevo-legajo";
 import {
   hrefConFiltros,
   leerFiltrosLegajos,
@@ -110,6 +112,7 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   const hayFiltros = Boolean(filtros.q || filtros.estadoHabilitacion);
+  const puedeCrear = tienePermiso(acceso.sesion, "profesionales.crear");
 
   let pagina: Pagina<Profesional> | null = null;
   let error: unknown = null;
@@ -125,6 +128,7 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
 
   return (
     <div className="flex flex-col gap-6">
+      {puedeCrear ? <BotonNuevoLegajo /> : null}
       <FormularioFiltros filtros={filtros} hayFiltros={hayFiltros} />
       {error ? (
         <EstadoPorError
