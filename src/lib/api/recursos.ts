@@ -1,16 +1,26 @@
 import { conConsulta, rutasApi } from "@/lib/api/rutas";
 import type { ClienteApi } from "@/lib/api/cliente";
 import type {
+  Contenido,
+  ContenidoAlta,
+  ContenidoCambios,
+  ContenidoPublico,
   CredencialDetalle,
   Documento,
   DocumentoAlta,
   DocumentoCambios,
   FaltanteProfesional,
+  FiltrosContenidos,
+  FiltrosContenidosPublicos,
   FiltrosDocumentos,
+  FiltrosPadron,
+  Formacion,
   FiltrosFaltantes,
   FiltrosProfesionales,
   LegajoPropio,
+  PadronItem,
   Pagina,
+  PerfilPublico,
   Profesional,
   ProfesionalAlta,
   ProfesionalCambios,
@@ -20,8 +30,11 @@ import type {
   Verificacion,
 } from "@/lib/api/tipos";
 
-/** Operaciones tipadas de las etapas 0 y 1. Una función por operationId del contrato. */
-export function crearRecursosApi(cliente: ClienteApi) {
+/**
+ * Operaciones tipadas de las etapas 0, 1 y 3. Una función por operationId del contrato.
+ * `tenant` en las públicas es el slug de la ruta `/v1/publico/{tenantSlug}`.
+ */
+export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
   const s = cliente.solicitar;
   return {
     getMe: () => s<Sesion>(rutasApi.sesion),
@@ -58,7 +71,34 @@ export function crearRecursosApi(cliente: ClienteApi) {
       s<void>(rutasApi.revocarCredencial(profesionalId), { method: "POST" }),
     getMiCredencial: () => s<CredencialDetalle>(rutasApi.miCredencial),
 
+    getFormacion: (profesionalId: string) => s<Formacion>(rutasApi.formacion(profesionalId)),
+
     verifyCredencial: (token: string) => s<Verificacion>(rutasApi.verificacion(token)),
+
+    listContenidos: (filtros: FiltrosContenidos = {}) =>
+      s<Pagina<Contenido>>(conConsulta(rutasApi.contenidos, filtros)),
+    getContenido: (contenidoId: string) => s<Contenido>(rutasApi.contenido(contenidoId)),
+    createContenido: (alta: ContenidoAlta) =>
+      s<Contenido>(rutasApi.contenidos, { method: "POST", cuerpo: alta }),
+    updateContenido: (contenidoId: string, cambios: ContenidoCambios) =>
+      s<Contenido>(rutasApi.contenido(contenidoId), { method: "PATCH", cuerpo: cambios }),
+    /** Borrado lógico: el backend marca `eliminado_en`; se puede restaurar. */
+    deleteContenido: (contenidoId: string, motivo?: string) =>
+      s<void>(rutasApi.contenido(contenidoId), {
+        method: "DELETE",
+        cuerpo: motivo ? { motivo } : undefined,
+      }),
+    restoreContenido: (contenidoId: string) =>
+      s<Contenido>(rutasApi.restaurarContenido(contenidoId), { method: "POST" }),
+
+    getPadronPublico: (filtros: FiltrosPadron = {}) =>
+      s<Pagina<PadronItem>>(conConsulta(rutasApi.padronPublico(tenant), filtros)),
+    listContenidosPublicos: (filtros: FiltrosContenidosPublicos = {}) =>
+      s<Pagina<ContenidoPublico>>(conConsulta(rutasApi.contenidosPublicos(tenant), filtros)),
+    getContenidoPublico: (contenidoId: string) =>
+      s<ContenidoPublico>(rutasApi.contenidoPublico(tenant, contenidoId)),
+    getPerfilPublico: (profesionalId: string) =>
+      s<PerfilPublico>(rutasApi.perfilPublico(tenant, profesionalId)),
   };
 }
 

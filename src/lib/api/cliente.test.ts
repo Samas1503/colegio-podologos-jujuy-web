@@ -97,3 +97,31 @@ describe("cliente de la API", () => {
     } satisfies Partial<ErrorApi>);
   });
 });
+
+describe("correlation id", () => {
+  it("manda X-Request-Id UUID v4 y lo deja en el error si la API no devuelve otro", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(respuesta(500, { status: 500 }));
+    const cliente = crearClienteApi({ baseUrl: "http://a", tenantSlug: "t", fetchImpl });
+    const error = (await cliente.solicitar("/v1/x").catch((e: unknown) => e)) as ErrorApi;
+    const enviado = new Headers((fetchImpl.mock.calls[0] as [URL, RequestInit])[1].headers).get(
+      "X-Request-Id",
+    );
+    expect(enviado).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(error.requestId).toBe(enviado);
+  });
+
+  it("agrega las cabeceras del usuario", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(respuesta(204));
+    const cliente = crearClienteApi({
+      baseUrl: "http://a",
+      tenantSlug: "t",
+      fetchImpl,
+      obtenerCabeceras: async () => ({ "X-Forwarded-For": "203.0.113.7" }),
+    });
+    await cliente.solicitar("/v1/x");
+    const h = new Headers((fetchImpl.mock.calls[0] as [URL, RequestInit])[1].headers);
+    expect(h.get("X-Forwarded-For")).toBe("203.0.113.7");
+  });
+});

@@ -1,5 +1,6 @@
 /**
  * Rutas del contrato objetivo bajo /v1 (specs del backend, etapas 0 y 1).
+ * Etapas 0, 1 y 3, más la adenda de campos del legajo (`formacion`, `perfilPublico`: propuestas).
  * Las de etapas posteriores se agregan cuando se implementen.
  */
 const id = (valor: string) => encodeURIComponent(valor);
@@ -19,7 +20,17 @@ export const rutasApi = {
   documentos: "/v1/documentos",
   documento: (documentoId: string) => `/v1/documentos/${id(documentoId)}`,
   documentosFaltantes: "/v1/documentos/faltantes",
+  formacion: (profesionalId: string) => `/v1/profesionales/${id(profesionalId)}/formacion`,
   verificacion: (token: string) => `/v1/verificacion/${id(token)}`,
+  contenidos: "/v1/contenidos",
+  contenido: (contenidoId: string) => `/v1/contenidos/${id(contenidoId)}`,
+  restaurarContenido: (contenidoId: string) => `/v1/contenidos/${id(contenidoId)}/restaurar`,
+  padronPublico: (tenant: string) => `/v1/publico/${id(tenant)}/padron`,
+  contenidosPublicos: (tenant: string) => `/v1/publico/${id(tenant)}/contenidos`,
+  contenidoPublico: (tenant: string, contenidoId: string) =>
+    `/v1/publico/${id(tenant)}/contenidos/${id(contenidoId)}`,
+  perfilPublico: (tenant: string, profesionalId: string) =>
+    `/v1/publico/${id(tenant)}/profesionales/${id(profesionalId)}`,
 } as const;
 
 type ValorConsulta = string | number | boolean | null | undefined;

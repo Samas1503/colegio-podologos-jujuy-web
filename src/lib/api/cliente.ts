@@ -6,8 +6,19 @@ export type OpcionesClienteApi = {
   baseUrl: string;
   tenantSlug: string;
   obtenerToken?: () => Promise<string | null>;
+  /**
+   * Cabeceras extra por request. En el servidor de Next reenvía la IP y el agente del usuario
+   * (`X-Forwarded-For`, `User-Agent`) para la auditoría del backend, que solo las acepta si
+   * el servidor de Next figura como proxy confiable.
+   */
+  obtenerCabeceras?: () => Promise<Record<string, string>>;
   fetchImpl?: typeof fetch;
 };
+
+/** UUID v4 para `X-Request-Id`: el backend solo acepta UUID v4 y si no, genera uno propio. */
+export function nuevoRequestId() {
+  return crypto.randomUUID();
+}
 
 export type OpcionesSolicitud = Omit<RequestInit, "body"> & {
   /** Se serializa como JSON. */
@@ -29,6 +40,14 @@ export function crearClienteApi(opciones: OpcionesClienteApi) {
       headers.set("Content-Type", "application/json");
     }
     if (idempotencia) headers.set("Idempotency-Key", idempotencia);
+    if (opciones.obtenerCabeceras) {
+      for (const [clave, valor] of Object.entries(await opciones.obtenerCabeceras())) {
+        headers.set(clave, valor);
+      }
+    }
+    // Correlation id: el mismo valor viaja en la auditoría del backend y en el error visible.
+    if (!headers.has("X-Request-Id")) headers.set("X-Request-Id", nuevoRequestId());
+    const requestId = headers.get("X-Request-Id") as string;
 
     const token = opciones.obtenerToken ? await opciones.obtenerToken() : null;
     if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -42,12 +61,14 @@ export function crearClienteApi(opciones: OpcionesClienteApi) {
         body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
       });
     } catch {
-      throw new ErrorApi(0, ruta, { codigo: SIN_CONEXION });
+      throw new ErrorApi(0, ruta, { codigo: SIN_CONEXION, requestId });
     }
 
     if (!respuesta.ok) {
       const cuerpoError = await respuesta.json().catch(() => null);
-      throw new ErrorApi(respuesta.status, ruta, leerProblema(cuerpoError, respuesta.status));
+      const problema = leerProblema(cuerpoError, respuesta.status) ?? {};
+      problema.requestId ??= respuesta.headers.get("X-Request-Id") ?? requestId;
+      throw new ErrorApi(respuesta.status, ruta, problema);
     }
 
     if (respuesta.status === 204) return undefined as T;

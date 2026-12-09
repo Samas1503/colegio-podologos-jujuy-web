@@ -14,5 +14,6 @@ export function apiPublicaNavegador(fetchImpl: typeof fetch = fetch) {
       fetchImpl: (url, init) =>
         fetchImpl(url, { ...init, credentials: "omit", referrerPolicy: "no-referrer" }),
     }),
+    entornoPublico().tenant,
   );
 }

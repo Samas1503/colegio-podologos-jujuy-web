@@ -46,7 +46,7 @@ export const enlacesPublicosSecundarios = [
 ] as const satisfies readonly EnlaceNav[];
 
 /**
- * Fase 1: solo las secciones de las etapas 0 y 1. Las rutas de etapas posteriores siguen
+ * Entregable del 13/12: solo las secciones de las etapas 0, 1 y 3. Las rutas de etapas posteriores siguen
  * existiendo con `PaginaPendiente` y se suman al menú cuando se implementen.
  */
 export const enlacesPanel = [
@@ -69,6 +69,16 @@ export const enlacesPanel = [
     href: "/panel/credenciales",
     etiqueta: "Credenciales",
     descripcion: "Credencial con QR de verificación.",
+  },
+  {
+    href: "/panel/cursos",
+    etiqueta: "Cursos y eventos",
+    descripcion: "Publicar capacitaciones y actividades.",
+  },
+  {
+    href: "/panel/portal",
+    etiqueta: "Portal",
+    descripcion: "Autoridades y legislación del sitio público.",
   },
 ] as const satisfies readonly EnlaceNav[];
 

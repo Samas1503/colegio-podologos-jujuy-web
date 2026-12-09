@@ -47,16 +47,94 @@ export type Profesional = {
   estadoHabilitacion: EstadoHabilitacion;
 };
 
-export type ProfesionalDetalle = Profesional & {
-  datos: DatosLegajo;
-  /** Cuenta vinculada al legajo, o null si todavía no tiene. */
-  userId: Uuid | null;
-  /** Credencial vigente resumida; el detalle completo sale de `getCredencial`. */
-  credencial: { id: Uuid; emitidaEn: FechaHora } | null;
-  creadoEn: FechaHora;
-  actualizadoEn: FechaHora;
-  documentacion: { presentados: number; faltantes: number };
+/**
+ * Datos personales internos (adenda de campos del legajo, provisional hasta el padrón: P-46).
+ * Solo presidencia, secretaría y el propio profesional. Nunca en vistas públicas.
+ */
+export type DatosPersonales = {
+  dni: string | null;
+  fechaNacimiento: string | null;
+  telefono: string | null;
+  email: string | null;
+  domicilio: string | null;
 };
+
+/** `documentoId` apunta a un `Documento` de la etapa 1 que respalda el ítem. */
+export type CursoRealizado = {
+  id: Uuid;
+  nombre: string;
+  institucion: string;
+  fecha: string | null;
+  horas: number | null;
+  documentoId: Uuid | null;
+};
+
+export type TituloDiploma = {
+  id: Uuid;
+  titulo: string;
+  institucion: string;
+  anio: number | null;
+  documentoId: Uuid | null;
+};
+
+export type Certificacion = {
+  id: Uuid;
+  nombre: string;
+  institucion: string;
+  fecha: string | null;
+  anio: number | null;
+  detalle: string | null;
+  documentoId: Uuid | null;
+};
+
+export type Formacion = {
+  cursos: CursoRealizado[];
+  titulos: TituloDiploma[];
+  certificaciones: Certificacion[];
+};
+
+/** Formación pública: sin `documentoId`, solo si hay respaldo documental registrado. */
+type SinDocumento<T> = Omit<T, "documentoId"> & { respaldoDocumental: boolean };
+export type FormacionPublica = {
+  cursos: SinDocumento<CursoRealizado>[];
+  titulos: SinDocumento<TituloDiploma>[];
+  certificaciones: SinDocumento<Certificacion>[];
+};
+
+/** Campos opcionales de la adenda: el backend puede no devolverlos todavía. */
+export type CamposAdendaLegajo = {
+  nombre?: string | null;
+  apellido?: string | null;
+  fechaAltaMatricula?: string | null;
+  fotoUrl?: string | null;
+  especialidades?: string[];
+  lugarAtencion?: string | null;
+};
+
+/** Perfil público del profesional (portal y pacientes): nunca DNI, nacimiento ni contacto. */
+export type PerfilPublico = {
+  id: Uuid;
+  nombreCompleto: string;
+  fotoUrl: string | null;
+  matricula: string;
+  estadoHabilitacion: EstadoHabilitacion;
+  especialidades: string[];
+  formacion: FormacionPublica;
+};
+
+export type ProfesionalDetalle = Profesional &
+  CamposAdendaLegajo & {
+    /** Solo para presidencia y secretaría; null o ausente para el resto. */
+    datosPersonales?: DatosPersonales | null;
+    datos: DatosLegajo;
+    /** Cuenta vinculada al legajo, o null si todavía no tiene. */
+    userId: Uuid | null;
+    /** Credencial vigente resumida; el detalle completo sale de `getCredencial`. */
+    credencial: { id: Uuid; emitidaEn: FechaHora } | null;
+    creadoEn: FechaHora;
+    actualizadoEn: FechaHora;
+    documentacion: { presentados: number; faltantes: number };
+  };
 
 export type ProfesionalAlta = {
   nombreCompleto: string;
@@ -136,12 +214,14 @@ export type CredencialDetalle = {
   fotoUrl: string | null;
 };
 
-export type LegajoPropio = {
+export type LegajoPropio = CamposAdendaLegajo & {
   id: Uuid;
   nombreCompleto: string;
   matricula: string;
   estadoHabilitacion: EstadoHabilitacion;
   documentacionFaltante: { codigo: string; nombre: string }[];
+  datosPersonales?: DatosPersonales | null;
+  formacion?: Formacion;
 };
 
 /** Respuesta pública del QR: exactamente estos cuatro campos. */
@@ -153,7 +233,6 @@ export const USUARIOS_DEV = [
   "presidencia",
   "secretaria",
   "tesoreria",
-  "comision",
   "profesional",
   "profesional-sin-legajo",
   "paciente",
@@ -167,4 +246,60 @@ export type Verificacion = {
   matricula: string;
   habilitado: boolean;
   tenantNombre: string;
+};
+
+/** Padrón público (etapa 3): sin `id` y sin datos de contacto. */
+export type PadronItem = { nombreCompleto: string; matricula: string };
+
+export type FiltrosPadron = { q?: string; matricula?: string; limite?: number; cursor?: string };
+
+export const TIPOS_CONTENIDO = ["autoridad", "legislacion", "curso", "evento"] as const;
+export type TipoContenido = (typeof TIPOS_CONTENIDO)[number];
+
+export type ContenidoPublico = {
+  id: Uuid;
+  tipo: TipoContenido;
+  titulo: string;
+  /** Markdown sin HTML crudo. */
+  cuerpo: string | null;
+  inicio: FechaHora | null;
+  fin: FechaHora | null;
+  abiertoOtrasProvincias: boolean;
+};
+
+export type Contenido = ContenidoPublico & {
+  publicado: boolean;
+  creadoEn: FechaHora;
+  actualizadoEn: FechaHora;
+  /** Borrado lógico: solo llega con `incluirEliminados` (roles autorizados). */
+  eliminadoEn?: FechaHora | null;
+};
+
+export type ContenidoAlta = {
+  tipo: TipoContenido;
+  titulo: string;
+  cuerpo?: string | null;
+  inicio?: FechaHora | null;
+  fin?: FechaHora | null;
+  abiertoOtrasProvincias?: boolean;
+  publicado?: boolean;
+};
+
+export type ContenidoCambios = Partial<Omit<ContenidoAlta, "tipo">>;
+
+export type FiltrosContenidosPublicos = {
+  tipo?: TipoContenido;
+  abiertoOtrasProvincias?: boolean;
+  vigentes?: boolean;
+  limite?: number;
+  cursor?: string;
+};
+
+export type FiltrosContenidos = {
+  tipo?: TipoContenido;
+  publicado?: boolean;
+  /** Borrado lógico: solo para roles autorizados (propuesto, a alinear con el backend). */
+  incluirEliminados?: boolean;
+  limite?: number;
+  cursor?: string;
 };
