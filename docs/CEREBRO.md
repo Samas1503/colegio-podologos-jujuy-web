@@ -61,6 +61,9 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 - P-46: campos definitivos del legajo, pendientes del padrón oficial.
 - Contrato de la adenda, permisos en `/me`, usuarios y restauración: propuestos por el frontend, a alinear con el backend.
+- Si la primera entrega es solo la etapa 1.
+- Si el portal reemplaza a Google Sites.
+- Permisos del matriculado.
 - Contrato real de `/v1`, cuando el otro repo lo publique.
 - Publicación en v1.yaml de los cambios propuestos por las specs del backend.
 - P-29: el recordatorio necesita teléfono y la UX todavía no lo pide.
