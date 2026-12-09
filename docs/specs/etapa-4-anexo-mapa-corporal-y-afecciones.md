@@ -2,6 +2,8 @@
 
 Estado: spec, sin implementar. Fecha: 2026-12-08. Actualizado el 2026-12-08: el mapa pasa de siluetas SVG 2D a un **modelo 3D interactivo**, según el prototipo aprobado por el usuario ([prototipo 3D en Netlify](https://colegio-podologos-prototipo-mapa.netlify.app)).
 
+Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
+
 Etapa base: [etapa 4 — historia clínica](etapa-4-historia-clinica.md). Spec equivalente del backend: [anexo A del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md). Decisiones del backend: ADR 0010 (CIE-10) y ADR 0011 (SSE), en el mismo repositorio.
 
 Convenciones del anexo: `H-4A.n` historia, `RN-4A.n` regla visible, `T-4A.Fn` tarea del frontend, `PA-4A.n` pregunta abierta (compartida con el backend). Ejemplos ficticios: paciente `Ana Ejemplo`, documento `00000000`.

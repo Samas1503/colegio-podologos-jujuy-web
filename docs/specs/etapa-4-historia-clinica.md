@@ -2,6 +2,8 @@
 
 Estado: spec, sin implementar. Fecha: 2026-12-08.
 
+Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
+
 Etapa resumida: [etapa resumida](../etapas/04-historia-clinica.md). Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-historia-clinica.md). Roadmap del backend: [roadmap del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/roadmap/etapa-4-historia-clinica.md). Base transversal: [etapa 0](etapa-0-fundacion-ux-y-sistema-de-diseno.md).
 
 ## 1. Objetivo y alcance

@@ -2,6 +2,8 @@
 
 Estado: spec, sin implementar. Fecha: 2026-12-08. Reorientada el 2026-12-09 por enmienda del responsable: deja de ser un formulario fijo de podología y pasa a ser una **historia clínica genérica y configurable**; la plantilla de la podóloga María C. Pardo queda como **referencia** y el Colegio de Podólogos de Jujuy es la **primera instancia configurada**, cargada como datos de configuración.
 
+Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
+
 Etapa base: [etapa 4 — historia clínica](etapa-4-historia-clinica.md). Anexo A: [mapa corporal interactivo y afecciones codificadas](etapa-4-anexo-mapa-corporal-y-afecciones.md). Seguridad transversal: [etapa 0 — anexo de seguridad](etapa-0-anexo-seguridad.md). Fuentes: [transcripción fiel de la plantilla](../referencias/historia-clinica-podologica.md) y [análisis y diseño genérico](../referencias/historia-clinica-generica-analisis.md) (secciones a–e, citadas como «análisis §x»).
 
 **Interfaz común (fuente de nombres).** Este anexo consume únicamente la interfaz común de la historia clínica genérica fijada en el plan de specs (sección «Interfaz común de la historia clínica genérica» del plan de `docs/specs-etapas` del backend), implementada por las specs del backend `etapa-4-historia-clinica.md` (núcleo) y `etapa-4-anexo-b-plantillas-configurables.md` (plantillas). El frontend **no inventa endpoints ni entidades**: la sección 10 los lista como referencia de consumo, no como propuesta.
