@@ -12,6 +12,8 @@ La etapa incorpora lo mínimo de forma segura. No copia Geblix entero ni define 
 
 El mapa corporal interactivo y las afecciones codificadas se especifican en el [anexo A](etapa-4-anexo-mapa-corporal-y-afecciones.md), que amplía CA-4.2 con criterios propios `CA-4A`.
 
+**Mapa 3D (2026-12-08).** El usuario aprobó el [prototipo 3D del mapa de afecciones](https://colegio-podologos-prototipo-mapa.netlify.app). El mapa del anexo A pasa a ser un modelo 3D interactivo con three.js. La «Ficha gráfica» de esta etapa marca zonas para una nota de consulta y usa el mismo modelo 3D, las mismas zonas del catálogo (`catalogo_zonas.codigo`) y la misma lista equivalente, sin marcadores de afecciones codificadas ni canal en vivo. Mientras la ficha gráfica no se migre, su versión SVG sigue como está especificada más abajo; la unificación se decide al implementar.
+
 **Contrato objetivo de la etapa.** Es `openapi/v1.yaml` más los cambios propuestos en la spec del backend, etapa 4. La historia se lee con `getHistoria` y las zonas de la ficha se guardan dentro de `createEntrada`, en el mismo envío de la nota. `createFicha` queda eliminado del contrato objetivo y solo puede mencionarse como estado actual de v1.yaml.
 
 ## 2. Dentro y fuera de alcance

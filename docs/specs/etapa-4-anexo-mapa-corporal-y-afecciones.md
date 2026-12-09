@@ -1,6 +1,6 @@
 # Etapa 4 (anexo A) — Mapa corporal interactivo y afecciones codificadas
 
-Estado: spec, sin implementar. Fecha: 2026-12-08.
+Estado: spec, sin implementar. Fecha: 2026-12-08. Actualizado el 2026-12-08: el mapa pasa de siluetas SVG 2D a un **modelo 3D interactivo**, según el prototipo aprobado por el usuario ([prototipo 3D en Netlify](https://colegio-podologos-prototipo-mapa.netlify.app)).
 
 Etapa base: [etapa 4 — historia clínica](etapa-4-historia-clinica.md). Spec equivalente del backend: [anexo A del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md). Decisiones del backend: ADR 0010 (CIE-10) y ADR 0011 (SSE), en el mismo repositorio.
 
@@ -8,7 +8,7 @@ Convenciones del anexo: `H-4A.n` historia, `RN-4A.n` regla visible, `T-4A.Fn` ta
 
 ## 1. Objetivo y alcance
 
-Una podóloga necesita **ver sobre una ilustración del pie (o de la mano u otra zona tratada) las afecciones que tiene el paciente, separadas y clasificadas por el código sanitario estándar, actualizándose en tiempo real**. Este anexo especifica la interfaz: un mapa corporal SVG interactivo con zonas clicables, marcadores por categoría de código, leyenda, filtro por código, lista equivalente accesible y actualización en vivo.
+Una podóloga necesita **ver sobre una ilustración del pie (o de la mano u otra zona tratada) las afecciones que tiene el paciente, separadas y clasificadas por el código sanitario estándar, actualizándose en tiempo real**. Este anexo especifica la interfaz: un **mapa corporal 3D** interactivo (three.js) con zonas seleccionables sobre la malla, marcadores por categoría de código anclados a la superficie, vistas de cámara predefinidas, leyenda, filtro por código, lista equivalente accesible (también como respaldo sin WebGL) y actualización en vivo.
 
 **Referencias visuales.** La podóloga y el usuario compartieron enlaces de Pinterest como ejemplo.
 
@@ -20,6 +20,9 @@ Una podóloga necesita **ver sobre una ilustración del pie (o de la mano u otra
 
 - De la referencia 2: silueta grande dentro de un **halo circular** suave (`verde-50` sobre `--fondo`), **puntos de interés** sobre las zonas con anillo exterior fino (nuestros marcadores con forma y sigla, no solo un punto luminoso), una **tarjeta flotante «En vivo»** superpuesta en la esquina del mapa (estado de conexión y contador de afecciones vigentes), un **carrusel de regiones** (Pie izquierdo, Pie derecho, Mano) en tarjetas con una miniatura, y la **grilla de 8 px** para separar elementos.
 - De la referencia 3: **tarjetas de categoría** redondeadas con ícono de línea para la leyenda y el filtro (la categoría activa se rellena de verde `#0B5D3B` con texto blanco), **pestañas** para región y vista, lista de afecciones con chevron al final de cada fila, aire generoso y un único acento (verde) con el oro `#C9A24A` solo para selección y foco sobre oscuro.
+
+**Referencia aprobada: prototipo 3D.** El 2026-12-08 el usuario aprobó el prototipo interactivo del mapa de afecciones publicado en <https://colegio-podologos-prototipo-mapa.netlify.app>. Es la **referencia visual y de interacción** de este anexo y reemplaza a las siluetas SVG 2D previstas antes. El prototipo es una maqueta estática con datos ficticios: sin backend, con el canal «en vivo» simulado y sin guardar nada. El producto reproduce su aspecto y su comportamiento con la API real. En el prototipo los nombres de las mallas de zona y el teclado difieren en algunos detalles (ver «Zonas 3D» y «Teclado» más abajo); lo que vale es lo escrito en este anexo.
+
 - No se toma: relieve neumórfico con sombras gris sobre gris (no cumple contraste de bordes 3:1), puntos que pulsan sin pausa (se reemplazan por un anillo estático y un destello único de 200 ms que respeta `prefers-reduced-motion`), colores azul o rosa de las láminas, ilustraciones, avatares ni texto de las imágenes.
 
 **Contrato objetivo.** Es el de la spec del backend (anexo A): `listCatalogoVersiones`, `listCatalogoCodigos`, `listCatalogoZonas`, `listAfecciones`, `createAfeccion`, `getAfeccion`, `createAfeccionEvento`, `getAfeccionesResumen` y `streamAfecciones`. Hasta que existan en `openapi/v1.yaml`, el frontend usa la API simulada de `e2e/api-simulada/`.
@@ -33,7 +36,7 @@ Criterios del anexo (trazan a CA-4.2):
 
 ## 2. Dentro y fuera de alcance
 
-**Dentro.** Componentes `MapaCorporal`, `SiluetaPie`, `SiluetaMano`, `ZonaInteractiva`, `MarcadorAfeccion`, `LeyendaAfecciones` (tarjetas de categoría), `FlotanteEnVivo`, `SelectorRegion` (tarjetas con miniatura), `FiltroCodigos`, `ListaAfecciones`, `PanelAfeccion`, `SelectorCodigo`; hook `useAfeccionesEnVivo`; proxy de stream en el servidor de Next; pie izquierdo y derecho en vista dorsal y plantar; uñas por dedo; mano como región opcional; resolver, actualizar y anular; leyenda y filtro por código y por categoría; texto alternativo; modo de zoom; actualización en vivo con respaldo por sondeo.
+**Dentro.** Componentes `MapaCorporal3D` (escena three.js), `ModeloCorporal` (GLB de pie y mano), `Zona3D` (zona seleccionable por raycast), `ControlesCamara` (vistas predefinidas, órbita, zoom), `MarcadorAfeccion3D` (marcador anclado con etiqueta CSS2D), `RespaldoLista` (lista equivalente automática sin WebGL), `PanelZona`, `LineaTiempoRegistro`, `LeyendaAfecciones` (tarjetas de categoría), `FlotanteEnVivo`, `SelectorRegion` (tarjetas con miniatura), `FiltroCodigos`, `ListaAfecciones`, `PanelAfeccion`, `SelectorCodigo`; hook `useAfeccionesEnVivo`; proxy de stream en el servidor de Next; pie izquierdo y derecho en vista dorsal y plantar; uñas por dedo; mano como región opcional; resolver, actualizar y anular; leyenda y filtro por código y por categoría; texto alternativo; modo de zoom; actualización en vivo con respaldo por sondeo.
 
 **Fuera.** Zonas de otros segmentos (PA-4A.2); fotos de lesión; sugerencias o diagnóstico automático; mapeos a CIE-11 o SNOMED CT; impresión o PDF del mapa; informe al paciente (PA-4A.6); edición de entradas ya guardadas; WebSocket.
 
@@ -50,7 +53,7 @@ Trazabilidad: CA-4A.2. Pantalla o pieza: `MapaCorporal` en `/profesional/mis-pac
 - **Dado** una historia ficticia con tres afecciones vigentes de grupos distintos en el pie derecho
 - **Cuando** abre la historia y elige la región «Pie» y el lado «Derecho» con `getByRole('tab', { name: 'Pie derecho' })`.
 - **Y** la API simulada responde 200 en `GET /v1/historias-clinicas/{historiaId}/afecciones?estado=vigente` (`listAfecciones`) y 200 en `.../afecciones/resumen` (`getAfeccionesResumen`).
-- **Entonces** la silueta muestra un marcador por afección en su zona, con forma, sigla y color de su categoría, y la leyenda lista solo las categorías presentes con su cantidad.
+- **Entonces** el modelo 3D muestra un marcador por afección en su zona, con la forma y la sigla de su categoría y el indicador de severidad (tonos solo de la paleta del Colegio), y la leyenda lista solo las categorías presentes con su cantidad.
 - Test e2e: `e2e/etapa-4a/mapa.spec.ts › «muestra marcadores por categoría»`.
 
 ### H-4A.2 — marcar una afección tocando o haciendo clic en una zona
@@ -61,7 +64,7 @@ Trazabilidad: CA-4A.1. Pantalla o pieza: `ZonaInteractiva`, `PanelAfeccion`.
 - **Cuando** toca la zona «Cabeza del metatarsiano 1» con `getByRole('button', { name: /Cabeza del metatarsiano 1, pie izquierdo/ })`, elige el código `L84` en el selector y la severidad «Moderada» y confirma con `getByRole('button', { name: 'Registrar afección' })`.
 - **Y** la API simulada responde 201 en `POST /v1/historias-clinicas/{historiaId}/afecciones` (`createAfeccion`) con la cabecera `Idempotency-Key`.
 - **Entonces** aparece el marcador de hiperqueratosis en esa zona, se anuncia «Registrada: Corns and callosities L84, cabeza del metatarsiano 1, pie izquierdo» y el foco vuelve a la zona.
-- Test e2e: `e2e/etapa-4a/registrar.spec.ts › «registra una afección desde la silueta»`.
+- Test e2e: `e2e/etapa-4a/registrar.spec.ts › «registra una afección desde el modelo 3D»`.
 
 ### H-4A.3 — marcar una afección solo con teclado
 
@@ -80,7 +83,7 @@ Trazabilidad: CA-4A.4. Pantalla o pieza: `ListaAfecciones`.
 - **Dado** una historia con afecciones vigentes
 - **Cuando** activa «Ver como lista» con `getByRole('switch', { name: 'Ver como lista' })` o navega con lector de pantalla.
 - **Y** la API simulada responde 200 en `GET /v1/historias-clinicas/{historiaId}/afecciones?estado=vigente` (`listAfecciones`) con afecciones ficticias agrupables.
-- **Entonces** ve una lista agrupada por categoría con zona, lado, código, título, severidad y fecha, cada ítem es un botón que abre el mismo panel, y el SVG queda con `aria-hidden` en la vista de lista; el nombre accesible de cada zona del SVG incluye zona, lado, vista y afecciones vigentes («Uña del dedo 1, pie derecho, vista dorsal. 1 afección vigente: Tinea unguium B35.1, moderada»).
+- **Entonces** ve una lista agrupada por categoría con zona, lado, código, título, severidad y fecha, cada ítem es un botón que abre el mismo panel, y el lienzo 3D queda oculto (`hidden`) y sin renderizar en la vista de lista; el nombre accesible del mapa y de la zona enfocada incluye zona, lado, vista y afecciones vigentes («Uña del dedo 1, pie derecho, vista dorsal. 1 afección vigente: Tinea unguium B35.1, moderada»).
 - Test e2e: `e2e/etapa-4a/lista.spec.ts › «la lista equivale al mapa»`.
 
 ### H-4A.5 — filtrar por código y por categoría
@@ -136,9 +139,9 @@ Trazabilidad: CA-4A.1. Pantalla o pieza: `PanelAfeccion`.
 Trazabilidad: CA-4A.4. Pantalla o pieza: `MapaCorporal`, modo de zoom.
 
 - **Dado** un celular de 360 px de ancho
-- **Cuando** abre el mapa, usa `getByRole('button', { name: 'Acercar' })` y `getByRole('button', { name: 'Alejar' })`, o pellizca, y toca la zona accesible `getByRole('button', { name: /Uña del dedo 1/ })`.
+- **Cuando** abre el mapa, gira el modelo con un dedo, usa `getByRole('button', { name: 'Acercar' })` y `getByRole('button', { name: 'Alejar' })`, o pellizca, y toca la zona «Uña del dedo 1» (o la elige con `getByRole('combobox', { name: 'Ir a zona' })`).
 - **Y** la API simulada responde 200 en `GET /v1/catalogos/zonas?region=pie` (`listCatalogoZonas`) y `GET /v1/historias-clinicas/{historiaId}/afecciones?estado=vigente` (`listAfecciones`).
-- **Entonces** no hay desplazamiento horizontal de la página, cada zona tiene un área tocable de al menos 24×24 px (44 px en modo táctil), la leyenda y los filtros quedan debajo del mapa, y en lg (≥ 1024 px) quedan al costado.
+- **Entonces** no hay desplazamiento horizontal de la página, el área tocable es la zona sobre la malla y, si es pequeña, la ayuda el selector «Ir a zona» y la vista «Uñas»; la leyenda y los filtros quedan debajo del mapa, y en lg (≥ 1280 px) quedan al costado.
 - Test e2e: `e2e/etapa-4a/responsive.spec.ts › «es usable a 360 px y en tableta»`.
 
 ### H-4A.11 — sin permiso o historia ajena
@@ -152,7 +155,7 @@ Trazabilidad: CA-4A.4. Pantalla o pieza: `MapaCorporal`.
 
 ## 5. Reglas de negocio visibles en la UI
 
-- RN-4A.1 Solo se ofrecen códigos del catálogo activo (CIE-10). Se muestran **código y título oficial en inglés de la OMS**; el título en español se muestra si `tituloEsVerificado` es true, y si no, con la marca «provisional».
+- RN-4A.1 Solo se ofrecen códigos del catálogo activo (CIE-10). Se muestran **código y título oficial en inglés de la OMS**; el título en español se muestra solo si `tituloEsVerificado` es true. Los títulos en español del producto **tienen que salir de la fuente oficial de la DEIS** (edición en español de la CIE-10), no de las traducciones provisionales del prototipo. Mientras no estén verificados, la interfaz usa el título de la OMS como respaldo (RN-4A.14 del backend).
 - RN-4A.2 Un código no asignable no se puede elegir: el selector lo muestra como encabezado deshabilitado con su descendencia.
 - RN-4A.3 Registros inmutables: la interfaz ofrece «resolver», «actualizar» y «anular», nunca «editar» ni «borrar».
 - RN-4A.4 «Actualizar» y «Anular» exigen motivo (1 a 300 caracteres).
@@ -169,14 +172,15 @@ Trazabilidad: CA-4A.4. Pantalla o pieza: `MapaCorporal`.
 - **Ruta y grupo:** componente dentro de `/profesional/mis-pacientes/[historiaId]`, sección «Mapa de afecciones»; sin ruta propia.
 - **Propósito:** ver y registrar afecciones del paciente en una ilustración, clasificadas por código.
 - **Quién:** `profesional` propietario.
-- **Componentes:** `Tabs` (región: Pie, Mano), `ToggleGroup` (vista: Dorsal, Plantar / Palmar), `Tabs` (lado: Izquierdo, Derecho), `MapaCorporal` (SVG), `LeyendaAfecciones`, `FiltroCodigos` (`Command` en `Popover`), `Switch` «Ver como lista», `ListaAfecciones`, `Badge` «En vivo», `Button` de zoom, `Sheet` en celular y `Dialog` en escritorio para `PanelAfeccion`, `AlertDialog` para anular, `Alert`, `Skeleton`.
+- **Componentes:** `SelectorRegion` (tarjetas con miniatura: Pie derecho, Pie izquierdo, Mano derecha, Mano izquierda, con la cantidad de vigentes), selector «Ir a zona» (`Select` nativo, lista ordenada del catálogo), `Switch` «Ver como lista», `MapaCorporal3D` (three.js), barra de vistas de cámara (3/4, Dorsal, Plantar / Palmar, Medial / lado del pulgar, Lateral / lado del meñique, Uñas), botones de zoom «Acercar», «Alejar» y «Restablecer», `FlotanteEnVivo`, `LeyendaAfecciones`, `FiltroCodigos` (`Command` en `Popover`), `Switch` «Ver como lista», `ListaAfecciones`, `Badge` «En vivo», `Button` de zoom, `Sheet` en celular y `Dialog` en escritorio para `PanelAfeccion`, `AlertDialog` para anular, `Alert`, `Skeleton`.
 - **Datos:** `GET /v1/catalogos/versiones` (`listCatalogoVersiones`, versiones y atribución), `GET /v1/catalogos/zonas` (`listCatalogoZonas`, DTO `Zona { id, codigo, region, vista, tipo, nombreEs, orden }`, filtro `region`), `GET /v1/catalogos/codigos` (`listCatalogoCodigos`, DTO `CodigoCatalogo { id, sistema, codigo, tituloOms, tituloEs|null, tituloEsVerificado, grupo, asignable, versionCatalogo }`, filtros `grupo`, `q`, `sistema`), `GET /v1/historias-clinicas/{historiaId}/afecciones` (`listAfecciones`, filtros `estado` y `desde`, DTO `Afeccion`), `GET /v1/historias-clinicas/{historiaId}/afecciones/resumen` (`getAfeccionesResumen`, DTO `AfeccionesResumen`), `POST /v1/historias-clinicas/{historiaId}/afecciones` (`createAfeccion`, DTO `AfeccionAlta`, `Idempotency-Key` obligatoria con `428 IDEMPOTENCIA_REQUERIDA`, 201), `GET /v1/historias-clinicas/{historiaId}/afecciones/{afeccionId}` (`getAfeccion`, 404 uniforme), `POST /v1/historias-clinicas/{historiaId}/afecciones/{afeccionId}/eventos` (`createAfeccionEvento`, DTO `AfeccionEventoAlta`, 201; `409 AFECCION_NO_VIGENTE`) y `GET /v1/historias-clinicas/{historiaId}/afecciones/stream` (`streamAfecciones`, `text/event-stream`, `429 LIMITE_STREAMS`). Errores de validación: `400 SOLICITUD_INVALIDA`, `422 CODIGO_NO_CATALOGADO`, `422 CODIGO_NO_ASIGNABLE` y `422 ZONA_NO_CATALOGADA`; acceso con `401 NO_AUTENTICADO`, `403 SIN_PERMISO` o `404 NO_ENCONTRADO`. Las llamadas salen del servidor de Next (ver sección 8).
 - **Estados:**
-  - Cargando: skeleton con la silueta del pie y la leyenda; no un spinner solo.
+  - Cargando: la interfaz de alrededor (regiones, leyenda, filtros) se muestra enseguida y el escenario 3D muestra «Cargando modelo 3D…» sobre el halo hasta que llegan el chunk 3D y el GLB.
+  - Sin WebGL o fallo al crear el contexto: se activa sola la vista de lista con un aviso «Este navegador no tiene WebGL, así que se muestra la lista equivalente al mapa 3D». Si falla la descarga del modelo, el mismo respaldo con «No se pudo cargar el modelo 3D».
   - Vacío: «Todavía no hay afecciones registradas. Toque una zona del pie para registrar la primera.» con la lista de zonas como alternativa.
   - Error: «No pudimos cargar el mapa. Revise su conexión e intente de nuevo.» con `getByRole('button', { name: 'Reintentar' })`.
   - Sin permiso: «No tiene permiso para ver esta sección. Si cree que corresponde, pida acceso a presidencia o secretaría.»
-  - Éxito: marcador con forma, sigla y color; «Registrada» tras confirmación.
+  - Éxito: marcador con forma, sigla y tono de la paleta; «Registrada» tras confirmación.
   - En vivo: indicador «En vivo»; en respaldo, «Actualizando cada pocos segundos».
 - **Acciones y feedback:** tocar zona, elegir código, severidad y nota opcional, confirmar. Cada acción exitosa se anuncia por `aria-live`. No hay confirmaciones optimistas de guardado.
 - **Responsive:** mobile (360 px): mapa a ancho completo, botones de zoom, panel como `Sheet` inferior, leyenda y filtros debajo; md (768 px): mapa con lista al costado; lg: mapa, leyenda, filtros y lista visibles a la vez.
@@ -185,51 +189,156 @@ Trazabilidad: CA-4A.4. Pantalla o pieza: `MapaCorporal`.
 ### Panel de afección
 
 - **Ruta y grupo:** `Sheet` o `Dialog` abierto desde una zona o un ítem de la lista; sin ruta propia.
-- **Propósito:** registrar una afección nueva o actuar sobre una existente.
-- **Componentes:** zona (solo lectura), lado (solo lectura), `SelectorCodigo` (`Command`: busca por código y por título), `RadioGroup` de severidad, `Textarea` de nota (máx. 1.000), historial de eventos de la afección, botones «Registrar afección», «Marcar como resuelta», «Actualizar», «Anular».
+- **Propósito:** ver las afecciones de una zona y registrar una nueva o actuar sobre una existente.
+- **Comportamiento del prototipo aprobado:** el panel se abre al hacer clic o tocar una zona, con un marcador o con «Ir a zona». Muestra la región y la vista arriba («Pie derecho · vista dorsal»), el nombre de la zona como título, la lista «Afecciones vigentes en la zona» (forma de la categoría, código, título, categoría, severidad, fecha, profesional, nota y título OMS) con «Marcar como resuelta», y el botón «Agregar afección», que despliega el formulario «Nueva afección». En escritorio es una tarjeta de vidrio flotante a la derecha del escenario; en móvil, una hoja inferior (máximo 84 % del alto). Se cierra con la X o `Escape` y devuelve el foco a donde se abrió.
+- **Componentes:** zona (solo lectura), `RadioGroup` de lateralidad (derecha o izquierda, precargada con el lado de la región visible), `SelectorCodigo` (combobox que busca por código, título en español y título OMS; cada opción lleva la forma de su categoría; al elegir queda como tarjeta con «Cambiar»), `RadioGroup` de severidad (leve, moderada, severa, sin especificar), `Textarea` de nota (máx. 1.000), historial de eventos de la afección, botones «Guardar afección» («Registrar afección» en el prototipo), «Marcar como resuelta», «Actualizar», «Anular». El prototipo usa una nota de hasta 280 caracteres; el producto mantiene el máximo de 1.000 del backend (RN-4A.7 del backend).
 - **Estados:** cargando historial con skeleton; error de código o zona debajo del campo; advertencia de zona inusual; anular con motivo obligatorio.
 - **Caché:** ninguna; se descarta al cerrar.
 
 ## 7. Flujos y formularios
 
-El formulario central es el panel de afección; su comportamiento depende del mapa SVG, que se especifica aquí junto con los gestos y atajos.
+El formulario central es el panel de zona; su comportamiento depende del mapa 3D, que se especifica aquí junto con los gestos y atajos.
 
-**Composición visual (referencias 2 y 3).** Escritorio: columna central con el mapa dentro de un halo circular (`verde-50` sobre `--fondo`, borde decorativo) y, a la derecha, tarjetas de categoría. La **tarjeta flotante «En vivo»** (`FlotanteEnVivo`) se superpone en la esquina inferior del halo con el estado de conexión y el total de afecciones vigentes; en 360 px pasa a una franja sobre el mapa para no tapar zonas ni foco. Las regiones se eligen con tarjetas con miniatura (Pie izquierdo, Pie derecho, Mano) en un carrusel horizontal con botones «Anterior» y «Siguiente» y sin depender del desplazamiento táctil. La leyenda es una grilla de **tarjetas de categoría** con ícono de línea (`lucide-react`), sigla, nombre y cantidad; la tarjeta activa se rellena de `#0B5D3B` con texto blanco (7.95:1) y las inactivas llevan borde `--input`. Espaciado en múltiplos de 8 px. Sin sombras gris sobre gris: elevación solo con `--sombra-1` o `--sombra-2` verdes y borde.
+**Composición visual (referencias 2 y 3).** Escritorio: columna central con el mapa dentro de un halo circular (`verde-50` sobre `--fondo`, borde decorativo) y, a la derecha, tarjetas de categoría. La **tarjeta flotante «En vivo»** (`FlotanteEnVivo`) se superpone en la esquina inferior del halo con el estado de conexión y el total de afecciones vigentes; en 360 px pasa a una franja sobre el mapa para no tapar zonas ni foco. Las regiones se eligen con tarjetas con miniatura (Pie izquierdo, Pie derecho, Mano) en un carrusel horizontal con botones «Anterior» y «Siguiente» y sin depender del desplazamiento táctil. La leyenda es una grilla de **tarjetas de categoría** con la forma y la sigla de la categoría (SVG pequeño del sistema de marcadores, sección 7.6), el nombre y la cantidad de vigentes; la tarjeta activa se rellena de `#0B5D3B` con texto blanco (7.95:1) y las inactivas llevan borde `--input`. Espaciado en múltiplos de 8 px. Sin sombras gris sobre gris: elevación solo con `--sombra-1` o `--sombra-2` verdes y borde.
 
-**Siluetas.** Dibujo propio en SVG (no imágenes de terceros ni de Pinterest): pie izquierdo y derecho, vistas dorsal y plantar, y mano izquierda y derecha, vistas dorsal y palmar. Los dos lados son un espejo del mismo dibujo (`transform="scale(-1,1)"`) para mantener un solo conjunto de zonas. `viewBox` fijo y `preserveAspectRatio="xMidYMid meet"`; sin tamaños en píxeles.
+### 7.1 Motor 3D: three.js (decisión)
 
-**Zonas.** Cada zona del catálogo del backend (`catalogo_zonas.codigo`) es un `<g data-zona="PIE-UNA-1">` con una forma (`path`) de relleno `--mapa-zona` y borde `--mapa-borde` (3.55:1 sobre fondo). El orden DOM sigue el orden anatómico del campo `orden` del catálogo. Zonas pequeñas (uñas, espacios interdigitales) llevan un `<rect>` invisible ampliado para llegar a 24×24 px CSS en 360 px y 44×44 px en modo táctil (`pointer-coarse`).
+**Decisión.** El mapa se implementa con **three.js directamente** dentro de un componente cliente de Next.js (`'use client'`), no con react-three-fiber.
 
-**Marcadores.** Un `MarcadorAfeccion` por afección vigente, en el centro de su zona (varias en la misma zona se disponen en círculo). Cada categoría (campo `grupo` del catálogo) tiene **forma, sigla y color** propios, de modo que el color nunca es el único canal (WCAG 1.4.1):
+- El aprobado es el prototipo hecho con three.js sin React; llevar el mismo código a producción evita rehacer la escena, los controles y los marcadores.
+- La escena es **imperativa** (una malla, raycast por cuadro, marcadores CSS2D, cámara con transiciones). React-three-fiber agrega su propio reconciliador para declarar objetos que acá no cambian por render de React.
+- El estado de la interfaz (zona seleccionada, filtros, panel, lista) vive en React; la escena recibe comandos (`mostrarRegion`, `enfocarZona`, `aplicarVista`, `actualizarMarcadores`) y avisa eventos (`onZonaClick`, `onZonaHover`) por una interfaz chica. Así la escena se prueba aparte y se descarga aparte.
+- Si más adelante la pantalla suma varias escenas o efectos declarativos, se puede pasar a react-three-fiber sin cambiar el contrato con React.
 
-| `grupo`               | Etiqueta en leyenda     | Sigla | Forma                    | Color (fondo) | Contraste sobre `#FFFFFF` |
-| --------------------- | ----------------------- | ----- | ------------------------ | ------------- | ------------------------: |
-| micotica              | Micóticas               | MI    | círculo                  | `#6B3FA0`     |                      7.38 |
-| viral                 | Virales (verrugas)      | VI    | triángulo                | `#A64B00`     |                      5.79 |
-| infeccion_local       | Infecciones locales     | IL    | cuadrado                 | `#8C1D18`     |                      9.11 |
-| ungueal               | Uñas                    | UN    | rombo                    | `#0B5D3B`     |                      7.95 |
-| hiperqueratosis       | Callos y durezas        | HQ    | hexágono                 | `#7A5C00`     |                      6.25 |
-| deformidad            | Deformidades            | DF    | pentágono                | `#1B5A8C`     |                      7.27 |
-| dolor_osteoarticular  | Dolor y osteoarticular  | DO    | cuadrado redondeado      | `#8A3B12`     |                      7.73 |
-| neuropatica_diabetica | Neuropática y diabética | ND    | estrella                 | `#A3195B`     |                      7.38 |
-| ulcera                | Úlceras                 | UL    | círculo con borde doble  | `#5C0F0F`     |                     13.72 |
-| vascular              | Vasculares              | VA    | triángulo invertido      | `#0B6E7A`     |                      5.96 |
-| dermatologica         | Dermatológicas          | DE    | rombo con borde doble    | `#4D5F00`     |                      7.11 |
-| traumatica            | Traumáticas             | TR    | hexágono con borde doble | `#3D3D8F`     |                      9.28 |
-| lesion_pigmentada     | Lesiones pigmentadas    | LP    | cruz                     | `#1F1F1F`     |                     16.48 |
-| otra                  | Otras                   | OT    | círculo vacío            | `#4A5A52`     |                      7.30 |
+Módulos de three.js usados (todos del paquete `three`, licencia MIT): `OrbitControls`, `CSS2DRenderer`/`CSS2DObject`, `GLTFLoader` con `MeshoptDecoder` y `RoomEnvironment` (PMREM) para la luz de estudio.
 
-Los marcadores llevan contorno interior blanco de 2 px y exterior `#06402A` de 1 px, y la sigla va en blanco (contraste de la tabla). Los contrastes se calcularon sobre `#FFFFFF`; al implementar, T-4A.F2 repite el cálculo sobre `#F4F7F4` y sobre el relleno de zona y los registra en la tabla de etapa 0. La severidad se expresa con el grosor del contorno y con texto («Leve», «Moderada», «Severa»), nunca solo con color.
+### 7.2 Modelos 3D
 
-**Selección y foco.** Zona seleccionada: relleno oro `#C9A24A` con texto o borde `#06402A` (4.93:1) y trazo de 3 px. Foco de teclado: anillo `#06402A` de 3 px con separación blanca de 2 px sobre fondos claros (nunca oro sobre blanco, 2.40:1). El foco no queda tapado por el `Sheet` ni por cabeceras fijas (WCAG 2.4.11).
+- **Origen.** Modelos **procedurales propios**, generados por código con funciones de distancia (SDF), mallado por surface nets y suavizado de Taubin. No se usan modelos de terceros, así que no hay licencias externas que atribuir. El pie y la mano derechos se modelan una vez; el lado izquierdo es un espejo (`scale.x = -1` en el grupo externo). Las uñas son mallas aparte (esferas achatadas) sobre cada dedo, con material brillante tipo esmalte.
+- **Aspecto.** Material mate tipo arcilla con tinte claro verdoso (`MeshPhysicalMaterial`, `roughness` ≈ 0,6, `sheen` suave), luz de estudio suave (hemisférica, luz principal con sombra, contraluz y luz desde abajo para la vista plantar), sombra de contacto suave sobre un plano y el halo circular verde claro con anillo dorado detrás del modelo.
+- **Formato y compresión.** GLB con `EXT_meshopt_compression` y cuantización de normales. Valores del prototipo aprobado:
 
-**Teclado.** Un solo tope de tabulación para el mapa (`roving tabindex`). Flechas: siguiente o anterior zona anatómica; `Inicio` y `Fin`: primera y última; `Enter` o `Espacio`: abrir el panel; `Escape`: cerrar y devolver el foco; `F` abre el filtro; `L` alterna la lista. Hay botones visibles para todo lo que hace un atajo.
+| Archivo    | Contenido                           | Triángulos | Tamaño GLB (meshopt) | Con gzip |
+| ---------- | ----------------------------------- | ---------- | -------------------- | -------- |
+| `pie.glb`  | Pie derecho (piel + 5 uñas)         | ≈ 26.900   | ≈ 163 KB             | ≈ 145 KB |
+| `mano.glb` | Mano derecha (piel + 5 uñas)        | ≈ 27.000   | ≈ 174 KB             | ≈ 155 KB |
+| `rig.json` | Ejes de dedos y cabezas para anclas | —          | ≈ 1 KB               | —        |
 
-**Alternativa al gesto.** El zoom por pellizco es opcional: siempre hay botones «Acercar», «Alejar» y «Restablecer». No hay arrastre para ninguna acción (WCAG 2.5.7). Los objetivos cumplen 2.5.8; el mapa no bloquea el zoom del navegador.
+- **Presupuesto de modelos.** Máximo **250 KB** por modelo con compresión de transporte, **60.000 triángulos** por modelo y **40 KB** para `rig.json` y metadatos de zonas. Se sirve con `Cache-Control` largo e inmutable (nombre con hash). Solo se descarga el modelo de la región visible; el otro se precarga en reposo (`requestIdleCallback`).
+- **Calidad.** Antes de publicar un modelo se revisa con la podóloga (PA-4A.11). Si el modelo procedural no convence, se puede reemplazar por otro modelo con licencia CC0, sin cambiar el contrato de zonas.
 
-**Texto alternativo.** El SVG lleva `role="group"` y `aria-label="Mapa del pie derecho, vista plantar. 3 afecciones vigentes"`, con `<title>` y `<desc>`. Cada zona tiene `role="button"` y un nombre accesible completo (zona, lado, vista, afecciones vigentes con código). La lista equivalente (H-4A.4) ofrece la misma información y la mismas acciones.
+### 7.3 Zonas 3D
 
-**Movimiento.** Aparición de marcadores solo con `opacity` en `--dur-media`; con `prefers-reduced-motion: reduce`, sin transición.
+- Cada zona del catálogo del backend (`catalogo_zonas.codigo`) corresponde a una **zona nombrada** del modelo. El producto guarda las zonas como **mallas nombradas** dentro del GLB: las uñas como `PIE-UNA-1` … `PIE-UNA-5` y `MANO-UNA-1` … `MANO-UNA-5`; el resto de la piel como mallas por zona (`PIE-DEDO-1`, `PIE-ESPACIO-1`, `PIE-CABEZA-MT-1`, `PIE-ARCO`, `PIE-TALON`, `PIE-RETROPIE-DORSAL`, etc.) o, si separar la malla da bordes duros, una sola malla de piel con un atributo por vértice `zona` (índice) y una tabla `zonas[]` en `extras` del GLB que lista los códigos en el mismo orden.
+- **Diferencia con el prototipo.** En el prototipo las uñas son mallas nombradas (`userData.zona`), pero el resto de la piel es una sola malla y la zona de cada vértice se calcula al cargar con reglas geométricas (distancia a los ejes de los dedos, normal y posición). Para el producto se **precalcula** esa clasificación al generar el modelo y se guarda en el GLB, para que el navegador no la calcule y para poder corregir límites a mano.
+- **Catálogo.** Una zona del GLB que no exista en `GET /v1/catalogos/zonas` se ignora y se registra como advertencia sin datos clínicos; una zona del catálogo sin malla se ofrece solo en «Ir a zona» y en la lista.
+- **Tobillo.** No hay código propio de tobillo: el tobillo forma parte de `PIE-RETROPIE-DORSAL`, que en la interfaz se llama **«Retropié y tobillo»**. Si la podóloga necesita separar el tobillo, se propone un código nuevo como pregunta abierta (PA-4A.12).
+- **Estados de zona (colores de vértice, solo paleta).**
+
+| Estado                        | Color de zona | Nota                                                 |
+| ----------------------------- | ------------- | ---------------------------------------------------- |
+| Base                          | `#E3EBE5`     | Piel clara verdosa                                   |
+| Con afecciones vigentes       | `#BFD9C8`     | Tinte verde                                          |
+| Con el puntero encima (hover) | `#E9D7A0`     | Tinte oro claro                                      |
+| Enfocada por teclado          | `#E5CF8E`     | Tinte oro; además, etiqueta con el nombre de la zona |
+| Seleccionada (panel abierto)  | `#D4B055`     | Oro                                                  |
+
+Las uñas usan los mismos estados con su propio material. El estado nunca se comunica solo por color: el foco lleva la etiqueta con el nombre y el panel muestra el título de la zona.
+
+### 7.4 Selección por raycast y cámara
+
+- **Raycast.** En `pointermove` (solo mouse) y en `pointerup` se lanza un rayo desde la cámara con `THREE.Raycaster`. Si toca una uña, la zona es el nombre de esa malla; si toca la piel, se toma la zona de los vértices de la cara (mayoría). Un movimiento de más de 6 px entre `pointerdown` y `pointerup` se considera giro y no abre el panel.
+- **Hover.** Resalta la zona, cambia el cursor a `pointer` y muestra un tooltip con el nombre de la zona y «N afecciones vigentes» o «Sin afecciones · clic para agregar». En táctil no hay hover.
+- **Clic o toque.** Abre el panel de esa zona.
+- **Cámara.** `OrbitControls` con amortiguación, sin desplazamiento lateral, distancia acotada. Vistas predefinidas en una barra de vidrio arriba del escenario:
+
+| Vista     | Pie                      | Mano                     | Atajo |
+| --------- | ------------------------ | ------------------------ | ----- |
+| `tres`    | 3/4 dorsolateral         | 3/4 dorsal               | `1`   |
+| `dorsal`  | Dorsal (desde arriba)    | Dorsal                   | `2`   |
+| `plantar` | Plantar (desde abajo)    | Palmar                   | `3`   |
+| `medial`  | Medial (borde interno)   | Lado del pulgar          | `4`   |
+| `lateral` | Lateral (borde externo)  | Lado del meñique         | `5`   |
+| `unas`    | Primer plano de las uñas | Primer plano de las uñas | `6`   |
+
+Las transiciones interpolan el objetivo y la dirección en coordenadas esféricas con suavizado (≈ 700 ms); con `prefers-reduced-motion` el cambio es inmediato. «Restablecer» vuelve a 3/4. Pellizco y rueda hacen zoom; siempre hay botones «Acercar», «Alejar» y «Restablecer» (WCAG 2.5.7). Girar el modelo no es necesario para ninguna tarea: todo se puede hacer con las vistas y con «Ir a zona».
+
+### 7.5 Marcadores anclados y oclusión
+
+- Un `MarcadorAfeccion3D` por afección vigente: un `CSS2DObject` con un botón HTML (forma de la categoría dibujada en SVG con su sigla) ubicado en el **ancla** de la zona, un punto sobre la superficie desplazado un poco hacia afuera por la normal. Cada zona tiene un ancla precalculada (`rig.json` o `extras`).
+- Varias afecciones en la misma zona se separan en horizontal (≈ 34 px entre centros).
+- **Oclusión.** En cada cuadro se compara la normal del ancla con la dirección hacia la cámara; si el ancla mira hacia atrás (producto escalar menor que −0,05), el marcador se oculta (`oculto`) y no recibe clics. Así los marcadores siguen al modelo al girarlo sin atravesarlo.
+- Marcador nuevo (alta propia o remota): entra desde arriba con escala (≈ 900 ms) y una **onda dorada** se expande sobre la superficie en el ancla. Con movimiento reducido, sin animación.
+- Clic en un marcador: abre el panel de su zona con esa afección resaltada.
+- Los marcadores son botones con nombre accesible («Callos y callosidades L84, Moderada. Cabeza del metatarsiano 2, pie derecho»).
+
+### 7.6 Sistema de marcadores con la paleta del Colegio
+
+Cada categoría (campo `grupo` del catálogo) se distingue por **forma y sigla**; el color usa solo verde `#0B5D3B`, verde oscuro `#06402A`, oro `#C9A24A`, blanco y neutros. Esta tabla **reemplaza** la tabla anterior de marcadores multicolores.
+
+| `grupo`               | Etiqueta en leyenda     | Sigla | Forma                          | Tono (fondo / sigla)         |
+| --------------------- | ----------------------- | ----- | ------------------------------ | ---------------------------- |
+| micotica              | Micóticas               | MI    | círculo                        | verde `#0B5D3B` / blanco     |
+| viral                 | Virales (verrugas)      | VI    | triángulo                      | oro `#C9A24A` / verde oscuro |
+| infeccion_local       | Infecciones locales     | IL    | cuadrado                       | verde oscuro `#06402A` / oro |
+| ungueal               | Uñas                    | UN    | rombo                          | verde `#0B5D3B` / blanco     |
+| hiperqueratosis       | Callos y durezas        | HQ    | hexágono                       | oro `#C9A24A` / verde oscuro |
+| deformidad            | Deformidades            | DF    | pentágono                      | verde oscuro `#06402A` / oro |
+| dolor_osteoarticular  | Dolor y osteoarticular  | DO    | cuadrado redondeado            | blanco / verde `#0B5D3B`     |
+| neuropatica_diabetica | Neuropática y diabética | ND    | estrella                       | verde `#0B5D3B` / blanco     |
+| ulcera                | Úlceras                 | UL    | círculo con borde doble        | verde oscuro `#06402A` / oro |
+| vascular              | Vasculares              | VA    | triángulo invertido            | blanco / verde `#0B5D3B`     |
+| dermatologica         | Dermatológicas          | DE    | rombo con borde doble          | oro `#C9A24A` / verde oscuro |
+| traumatica            | Traumáticas             | TR    | hexágono con borde doble       | blanco / verde `#0B5D3B`     |
+| lesion_pigmentada     | Lesiones pigmentadas    | LP    | cruz                           | verde oscuro `#06402A` / oro |
+| otra                  | Otras                   | OT    | círculo vacío (trazo punteado) | blanco / verde `#0B5D3B`     |
+
+- Todos los marcadores llevan contorno exterior `#06402A` y un anillo blanco interior de 2 px, para separarse del modelo y del fondo.
+- **Severidad:** grosor del contorno exterior (leve fino, moderada medio, severa grueso) y **puntos debajo del marcador**: 1 leve, 2 moderada, 3 severa, ninguno «sin especificar». Siempre se escribe también en texto («Leve», «Moderada», «Severa») en el panel, la lista y la línea de tiempo.
+- **Filtro:** los marcadores que no coinciden se atenúan y se cubren con un patrón de rayas, no solo con opacidad.
+- **Contraste.** Sigla sobre fondo: blanco sobre `#0B5D3B` 7,9:1; oro sobre `#06402A` 4,9:1; verde oscuro sobre `#C9A24A` 4,9:1; verde `#0B5D3B` sobre blanco 7,9:1. El oro nunca es texto sobre blanco (2,4:1). T-4A.F2 registra el cálculo final sobre el modelo.
+
+### 7.7 Panel de zona, registro en tiempo real y tarjeta «En vivo»
+
+- **Panel de zona.** Ver sección 6 («Panel de afección»). Formulario «Nueva afección»: búsqueda CIE-10 por código o nombre (combobox con flechas y `Enter`), lateralidad, severidad y nota breve. Al guardar: «Guardando…» y, tras `201`, «Registrada: L84 en Mediopié, cara dorsal.», con el marcador animado en el mapa. Sin código elegido: «Elegí un código del catálogo CIE-10.». Zona inusual: advertencia «Zona inusual… Podés guardarlo igual.».
+- **Registro en tiempo real** (`LineaTiempoRegistro`). Columna derecha, debajo de «Filtrar». Lista ordenada de más reciente a más antigua con los eventos de afecciones (registrada, resuelta, actualizada, anulada): forma de la categoría, código, título, zona, lado, severidad, profesional y hora. Los eventos remotos recientes llevan la etiqueta «Nuevo». Cada fila es un botón que cambia a la región y al lado correctos, enfoca la zona con la cámara y abre el panel.
+- **Tarjeta «En vivo»** (`FlotanteEnVivo`). Tarjeta de vidrio superpuesta en la esquina inferior derecha del escenario (en móvil, franja debajo del modelo). Muestra el punto de estado con pulso lento, «En vivo» (o «Actualizando cada pocos segundos» en respaldo, o «En pausa»), el total de afecciones vigentes y el último cambio remoto («Lic. Profesional B registró B07 en cabeza del metatarsiano 3, pie derecho · Ver»). «Ver» lleva a la zona. Botón «Pausar» / «Reanudar» para detener la actualización visual durante la consulta. Un destello dorado único avisa de un cambio nuevo.
+- **Diferencia con el prototipo.** En el prototipo el canal en vivo es un temporizador que agrega registros de ejemplo cada 10 s. En el producto es SSE con respaldo por sondeo (sección 8).
+
+### 7.8 Accesibilidad del mapa 3D
+
+- **Vista de lista equivalente.** Interruptor «Ver como lista» (`role="switch"`). Muestra las afecciones vigentes agrupadas por categoría, con zona, lado, código, título, severidad y fecha; cada ítem abre el mismo panel. El escenario 3D se oculta y deja de renderizar.
+- **Respaldo automático sin WebGL.** Si no se puede crear un contexto WebGL (o se pierde: `webglcontextlost`), o si falla la descarga del modelo, se activa la vista de lista con un aviso y el interruptor queda deshabilitado. La lista tiene la misma información y las mismas acciones.
+- **Teclado.** El lienzo es enfocable (`tabindex="0"`, `role="application"`, `aria-roledescription="mapa corporal 3D"`). Flechas: zona siguiente o anterior en el orden anatómico del catálogo; la cámara vuela a la zona enfocada y aparece una etiqueta con su nombre; `Inicio` y `Fin`: primera y última; `Enter` o `Espacio`: abrir el panel; `Escape`: cerrar el panel y devolver el foco; `+` y `−`: zoom; `R`: restablecer; `1` a `6`: vistas; `F`: foco en el filtro; `L`: alternar la lista. El selector «Ir a zona» da acceso directo a cualquier zona sin recorrer el modelo. Los atajos de una letra se desactivan cuando el foco está en un campo de texto.
+- **Texto alternativo.** El lienzo tiene `aria-label` con región y cantidad: «Mapa 3D: Pie derecho. 8 afecciones vigentes. Usá las flechas para recorrer las zonas y Enter para abrirlas.». El nombre de cada zona enfocada se anuncia con zona, lado, vista y afecciones vigentes con código y severidad («Uña del dedo 2, pie derecho, vista dorsal. 1 afección vigente: …»).
+- **`aria-live`.** Una sola región `aria-live="polite"` para anuncios de foco de zona, altas, resoluciones y cambios remotos; se agrupan si llegan más de 3 cambios en 5 s. El foco nunca se mueve por un cambio remoto.
+- **Movimiento reducido.** Con `prefers-reduced-motion: reduce` no hay transiciones de cámara, ni animación de entrada de marcadores, ni ondas, ni pulso del indicador «En vivo».
+- **Foco visible.** Anillo de 3 px `#06402A` con separación blanca; en la barra lateral oscura, oro.
+
+### 7.9 Rendimiento
+
+- **Carga diferida.** three.js, los cargadores y la escena van en un chunk aparte que se carga con `next/dynamic` (`ssr: false`) solo cuando se abre la pestaña «Mapa de afecciones». Las rutas públicas y el resto del panel no lo descargan.
+- **Presupuesto móvil** (gama media, red 4G): chunk 3D ≤ **200 KB gzip** (three.js ≈ 420 KB sin comprimir: `three.module.js` + `three.core.js` ≈ 290 KB + 129 KB gzip del prototipo, que importa más de lo necesario; se reduce con tree-shaking del bundler); modelo ≤ **250 KB**; **≤ 650 KB** en total para la primera vista del mapa.
+- **DPR.** `renderer.setPixelRatio(Math.min(devicePixelRatio, 2))`; en móvil se puede bajar a 1,5 si el cuadro tarda más de 20 ms.
+- **Render.** Un solo `requestAnimationFrame` (`setAnimationLoop`), que se detiene con la pestaña oculta, con la vista de lista activa o cuando la escena está quieta y no hay animaciones. Sombras con mapa de 1024², `PCFShadowMap`.
+- **Recursos.** Al salir de la historia se liberan geometrías, materiales, texturas y el renderizador (`dispose`) y se quitan los objetos CSS2D.
+- Meta: 60 fps en notebook de gama media y 30 fps o más en tableta; INP menor que 200 ms al tocar una zona.
+
+### 7.10 Diseño adaptable
+
+| Ancho                   | Distribución                                                                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Escritorio (≥ 1280 px)  | Barra lateral completa; escenario 3D a la izquierda y columna derecha (categorías, filtro, registro en tiempo real); panel de zona flotante a la derecha.                                                                |
+| Tableta (821 a 1279 px) | Barra lateral de íconos; escenario y columna derecha lado a lado; la barra de vistas baja al borde inferior del escenario; objetivos táctiles de 44 px o más.                                                            |
+| Móvil (≤ 820 px)        | Barra inferior de navegación; regiones en carrusel horizontal; escenario a 66 % del alto de pantalla; «En vivo» como franja debajo del modelo; categorías, filtro y registro apilados; panel de zona como hoja inferior. |
+
+Sin desplazamiento horizontal desde 320 px. El lienzo usa `touch-action: none` solo dentro del escenario, para girar y pellizcar sin mover la página.
+
+**Selección y foco.** Zona seleccionada: tinte oro sobre la malla (ver tabla de estados de zona, sección 7.3). Foco de teclado: tinte oro claro sobre la malla y etiqueta con el nombre; el lienzo enfocado muestra un anillo interior. El foco no queda tapado por el panel ni por cabeceras fijas (WCAG 2.4.11).
+
+**Alternativa al gesto.** Girar y pellizcar son opcionales: vistas predefinidas, botones de zoom y «Ir a zona» hacen lo mismo. No hay arrastre para ninguna acción (WCAG 2.5.7). El mapa no bloquea el zoom del navegador fuera del escenario.
+
+**Movimiento.** Aparición de marcadores con desplazamiento y escala cortos y onda dorada; transiciones de cámara suaves. Con `prefers-reduced-motion: reduce`, sin transición.
 
 ## 8. Experiencia de uso
 
@@ -254,69 +363,83 @@ La experiencia incluye actualización en vivo y degradación controlada cuando e
 - Los textos de afecciones y notas se renderizan como texto; nunca `dangerouslySetInnerHTML`.
 - Las fixtures y la API simulada usan solo ejemplos ficticios del [README](README.md) y el catálogo público. Nunca datos de pacientes, ni `matriculados.csv`, ni capturas con datos reales.
 - La atribución de la OMS (nombre, edición, fuente, «contenido sin modificar») se muestra en un pie de la leyenda y en la página de ayuda. No se incluye contenido de SNOMED CT ni de CIE-11.
-- La silueta es obra propia; no se copian ilustraciones de terceros.
+- El modelo 3D es obra propia, generado por código; no se copian modelos ni ilustraciones de terceros.
+- Los archivos del modelo y de three.js son estáticos y públicos: no contienen datos de pacientes.
 
 ## 10. Requisitos no funcionales
 
 Accesibilidad objetivo: WCAG 2.2 AA (1.1.1, 1.3.1, 1.4.1, 1.4.3, 1.4.4, 1.4.10, 1.4.11, 2.1.1, 2.1.2, 2.4.7, 2.4.11, 2.5.1, 2.5.7, 2.5.8, 3.3.1, 3.3.2, 4.1.2, 4.1.3).
 
-| Atributo    | Requisito                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| Rendimiento | INP menor que 200 ms al tocar una zona; el componente del mapa se carga con `dynamic` y no pesa en rutas públicas |
-| Reflow      | Sin desplazamiento horizontal desde 320 px (1.4.10)                                                               |
-| Texto       | Legible con 200 % de zoom de texto; Atkinson Hyperlegible                                                         |
-| Táctil      | Objetivos de 24 px mínimo y 44 px en `pointer: coarse`                                                            |
-| Paleta      | Marca `#0B5D3B` y `#C9A24A`; el oro nunca como texto sobre blanco                                                 |
-| Tiempo real | Cambio remoto visible en menos de 5 s                                                                             |
+| Atributo    | Requisito                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rendimiento | INP menor que 200 ms al tocar una zona; el chunk 3D (three.js y escena) se carga con `next/dynamic` solo en la pestaña del mapa y no pesa en rutas públicas; presupuestos en la sección 7.9 |
+| 3D          | Sin WebGL, la lista equivalente se activa sola; pérdida de contexto WebGL recuperada o reemplazada por la lista                                                                             |
+| Reflow      | Sin desplazamiento horizontal desde 320 px (1.4.10)                                                                                                                                         |
+| Texto       | Legible con 200 % de zoom de texto; Atkinson Hyperlegible                                                                                                                                   |
+| Táctil      | Objetivos de 24 px mínimo y 44 px en `pointer: coarse`                                                                                                                                      |
+| Paleta      | Solo verde `#0B5D3B`, verde oscuro `#06402A`, oro `#C9A24A`, blanco y neutros; el oro nunca como texto sobre blanco                                                                         |
+| Tiempo real | Cambio remoto visible en menos de 5 s                                                                                                                                                       |
 
 ## 11. Estrategia de tests
 
-- Vitest + Testing Library: orden de zonas, nombre accesible por zona, roving tabindex, mezcla de deltas por `seq`, deduplicación, filtro por código y por categoría, lógica de respaldo por sondeo.
+- Vitest + Testing Library: orden de zonas, nombre accesible por zona, recorrido por teclado, mezcla de deltas por `seq`, deduplicación, filtro por código y por categoría, lógica de respaldo por sondeo, tabla zona del modelo ↔ código del catálogo y cálculo de oclusión de marcadores.
+- **Playwright con WebGL.** Chromium con renderizado por software: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` (o `--use-gl=swiftshader` según la versión). En 1440×900, 1024×768 (táctil) y 390×844 se verifica: sin errores de consola; el modelo carga y muestra los marcadores iniciales; clic o toque real sobre una zona (se calcula el punto proyectado del ancla de la zona y se hace clic ahí) abre el panel; alta desde el formulario con búsqueda CIE-10; marcador nuevo animado; llegada de un cambio en vivo; filtro; vistas de cámara; navegación por teclado con flechas y `Enter`; vista de lista. Un proyecto aparte lanza Chromium con `--disable-webgl --disable-3d-apis` y verifica el respaldo automático a la lista. La suite del prototipo (`tools/test.cjs` en la carpeta del prototipo) sirve de base.
 - Playwright en `celular` (Pixel 5), `tablet` (768×1024) y `escritorio`: H-4A.1 a H-4A.11, con la API simulada que emite SSE controlado.
 - `@axe-core/playwright` en la pantalla con mapa, con panel abierto y en la vista de lista: sin violaciones serias ni críticas.
-- Prueba de contraste de los 14 marcadores sobre blanco, `#F4F7F4` y relleno de zona.
+- Prueba de contraste de los 14 marcadores (sigla sobre fondo, contorno sobre blanco y sobre la piel del modelo) y de los estados de zona.
 - Prueba de que no se escribe nada en `localStorage` y de que la URL y el título no tienen datos clínicos.
-- Captura visual por viewport de pie dorsal, plantar y mano, con y sin filtros.
+- Capturas visuales por viewport: vista 3/4, vista girada con marcadores, vistas plantar y medial, primer plano de uñas, panel de zona abierto, mano y móvil.
 
 ## 12. Dependencias
 
 - Backend anexo A (catálogos, afecciones, stream) y etapa 4 (historias).
 - Etapa 0 del frontend: tokens, shadcn/ui ajustado, sesión del lado del servidor, API simulada, axe.
 - Decisiones del cliente: PA-4A.1 a PA-4A.9.
-- Sin dependencias nuevas obligatorias: SVG propio, `lucide-react` y shadcn existentes. `cmdk` entra con el componente `Command` de shadcn.
+- Dependencia nueva: `three` (licencia MIT), cargada solo en el chunk del mapa. Se fija la versión exacta y se revisa su licencia.
+- Modelos GLB propios y su generador (herramienta de desarrollo, no se publica).
+- `lucide-react` y shadcn existentes para la interfaz alrededor del mapa.
 
 ## 13. Riesgos y mitigaciones
 
-| Riesgo                                                | Mitigación                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Zonas diminutas difíciles de tocar                    | Áreas ampliadas, modo zoom y lista equivalente                                  |
-| Demasiadas categorías para distinguir                 | Forma, sigla y color; filtro y leyenda; validar el agrupamiento con la podóloga |
-| Streams largos cortados por el alojamiento            | Reapertura con `Last-Event-ID`, respaldo por sondeo y verificación en T-4A.F6   |
-| Datos clínicos expuestos por el canal vivo o la caché | Evento mínimo, `no-store`, estado en memoria                                    |
-| El ejemplo de referencia no se pudo ver               | Pedir captura (PA-4A.9) y ajustar la ilustración                                |
-| Silueta que no representa bien la anatomía            | Revisión con la podóloga antes de implementar                                   |
-| Códigos CIE-10 que no coinciden con su práctica       | PA-4A.1 y PA-4A.3; catálogo versionado                                          |
+| Riesgo                                                          | Mitigación                                                                                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Zonas diminutas difíciles de tocar o de ver (detrás del modelo) | Vistas predefinidas y primer plano de uñas, «Ir a zona», zoom y lista equivalente                                                     |
+| Demasiadas categorías para distinguir con pocos colores         | Forma y sigla distintas por categoría, tonos de la paleta, severidad por contorno y puntos; filtro y leyenda; validar con la podóloga |
+| Streams largos cortados por el alojamiento                      | Reapertura con `Last-Event-ID`, respaldo por sondeo y verificación en T-4A.F6                                                         |
+| Datos clínicos expuestos por el canal vivo o la caché           | Evento mínimo, `no-store`, estado en memoria                                                                                          |
+| El ejemplo de referencia no se pudo ver                         | Pedir captura (PA-4A.9) y ajustar la ilustración                                                                                      |
+| El modelo 3D no representa bien la anatomía                     | Revisión con la podóloga del prototipo aprobado (PA-4A.11)                                                                            |
+| Equipos sin WebGL o con GPU bloqueada                           | Respaldo automático a la lista equivalente                                                                                            |
+| Peso de three.js en móviles                                     | Carga diferida del chunk, tree-shaking, presupuestos de la sección 7.9                                                                |
+| Límites de zona imprecisos en la malla                          | Zonas precalculadas y guardadas en el GLB, corregibles a mano                                                                         |
+| Códigos CIE-10 que no coinciden con su práctica                 | PA-4A.1 y PA-4A.3; catálogo versionado                                                                                                |
 
 ## 14. Preguntas abiertas
 
 - PA-4A.1 a PA-4A.8: las mismas del [anexo del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md) (codificación que usa hoy, manos y otras zonas, lista de códigos, escala de severidad, advertir o bloquear, informe al paciente, uso en tablet durante la consulta, auditoría de lecturas).
 - **PA-4A.9** Una captura o descripción del ejemplo de referencia `pin.it/2XY5jemA8` (no se pudo abrir) y qué le gusta de él.
-- **PA-4A.10** Si prefiere ilustración realista o esquemática, y si necesita vista lateral del pie.
+- **PA-4A.10** Si prefiere ilustración realista o esquemática, y si necesita vista lateral del pie. _Parcialmente resuelta el 2026-12-08:_ el usuario aprobó el prototipo 3D con acabado tipo arcilla y vistas medial y lateral.
+- **PA-4A.11** Validación de la anatomía del modelo 3D (pie y mano) por la podóloga.
+- **PA-4A.12** Si hace falta una zona propia para el tobillo. Hoy el tobillo forma parte de `PIE-RETROPIE-DORSAL` («Retropié y tobillo»); se propone evaluar un código `PIE-TOBILLO` en el catálogo del backend.
+- **PA-4A.13** Títulos en español de la CIE-10: obtenerlos de la fuente oficial de la DEIS antes de mostrarlos como oficiales. Las traducciones del prototipo son provisionales.
 - Siguen abiertas las preguntas generales del proyecto (correo del Colegio, Ley 5784/13 o /18, teléfono de una autoridad).
 
 ## 15. Desglose de tareas
 
-| Tarea    | Descripción                                                                                                    | Criterio de cierre                                      |
-| -------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| T-4A.F1  | Dibujar siluetas SVG de pie (dorsal y plantar) con las zonas del catálogo y `data-zona`                        | Revisión visual; un `rect` ampliado por zona pequeña    |
-| T-4A.F2  | Tokens `--mapa-*` y `--afeccion-*` (color, forma, sigla), contraste calculado y registrado                     | Prueba de contraste verde                               |
-| T-4A.F3  | `MapaCorporal`, `ZonaInteractiva`, roving tabindex y nombre accesible por zona                                 | H-4A.3 pasa; axe verde                                  |
-| T-4A.F4  | `MarcadorAfeccion`, `LeyendaAfecciones` y `FiltroCodigos`                                                      | H-4A.1 y H-4A.5 pasan                                   |
-| T-4A.F5  | `PanelAfeccion`, `SelectorCodigo` y errores de código y zona                                                   | H-4A.2, H-4A.8 y H-4A.9 pasan                           |
-| T-4A.F6  | `useAfeccionesEnVivo`, proxy SSE, sondeo de respaldo y anuncios `aria-live`                                    | H-4A.6 y H-4A.7 pasan; prueba contra el alojamiento     |
-| T-4A.F7  | `ListaAfecciones` y alternativa accesible                                                                      | H-4A.4 pasa                                             |
-| T-4A.F8  | Responsive, modo de zoom y objetivos táctiles                                                                  | H-4A.10 pasa en los tres viewports                      |
-| T-4A.F9  | Acceso y permisos: sin stream ni datos de historia ajena                                                       | H-4A.11 pasa                                            |
-| T-4A.F10 | Silueta de mano y zonas de mano                                                                                | Bloqueada por PA-4A.2                                   |
-| T-4A.F11 | Ajustes según el ejemplo de referencia                                                                         | Bloqueada por PA-4A.9                                   |
-| T-4A.F12 | Composición visual: halo, `FlotanteEnVivo`, `SelectorRegion` y tarjetas de categoría con la paleta del Colegio | Revisión visual en tres viewports; contraste verificado |
+| Tarea    | Descripción                                                                                                                                    | Criterio de cierre                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| T-4A.F1  | Generar los GLB de pie y mano con zonas nombradas o atributo de zona y anclas, comprimidos con meshopt; integrar three.js en un chunk diferido | Presupuesto de tamaño cumplido; todas las zonas del catálogo presentes en el modelo |
+| T-4A.F2  | Sistema de marcadores con la paleta del Colegio (forma, sigla, tono, severidad por contorno y puntos), estados de zona y contraste registrado  | Prueba de contraste verde                                                           |
+| T-4A.F3  | `MapaCorporal3D`: escena, raycast, hover, selección, vistas de cámara, teclado con cámara que enfoca la zona y nombre accesible                | H-4A.3 pasa; axe verde                                                              |
+| T-4A.F13 | Marcadores anclados con oclusión, animación de entrada y onda dorada                                                                           | Marcador nuevo visible y ocluido al girar                                           |
+| T-4A.F14 | Respaldo automático sin WebGL y manejo de pérdida de contexto                                                                                  | Proyecto Playwright sin WebGL verde                                                 |
+| T-4A.F15 | `LineaTiempoRegistro` y tarjeta `FlotanteEnVivo` con «Ver» y «Pausar»                                                                          | H-4A.6 y H-4A.7 pasan                                                               |
+| T-4A.F4  | `MarcadorAfeccion`, `LeyendaAfecciones` y `FiltroCodigos`                                                                                      | H-4A.1 y H-4A.5 pasan                                                               |
+| T-4A.F5  | `PanelAfeccion`, `SelectorCodigo` y errores de código y zona                                                                                   | H-4A.2, H-4A.8 y H-4A.9 pasan                                                       |
+| T-4A.F6  | `useAfeccionesEnVivo`, proxy SSE, sondeo de respaldo y anuncios `aria-live`                                                                    | H-4A.6 y H-4A.7 pasan; prueba contra el alojamiento                                 |
+| T-4A.F7  | `ListaAfecciones` y alternativa accesible                                                                                                      | H-4A.4 pasa                                                                         |
+| T-4A.F8  | Responsive, modo de zoom y objetivos táctiles                                                                                                  | H-4A.10 pasa en los tres viewports                                                  |
+| T-4A.F9  | Acceso y permisos: sin stream ni datos de historia ajena                                                                                       | H-4A.11 pasa                                                                        |
+| T-4A.F10 | Modelo 3D de mano y zonas de mano (ya en el prototipo)                                                                                         | Bloqueada por PA-4A.2                                                               |
+| T-4A.F11 | Ajustes del modelo 3D según la revisión de la podóloga                                                                                         | PA-4A.11 respondida                                                                 |
+| T-4A.F12 | Composición visual: halo, `FlotanteEnVivo`, `SelectorRegion` y tarjetas de categoría con la paleta del Colegio                                 | Revisión visual en tres viewports; contraste verificado                             |

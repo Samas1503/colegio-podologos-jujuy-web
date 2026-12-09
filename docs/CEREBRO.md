@@ -132,3 +132,14 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - El personal administrativo no es necesariamente un socio activo. `administrador_institucion` lo designa directamente (roles de personal como `secretaria` o `tesoreria`), sin solicitud de alta ni aprobación de plataforma.
 - Las cuentas de personal no cuentan como socios activos y no se facturan. Si una persona del personal también es socia, pasa por la solicitud de alta normal.
 - Designaciones auditadas en la auditoría de la institución. Pantalla planificada de designación de personal para `administrador_institucion`. Etapa 5 sin cambios.
+
+### 2026-12-08 — Mapa de afecciones 3D aprobado
+
+- El usuario aprobó el prototipo 3D del mapa corporal de afecciones: <https://colegio-podologos-prototipo-mapa.netlify.app>. Pasa a ser la referencia del producto para el anexo A de la etapa 4.
+- Decisión: el mapa se implementa con **three.js** en un componente cliente, cargado en un chunk diferido; no con react-three-fiber (el prototipo ya está hecho así y la escena es imperativa).
+- Modelos de pie y mano procedurales propios (SDF + surface nets), en GLB con compresión meshopt: ≈ 163 KB y ≈ 174 KB. Sin modelos de terceros.
+- Zonas como mallas nombradas o atributo de zona en el GLB, con los códigos de `catalogo_zonas`. Selección por raycast; vistas 3/4, dorsal, plantar/palmar, medial, lateral y uñas. Marcadores anclados a la superficie que se ocultan si quedan detrás del modelo.
+- Marcadores solo con la paleta del Colegio (verde `#0B5D3B`, verde oscuro `#06402A`, oro `#C9A24A`, blanco): la categoría se distingue por forma y sigla, y la severidad por grosor del contorno y puntos. Reemplaza la tabla multicolor anterior.
+- Accesibilidad: lista equivalente, teclado con cámara que enfoca la zona, `aria-live`, movimiento reducido y respaldo automático a la lista sin WebGL.
+- Los títulos en español de la CIE-10 deben salir de la fuente oficial de la DEIS; los del prototipo son provisionales.
+- Nuevas preguntas abiertas: PA-4A.11 (validar la anatomía del modelo con la podóloga), PA-4A.12 (zona propia para el tobillo; hoy está en `PIE-RETROPIE-DORSAL`, «Retropié y tobillo») y PA-4A.13 (títulos DEIS).
