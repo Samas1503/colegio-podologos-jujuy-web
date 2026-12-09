@@ -15,6 +15,13 @@ export const ID_PROFESIONAL_CON_ERROR = "30000000-0000-4000-8000-000000000500";
 /** El legajo 6 está no habilitado y tiene credencial vigente (TOKEN_NO_HABILITADO). */
 export const ID_PROFESIONAL_NO_HABILITADO = "30000000-0000-4000-8000-000000000006";
 export const ID_PROFESIONAL_SIN_CREDENCIAL = "30000000-0000-4000-8000-000000000002";
+/** Contenido publicado de cada tipo y un borrador (no visible en público). */
+export const ID_CONTENIDO_AUTORIDAD = "80000000-0000-4000-8000-000000000001";
+export const ID_CONTENIDO_LEGISLACION = "80000000-0000-4000-8000-000000000002";
+export const ID_CURSO_ABIERTO = "80000000-0000-4000-8000-000000000003";
+export const ID_CURSO_TERMINADO = "80000000-0000-4000-8000-000000000005";
+export const ID_EVENTO = "80000000-0000-4000-8000-000000000006";
+export const ID_CONTENIDO_BORRADOR = "80000000-0000-4000-8000-000000000007";
 /** Búsqueda que hace fallar el listado con 500. */
 export const Q_CON_ERROR = "falla";
 
@@ -37,11 +44,6 @@ export const USUARIOS = {
   tesoreria: {
     userId: "20000000-0000-4000-8000-000000000003",
     roles: ["tesoreria"],
-    profesionalId: null,
-  },
-  comision: {
-    userId: "20000000-0000-4000-8000-000000000004",
-    roles: ["comision"],
     profesionalId: null,
   },
   profesional: {
@@ -209,5 +211,121 @@ export function crearEstado() {
     ],
   ]);
 
-  return { profesionales, documentos, credenciales, contadorCredenciales: 100 };
+  // Adenda de campos del legajo (provisional): datos personales evidentemente falsos.
+  for (const p of profesionales) {
+    const n = Number(p.id.slice(-3));
+    const [nombre, ...resto] = p.nombreCompleto.split(" ");
+    Object.assign(p, {
+      nombre,
+      apellido: resto.join(" "),
+      fechaAltaMatricula: "2020-03-01",
+      fotoUrl: null,
+      especialidades: n === 1 ? ["Pie diabético", "Ortesis plantares"] : [],
+      lugarAtencion: n === 1 ? "Consultorio ficticio, Localidad Ficticia" : null,
+      datosPersonales: {
+        dni: `00.000.${String(n).padStart(3, "0")}`,
+        fechaNacimiento: "1990-01-01",
+        telefono: "+540000000000",
+        email: "persona@ejemplo.invalid",
+        domicilio: "Calle Ficticia 123, Localidad Ficticia",
+      },
+    });
+  }
+
+  const formacion = new Map([
+    [
+      ID_PROFESIONAL_VINCULADO,
+      {
+        titulos: [
+          {
+            id: "70000000-0000-4000-8000-000000000001",
+            titulo: "Podóloga",
+            institucion: "Instituto Ficticio de Podología",
+            anio: 2019,
+            documentoId: "50000000-0000-4000-8000-000000000001",
+          },
+        ],
+        certificaciones: [
+          {
+            id: "70000000-0000-4000-8000-000000000002",
+            nombre: "Especialización en pie diabético",
+            institucion: "Universidad Ejemplo",
+            fecha: "2022-06-15",
+            anio: 2022,
+            detalle: "Formación de posgrado ficticia.",
+            documentoId: null,
+          },
+        ],
+        cursos: [
+          {
+            id: "70000000-0000-4000-8000-000000000003",
+            nombre: "Curso de ortesis plantares",
+            institucion: "Colegio de Podólogos de la Provincia de Jujuy",
+            fecha: "2024-09-20",
+            horas: 20,
+            documentoId: null,
+          },
+          {
+            id: "70000000-0000-4000-8000-000000000004",
+            nombre: "Bioseguridad en el consultorio",
+            institucion: "Asociación Ejemplo",
+            fecha: "2023-04-10",
+            horas: 8,
+            documentoId: "50000000-0000-4000-8000-000000000002",
+          },
+        ],
+      },
+    ],
+  ]);
+
+  const ahora = Date.now();
+  const dias = (d) => new Date(ahora + d * 86400000).toISOString();
+  const contenido = (n, tipo, titulo, extra = {}) => ({
+    id: `80000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    tipo,
+    titulo,
+    cuerpo: null,
+    inicio: null,
+    fin: null,
+    abiertoOtrasProvincias: false,
+    publicado: true,
+    creadoEn: "2026-11-01T12:00:00.000Z",
+    actualizadoEn: "2026-11-01T12:00:00.000Z",
+    eliminadoEn: null,
+    ...extra,
+  });
+  const contenidos = [
+    contenido(1, "autoridad", "Comisión directiva", {
+      cuerpo:
+        "## Presidencia\n\nNombre a confirmar (dato ficticio).\n\n## Secretaría\n\nNombre a confirmar (dato ficticio).",
+    }),
+    contenido(2, "legislacion", "Ley 5784/13 del ejercicio de la podología", {
+      cuerpo: "Texto de ejemplo. [Fuente oficial](https://ejemplo.invalid/ley-5784)",
+    }),
+    contenido(3, "curso", "Curso de pie diabético", {
+      cuerpo: "Curso **ficticio** de actualización.",
+      inicio: dias(10),
+      fin: dias(12),
+      abiertoOtrasProvincias: true,
+    }),
+    contenido(4, "curso", "Taller de ortesis", { inicio: dias(30), fin: dias(30) }),
+    contenido(5, "curso", "Curso terminado de prueba", { inicio: dias(-60), fin: dias(-58) }),
+    contenido(6, "evento", "Jornada provincial de podología", {
+      cuerpo: "Evento ficticio. Lugar: Salón Ejemplo.",
+      inicio: dias(20),
+      fin: dias(20),
+      abiertoOtrasProvincias: true,
+    }),
+    contenido(7, "curso", "Borrador sin publicar", { publicado: false }),
+  ];
+
+  return {
+    profesionales,
+    documentos,
+    credenciales,
+    formacion,
+    contenidos,
+    contadorCredenciales: 100,
+    contadorContenidos: 100,
+  };
 }

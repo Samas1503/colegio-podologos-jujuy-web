@@ -8,7 +8,6 @@ export type UsuarioDePrueba =
   | "presidencia"
   | "secretaria"
   | "tesoreria"
-  | "comision"
   | "profesional"
   | "profesional-sin-legajo"
   | "paciente";

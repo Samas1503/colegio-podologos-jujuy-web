@@ -61,7 +61,8 @@ function cors(req) {
   return origen
     ? {
         "Access-Control-Allow-Origin": origen,
-        "Access-Control-Allow-Headers": "Accept, Content-Type, X-Tenant-Slug",
+        "Access-Control-Allow-Headers": "Accept, Content-Type, X-Tenant-Slug, X-Request-Id",
+        "Access-Control-Expose-Headers": "X-Request-Id",
         "Access-Control-Allow-Methods": "GET, OPTIONS",
         Vary: "Origin",
       }
@@ -93,14 +94,14 @@ function decodificar(c) {
   }
 }
 
-function paginar(res, filas, url) {
+function paginar(res, filas, url, extra = {}) {
   const limite = Math.min(100, Math.max(1, Number(url.searchParams.get("limite") ?? 50) || 50));
   const cursor = url.searchParams.get("cursor");
   const desde = cursor ? decodificar(cursor) : 0;
   if (desde === null) return problema(res, 400, "SOLICITUD_INVALIDA");
   const datos = filas.slice(desde, desde + limite);
   const siguiente = desde + limite < filas.length ? codificar(desde + limite) : null;
-  enviar(res, 200, { datos, siguienteCursor: siguiente });
+  enviar(res, 200, { datos, siguienteCursor: siguiente }, extra);
 }
 
 const resumen = ({ id, nombreCompleto, matricula, estadoHabilitacion }) => ({
@@ -118,11 +119,20 @@ function faltantesDe(profesionalId) {
   );
 }
 
-function detalle(p) {
+// Datos personales solo para presidencia y secretaría (o el propio profesional en /yo).
+function detalle(p, sesion) {
   const docs = estado.documentos.filter((d) => d.profesionalId === p.id);
   const cred = estado.credenciales.get(p.id);
+  const verPersonales = sesion && sesion.roles.some((r) => ROLES_GESTION.includes(r));
   return {
     ...resumen(p),
+    nombre: p.nombre,
+    apellido: p.apellido,
+    fechaAltaMatricula: p.fechaAltaMatricula,
+    fotoUrl: p.fotoUrl,
+    especialidades: p.especialidades,
+    lugarAtencion: p.lugarAtencion,
+    datosPersonales: verPersonales ? p.datosPersonales : null,
     datos: p.datos,
     userId: p.userId,
     creadoEn: p.creadoEn,
@@ -153,6 +163,32 @@ function nuevoToken() {
   estado.contadorCredenciales += 1;
   return `tokenEmitidoEnPrueba${String(estado.contadorCredenciales).padStart(23, "0")}`;
 }
+
+const vacia = () => ({ titulos: [], certificaciones: [], cursos: [] });
+const formacionDe = (id) => estado.formacion.get(id) ?? vacia();
+function formacionPublica(id) {
+  const f = formacionDe(id);
+  const limpiar = ({ documentoId, ...resto }) => ({
+    ...resto,
+    respaldoDocumental: Boolean(documentoId),
+  });
+  return {
+    titulos: f.titulos.map(limpiar),
+    certificaciones: f.certificaciones.map(limpiar),
+    cursos: f.cursos.map(limpiar),
+  };
+}
+const contenidoPublicoDe = ({ id, tipo, titulo, cuerpo, inicio, fin, abiertoOtrasProvincias }) => ({
+  id,
+  tipo,
+  titulo,
+  cuerpo,
+  inicio,
+  fin,
+  abiertoOtrasProvincias,
+});
+const visiblePublico = (c) => c.publicado && !c.eliminadoEn;
+const HTML_PELIGROSO = /<script|<iframe|javascript:/i;
 
 const permitido = (sesion, roles) => sesion.roles.some((r) => roles.includes(r));
 
@@ -193,6 +229,73 @@ async function atender(req, res) {
     return problema(res, 404, "NO_ENCONTRADO", extra);
   }
 
+  const mPublico = /^\/v1\/publico\/([^/]+)\/(padron|contenidos|profesionales)(?:\/([^/]+))?$/.exec(
+    ruta,
+  );
+  if (mPublico && metodo === "GET") {
+    const [, slug, recurso, recursoId] = mPublico;
+    if (slug !== TENANT.slug) return problema(res, 404, "NO_ENCONTRADO");
+    if (recurso === "padron" && !recursoId) {
+      const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+      const matricula = (url.searchParams.get("matricula") ?? "").trim().toLowerCase();
+      if (q === Q_CON_ERROR) return problema(res, 500, "ERROR_INTERNO");
+      if (q && q.length < 2) return problema(res, 400, "SOLICITUD_INVALIDA");
+      const filas = estado.profesionales
+        .filter((p) => p.estadoHabilitacion === "habilitado" && p.id !== ID_PROFESIONAL_CON_ERROR)
+        .filter(
+          (p) =>
+            !q ||
+            p.nombreCompleto
+              .toLowerCase()
+              .split(" ")
+              .some((w) => w.startsWith(q)) ||
+            p.nombreCompleto.toLowerCase().startsWith(q) ||
+            p.matricula.toLowerCase().startsWith(q),
+        )
+        .filter((p) => !matricula || p.matricula.toLowerCase() === matricula)
+        .sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto, "es"))
+        .map(({ nombreCompleto, matricula: m }) => ({ nombreCompleto, matricula: m }));
+      return paginar(res, filas, url, { "Cache-Control": "public, max-age=60" });
+    }
+    if (recurso === "contenidos" && !recursoId) {
+      const tipo = url.searchParams.get("tipo");
+      const otras = url.searchParams.get("abiertoOtrasProvincias");
+      const vigentes = url.searchParams.get("vigentes") !== "false";
+      const ahora = Date.now();
+      const filas = estado.contenidos
+        .filter(visiblePublico)
+        .filter((c) => !tipo || c.tipo === tipo)
+        .filter((c) => otras === null || c.abiertoOtrasProvincias === (otras === "true"))
+        .filter((c) => !vigentes || !c.fin || Date.parse(c.fin) >= ahora)
+        .sort(
+          (a, b) =>
+            (a.inicio ?? "").localeCompare(b.inicio ?? "") ||
+            a.titulo.localeCompare(b.titulo, "es"),
+        )
+        .map(contenidoPublicoDe);
+      return paginar(res, filas, url, { "Cache-Control": "public, max-age=300" });
+    }
+    if (recurso === "contenidos") {
+      const c = estado.contenidos.find((x) => x.id === recursoId && visiblePublico(x));
+      return c ? enviar(res, 200, contenidoPublicoDe(c)) : problema(res, 404, "NO_ENCONTRADO");
+    }
+    if (recurso === "profesionales" && recursoId) {
+      const p = estado.profesionales.find(
+        (x) => x.id === recursoId && x.estadoHabilitacion === "habilitado",
+      );
+      if (!p) return problema(res, 404, "NO_ENCONTRADO");
+      return enviar(res, 200, {
+        id: p.id,
+        nombreCompleto: p.nombreCompleto,
+        fotoUrl: p.fotoUrl,
+        matricula: p.matricula,
+        estadoHabilitacion: p.estadoHabilitacion,
+        especialidades: p.especialidades,
+        formacion: formacionPublica(p.id),
+      });
+    }
+  }
+
   if (ruta === "/v1/auth/dev/sesion" && metodo === "POST") {
     const cuerpo = await leerCuerpo(req).catch(() => undefined);
     if (!cuerpo || !USUARIOS[cuerpo.usuario]) return problema(res, 400, "SOLICITUD_INVALIDA");
@@ -219,6 +322,11 @@ async function atender(req, res) {
     }
     return enviar(res, 200, {
       ...resumen(p),
+      fotoUrl: p.fotoUrl,
+      especialidades: p.especialidades,
+      fechaAltaMatricula: p.fechaAltaMatricula,
+      datosPersonales: p.datosPersonales,
+      formacion: formacionDe(p.id),
       documentacionFaltante: faltantesDe(p.id).map(({ codigo, nombre }) => ({ codigo, nombre })),
     });
   }
@@ -274,7 +382,90 @@ async function atender(req, res) {
       actualizadoEn: ahora,
     };
     estado.profesionales.push(p);
-    return enviar(res, 201, detalle(p), { Location: `/v1/profesionales/${p.id}` });
+    return enviar(res, 201, detalle(p, sesion), { Location: `/v1/profesionales/${p.id}` });
+  }
+
+  const mFormacion = /^\/v1\/profesionales\/([^/]+)\/formacion$/.exec(ruta);
+  if (mFormacion && metodo === "GET") {
+    if (!permitido(sesion, ROLES_LECTURA)) return problema(res, 403, "SIN_PERMISO");
+    if (!estado.profesionales.some((p) => p.id === mFormacion[1]))
+      return problema(res, 404, "NO_ENCONTRADO");
+    return enviar(res, 200, formacionDe(mFormacion[1]));
+  }
+
+  const mContenido = /^\/v1\/contenidos(?:\/([^/]+))?(\/restaurar)?$/.exec(ruta);
+  if (mContenido) {
+    const [, contenidoId, restaurar] = mContenido;
+    if (!permitido(sesion, ROLES_GESTION)) return problema(res, 403, "SIN_PERMISO");
+    if (!contenidoId && metodo === "GET") {
+      const tipo = url.searchParams.get("tipo");
+      const publicado = url.searchParams.get("publicado");
+      const incluir = url.searchParams.get("incluirEliminados") === "true";
+      const filas = estado.contenidos
+        .filter((c) => incluir || !c.eliminadoEn)
+        .filter((c) => !tipo || c.tipo === tipo)
+        .filter((c) => publicado === null || c.publicado === (publicado === "true"))
+        .sort((a, b) => b.actualizadoEn.localeCompare(a.actualizadoEn));
+      return paginar(res, filas, url);
+    }
+    const validar = (c) => {
+      if (
+        c.titulo !== undefined &&
+        (typeof c.titulo !== "string" || c.titulo.trim().length < 2 || c.titulo.length > 200)
+      )
+        return false;
+      if (c.cuerpo && (c.cuerpo.length > 20000 || HTML_PELIGROSO.test(c.cuerpo))) return false;
+      if (c.inicio && c.fin && Date.parse(c.inicio) > Date.parse(c.fin)) return false;
+      return true;
+    };
+    if (!contenidoId && metodo === "POST") {
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      if (
+        !["autoridad", "legislacion", "curso", "evento"].includes(cuerpo.tipo) ||
+        !cuerpo.titulo ||
+        !validar(cuerpo)
+      ) {
+        return problema(res, 400, "SOLICITUD_INVALIDA");
+      }
+      if (cuerpo.abiertoOtrasProvincias && !["curso", "evento"].includes(cuerpo.tipo))
+        return problema(res, 400, "SOLICITUD_INVALIDA");
+      estado.contadorContenidos += 1;
+      const ahoraIso = new Date().toISOString();
+      const c = {
+        id: `80000000-0000-4000-9000-${String(estado.contadorContenidos).padStart(12, "0")}`,
+        tipo: cuerpo.tipo,
+        titulo: cuerpo.titulo,
+        cuerpo: cuerpo.cuerpo ?? null,
+        inicio: cuerpo.inicio ?? null,
+        fin: cuerpo.fin ?? null,
+        abiertoOtrasProvincias: Boolean(cuerpo.abiertoOtrasProvincias),
+        publicado: Boolean(cuerpo.publicado),
+        creadoEn: ahoraIso,
+        actualizadoEn: ahoraIso,
+        eliminadoEn: null,
+      };
+      estado.contenidos.push(c);
+      return enviar(res, 201, c, { Location: `/v1/contenidos/${c.id}` });
+    }
+    const c = estado.contenidos.find((x) => x.id === contenidoId);
+    if (!c) return problema(res, 404, "NO_ENCONTRADO");
+    if (restaurar && metodo === "POST") {
+      if (!c.eliminadoEn) return problema(res, 409, "NO_ELIMINADO");
+      c.eliminadoEn = null;
+      return enviar(res, 200, c);
+    }
+    if (c.eliminadoEn) return problema(res, 404, "NO_ENCONTRADO");
+    if (metodo === "GET") return enviar(res, 200, c);
+    if (metodo === "PATCH") {
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      if (!validar({ ...c, ...cuerpo })) return problema(res, 400, "SOLICITUD_INVALIDA");
+      Object.assign(c, cuerpo, { actualizadoEn: new Date().toISOString() });
+      return enviar(res, 200, c);
+    }
+    if (metodo === "DELETE") {
+      c.eliminadoEn = new Date().toISOString();
+      return enviar(res, 204);
+    }
   }
 
   const mProf = /^\/v1\/profesionales\/([^/]+)(\/credencial(\/revocar)?)?$/.exec(ruta);
@@ -285,7 +476,7 @@ async function atender(req, res) {
     const p = estado.profesionales.find((x) => x.id === id);
     if (!p) return problema(res, 404, "NO_ENCONTRADO");
     if (!subruta) {
-      if (metodo === "GET") return enviar(res, 200, detalle(p));
+      if (metodo === "GET") return enviar(res, 200, detalle(p, sesion));
       if (metodo === "PATCH") {
         if (!permitido(sesion, ROLES_GESTION)) return problema(res, 403, "SIN_PERMISO");
         const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
@@ -299,7 +490,7 @@ async function atender(req, res) {
           return problema(res, 409, "MATRICULA_DUPLICADA");
         }
         Object.assign(p, cuerpo, { actualizadoEn: new Date().toISOString() });
-        return enviar(res, 200, detalle(p));
+        return enviar(res, 200, detalle(p, sesion));
       }
     }
     if (!permitido(sesion, ROLES_GESTION)) return problema(res, 403, "SIN_PERMISO");
