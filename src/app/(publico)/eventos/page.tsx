@@ -1,20 +1,54 @@
 import type { Metadata } from "next";
-import { PaginaPendiente } from "@/components/paginas/pagina-pendiente";
+import { Suspense } from "react";
+import {
+  EsqueletoListado,
+  leerFiltros,
+  ListadoCapacitaciones,
+} from "@/components/capacitaciones/listado-capacitaciones";
 
 export const metadata: Metadata = {
   title: "Eventos",
+  description:
+    "Jornadas y eventos del Colegio de Podólogos de la Provincia de Jujuy. Algunas actividades están abiertas a profesionales matriculados de otras provincias.",
+  openGraph: {
+    title: "Eventos",
+    description:
+      "Jornadas y eventos del Colegio de Podólogos de Jujuy, algunos abiertos a profesionales de otras provincias.",
+  },
 };
 
-export default function Page() {
+async function Listado({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const filtros = leerFiltros(await searchParams);
   return (
-    <PaginaPendiente
-      etapa="3"
-      titulo="Eventos"
-      resumen="Actividades del Colegio distintas de un curso. La carga la hacen secretaría o presidencia."
-      tareas={[
-        "Publicar fecha, lugar y una descripción corta en español claro.",
-        "Separar el evento de la inscripción a un curso, si el Colegio los distingue.",
-      ]}
+    <ListadoCapacitaciones
+      config={{
+        tipo: "evento",
+        seccion: "eventos",
+        textoError: "No pudimos cargar los eventos. Intente de nuevo en unos minutos.",
+        textoVacio: "No hay eventos próximos publicados.",
+      }}
+      filtros={filtros}
     />
+  );
+}
+
+export default function Page(props: PageProps<"/eventos">) {
+  return (
+    <div className="flex flex-col gap-6 py-8">
+      <header className="flex max-w-prose flex-col gap-3">
+        <h1 className="text-3xl font-bold">Eventos</h1>
+        <p className="text-lg leading-relaxed text-muted-foreground">
+          Jornadas y actividades del Colegio. Algunas están abiertas a profesionales matriculados de
+          otras provincias: cada evento lo indica con una insignia.
+        </p>
+      </header>
+      <Suspense fallback={<EsqueletoListado />}>
+        <Listado searchParams={props.searchParams} />
+      </Suspense>
+    </div>
   );
 }
