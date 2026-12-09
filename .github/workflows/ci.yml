@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 jobs:
@@ -38,3 +38,33 @@ jobs:
         env:
           NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
           NEXT_PUBLIC_TENANT_SLUG: colegio-podologos-jujuy
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Navegador de Playwright
+        run: npx playwright install --with-deps chromium
+
+      # Corre contra la API simulada (datos ficticios) y un Next propio en el 3100.
+      - name: E2E
+        run: npm run e2e
+
+      - name: Resultados de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-e2e
+          path: test-results
+          retention-days: 7
