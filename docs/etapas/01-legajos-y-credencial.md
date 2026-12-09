@@ -35,14 +35,14 @@ No entra en esta etapa la agenda, el portal completo, la historia clínica ni la
 
 ## Pantallas
 
-| Ruta                                    | Quién           | Qué muestra cuando exista                          |
-| --------------------------------------- | --------------- | -------------------------------------------------- |
-| `/panel/legajos`                        | Roles del panel | Lista de legajos y estado de habilitación.         |
-| `/panel/documentacion`                  | Roles del panel | Pendientes y el listado de quienes no presentaron. |
-| `/panel/credenciales`                   | Roles del panel | Credencial y QR por matriculado.                   |
-| `/profesional/mi-legajo`                | Matriculado     | Su propio legajo. Qué puede editar está abierto.   |
-| `/profesional/mi-credencial`            | Matriculado     | Su credencial.                                     |
-| `/verificar` y `/verificar/[matricula]` | Público         | Solo si está habilitada. Sin el resto del legajo.  |
+| Ruta                                | Quién           | Qué muestra cuando exista                                                   |
+| ----------------------------------- | --------------- | --------------------------------------------------------------------------- |
+| `/panel/legajos`                    | Roles del panel | Lista de legajos y estado de habilitación.                                  |
+| `/panel/documentacion`              | Roles del panel | Pendientes y el listado de quienes no presentaron.                          |
+| `/panel/credenciales`               | Roles del panel | Credencial y QR por matriculado.                                            |
+| `/profesional/mi-legajo`            | Matriculado     | Su propio legajo. Qué puede editar está abierto.                            |
+| `/profesional/mi-credencial`        | Matriculado     | Su credencial.                                                              |
+| `/verificar` y `/verificar/[token]` | Público         | Muestra nombre, matrícula, habilitación y Colegio. Sin el resto del legajo. |
 
 El frente, el dorso y la credencial vertical ya tienen diseño. La paleta está en [el sistema de diseño](../sistema-de-diseno.md). Esas muestras no se versionan si identifican a una persona o traen un teléfono o un correo.
 

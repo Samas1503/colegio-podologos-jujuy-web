@@ -1,70 +1,81 @@
 # Integración con la API
 
-El frontend habla con [gestion-profesionales-api](https://github.com/Samas1503/gestion-profesionales-api). El cerebro de ese repositorio está en [`docs/CEREBRO.md`](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md).
-
-Todo lo de abajo es el contrato que este sitio **espera**. Al 8 de diciembre de 2026 la API todavía no lo publicó en `main`. Cuando lo publique, se ajustan `src/lib/api/rutas.ts` y esta página. No se inventan campos para adelantarse.
+El frontend habla con [gestion-profesionales-api](https://github.com/Samas1503/gestion-profesionales-api). El contrato objetivo es `docs/openapi/v1.yaml` más los cambios propuestos en las specs del backend. La tabla única de operaciones es la sección «Contrato consolidado» de [`gestion-profesionales-api/docs/specs/README.md`](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/README.md). Esta página resume cómo lo consume el frontend; ante una diferencia, manda esa tabla y la spec de la etapa.
 
 ## Base
 
-- Prefijo `/v1`.
-- JSON.
+- Prefijo `/v1` y JSON.
 - URL en `NEXT_PUBLIC_API_BASE_URL`.
 - Tenant de este Colegio: `NEXT_PUBLIC_TENANT_SLUG=colegio-podologos-jujuy`.
-- El cliente manda el tenant en `X-Tenant-Slug`. Si la API elige otro mecanismo (subdominio o camino), se cambia el cliente y se anota en el cerebro.
+- Las rutas públicas llevan el slug en el camino cuando corresponde: `/v1/publico/{tenantSlug}/...`.
+- Las llamadas autenticadas envían `X-Tenant-Slug` como selector de tenant cuando una cuenta puede tener varios; no es prueba de identidad ni autorización.
+- Los errores objetivo son RFC 9457 `problem+json` con `codigo` y `requestId`. El cliente también acepta el formato NestJS actual hasta que el backend publique el cambio.
 
-El código está en `src/lib/api/cliente.ts`. Un error HTTP se convierte en `ErrorApi` con el estado y la ruta. No se muestra el cuerpo crudo al paciente.
+El código inicial está en `src/lib/api/cliente.ts`. `src/lib/api/rutas.ts` todavía es un borrador y se alinea con este contrato en T-0.10. No se inventan campos ni rutas para adelantarse.
 
 ## Sesión
 
-La propuesta pide cuenta y contraseña para los legajos, y acceso según el rol. No dice si la sesión la emite Supabase Auth o la propia API.
+Supabase Auth emite la sesión con `@supabase/ssr` y cookies httpOnly; la API valida el JWT. El frontend consulta:
 
-Borrador, a confirmar:
+| Método | Ruta          | Uso                                                                     |
+| ------ | ------------- | ----------------------------------------------------------------------- |
+| GET    | `/v1/auth/me` | `Sesion` con `tenant`, `roles` y `profesionalId`; 401 si no hay sesión. |
 
-| Método | Ruta              | Uso                                               |
-| ------ | ----------------- | ------------------------------------------------- |
-| GET    | `/v1/auth/sesion` | Rol y usuario de la sesión actual. 401 si no hay. |
+Los roles nunca salen de `user_metadata`. El código del profesional matriculado es `profesional`. `src/proxy.ts` no autentica: solo marca zonas; la autorización real vive en el servidor.
 
-El navegador no guarda la clave de servicio. Si hace falta un token, va en `Authorization: Bearer` y lo obtiene `obtenerToken`. Hoy esa función no está conectada.
+## Desde navegador o servidor
 
-`src/proxy.ts` no autentica. Solo marca `/panel` y `/profesional` con un encabezado `x-colegio-guardia: pendiente`. La autorización de verdad va a vivir en el servidor, junto con la sesión, no solo en el proxy.
+Por el límite de IP del backend ([P-42](preguntas-abiertas.md), resuelta junto con PA-0.10 del backend: CORS por lista de orígenes y `TRUST_PROXY=1` en Vercel), estas llamadas públicas de alta frecuencia salen del navegador directo a la API, con CORS, `credentials: false` y sin token:
 
-## Rutas que el frontend va a necesitar
+- verificación de credencial;
+- disponibilidad pública de turnos;
+- creación de la reserva pública.
 
-Públicas, sin sesión, con la menor cantidad de datos:
+Padrón, contenidos públicos y `turnos/profesionales` salen del servidor de Next, con caché corta (60 s el padrón; 300 s contenidos y profesionales). Esas peticiones salen con la IP del servidor de Next, no con la del visitante: es el riesgo que sigue abierto en PA-0.11 del backend. Todas las rutas con sesión salen del servidor de Next o de Server Actions, nunca con tokens en el navegador.
 
-| Método | Ruta                          | Devuelve                                           |
-| ------ | ----------------------------- | -------------------------------------------------- |
-| GET    | `/v1/padron`                  | Habilitados: nombre visible, matrícula, título.    |
-| GET    | `/v1/verificacion/:matricula` | Si esa matrícula está habilitada. Nada del legajo. |
+## Operaciones objetivo por etapa
 
-Con sesión:
+Tabla corta de orientación. Los DTO, errores y parámetros exactos están en el «Contrato consolidado» del backend y en `docs/specs/`.
 
-| Método    | Ruta                          | Para qué                                           | Etapa |
-| --------- | ----------------------------- | -------------------------------------------------- | ----- |
-| GET       | `/v1/profesionales`           | Alta y ficha del matriculado.                      | 1     |
-| GET       | `/v1/legajos`                 | Legajo y habilitación.                             | 1     |
-| GET       | `/v1/documentacion/pendiente` | Quiénes no presentaron y qué falta.                | 1     |
-| GET       | `/v1/disponibilidad`          | Horarios libres por profesional y prestación.      | 2     |
-| POST      | `/v1/turnos`                  | Reserva con DNI. Rechaza si el horario ya se tomó. | 2     |
-| GET       | `/v1/turnos`                  | Agenda: fecha, hora y quién reservó.               | 2     |
-| GET, POST | `/v1/cursos`                  | Lectura pública y edición con rol.                 | 3     |
-| GET, POST | `/v1/eventos`                 | Igual que los cursos.                              | 3     |
-| GET, POST | `/v1/historias-clinicas`      | Solo el profesional autorizado.                    | 4     |
-| GET, POST | `/v1/movimientos`             | Ingresos y gastos.                                 | 5     |
-| GET       | `/v1/cuotas`                  | Estado de cuota, sin que este repo fije importes.  | 5     |
+| Etapa     | Método y ruta                                                                                                                                                                             | Para qué                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Pública 1 | `GET /v1/verificacion/{token}`                                                                                                                                                            | Verificación del QR por token opaco.                   |
+| Pública 3 | `GET /v1/publico/{tenantSlug}/padron`                                                                                                                                                     | Padrón de habilitados.                                 |
+| Pública 3 | `GET /v1/publico/{tenantSlug}/contenidos`<br>`GET /v1/publico/{tenantSlug}/contenidos/{contenidoId}`                                                                                      | Autoridades, legislación, cursos y eventos publicados. |
+| Pública 2 | `GET /v1/publico/{tenantSlug}/turnos/profesionales`                                                                                                                                       | Profesionales disponibles para reservar.               |
+| Pública 2 | `GET /v1/publico/{tenantSlug}/turnos/disponibilidad`                                                                                                                                      | Huecos libres.                                         |
+| Pública 2 | `POST /v1/publico/{tenantSlug}/turnos`                                                                                                                                                    | Crear la reserva con `Idempotency-Key`.                |
+| 0         | `GET /v1/auth/me`<br>`GET /v1/tenants/actual`                                                                                                                                             | Sesión, tenant y zona horaria.                         |
+| 1         | `GET /v1/profesionales`<br>`POST /v1/profesionales`<br>`GET /v1/profesionales/{profesionalId}`<br>`PATCH /v1/profesionales/{profesionalId}`                                               | Legajos del panel.                                     |
+| 1         | `GET /v1/profesionales/yo`<br>`GET /v1/profesionales/yo/credencial`                                                                                                                       | Legajo y credencial propios.                           |
+| 1         | `GET /v1/tipos-documento`<br>`POST /v1/tipos-documento`<br>`PATCH /v1/tipos-documento/{tipoDocumentoId}`                                                                                  | Tipos de documento.                                    |
+| 1         | `GET /v1/documentos`<br>`POST /v1/documentos`<br>`PATCH /v1/documentos/{documentoId}`<br>`GET /v1/documentos/faltantes`                                                                   | Documentación y faltantes.                             |
+| 1         | `GET /v1/profesionales/{profesionalId}/credencial`<br>`POST /v1/profesionales/{profesionalId}/credencial`<br>`POST /v1/profesionales/{profesionalId}/credencial/revocar`                  | Credenciales del panel.                                |
+| 2         | `GET /v1/turnos`<br>`GET /v1/turnos/{turnoId}`<br>`GET /v1/pacientes/{pacienteId}/turnos`                                                                                                 | Agenda propia y turnos de un paciente.                 |
+| 2         | `POST /v1/turnos/{turnoId}/confirmar`<br>`POST /v1/turnos/{turnoId}/cancelar`<br>`POST /v1/turnos/{turnoId}/reprogramar`                                                                  | Cambios autenticados del profesional.                  |
+| 2         | `GET /v1/agenda/horarios`<br>`PUT /v1/agenda/horarios`<br>`GET /v1/agenda/bloqueos`<br>`POST /v1/agenda/bloqueos`<br>`DELETE /v1/agenda/bloqueos/{bloqueoId}`<br>`GET /v1/notificaciones` | Soporte de agenda y recordatorios.                     |
+| 3         | `GET /v1/contenidos`<br>`POST /v1/contenidos`<br>`GET /v1/contenidos/{contenidoId}`<br>`PATCH /v1/contenidos/{contenidoId}`<br>`DELETE /v1/contenidos/{contenidoId}`                      | Gestión del portal.                                    |
+| 4         | `GET /v1/pacientes`<br>`POST /v1/pacientes`<br>`PATCH /v1/pacientes/{pacienteId}`                                                                                                         | Identificación del paciente.                           |
+| 4         | `GET /v1/historias-clinicas`<br>`POST /v1/historias-clinicas`<br>`GET /v1/historias-clinicas/{historiaId}`<br>`POST /v1/historias-clinicas/{historiaId}/entradas`                         | Historia clínica propia.                               |
+| 5         | `GET /v1/finanzas/movimientos`<br>`POST /v1/finanzas/movimientos`<br>`GET /v1/finanzas/resumen`                                                                                           | Movimientos y fondos de tesorería.                     |
+| 5         | `GET /v1/finanzas/cuotas`<br>`POST /v1/finanzas/cuotas`<br>`PATCH /v1/finanzas/cuotas/{cuotaId}`                                                                                          | Cuotas de tesorería.                                   |
 
-Los verbos de confirmar, reprogramar y cancelar un turno se agregan cuando se confirme ese flujo. Ver la [spec de UX](ux-reserva-de-turnos.md).
+## Paginación e idempotencia
+
+Los listados objetivo usan `Pagina<T> = { datos, siguienteCursor }`. La interfaz pide `limite` y sigue con «Cargar más» usando `siguienteCursor`; filtros en la URL, cursor fuera de la URL.
+
+Las operaciones que lo exigen llevan `Idempotency-Key` UUID v4. La reserva pública y el alta de movimiento la requieren; otros altas la aceptan como protección de reintento según la spec de la etapa.
 
 ## Tiempo real
 
-La disponibilidad de turnos tiene que actualizarse cuando otra persona reserva. El frontend se suscribe con la clave anónima de Supabase (`NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+Hoy el único stream del contrato es el de afecciones del anexo A de la etapa 4. El navegador no llama directo con token: usa `EventSource` contra el route handler del mismo origen `GET /api/historias/[historiaId]/afecciones/stream`, con la cookie de sesión. Ese proxy del servidor de Next valida sesión y rol, abre `streamAfecciones` en la API con el token del servidor y reenvía solo eventos mínimos `{seq, afeccionId, tipo}`. El contenido se vuelve a pedir por `GET .../afecciones?desde=<seq>`; si el stream falla, ese mismo GET sirve como sondeo de respaldo.
 
-`crearClienteSupabaseNavegador()` devuelve `null` si esas variables están vacías. El nombre de canal `turnos:{profesionalId}` es un marcador de posición.
+La disponibilidad de turnos no usa stream: se refresca por sondeo y el rechazo final lo decide el `409`. Si PA-2.4 define un canal propio, usa el mismo patrón de proxy del servidor.
 
-Por ese canal solo puede viajar «este horario ya no está libre». No la historia clínica, no el legajo, no el DNI.
+Supabase en el frontend queda solo para Auth. Supabase Realtime no aplica porque el backend usa Neon (ADR 0008). Por cualquier canal nunca viajan DNI, legajo ni datos clínicos.
 
 ## Qué no hace el frontend
 
-- No migra las planillas. La carga y la revisión de contradicciones es parte de la aceptación de la etapa 1, con los archivos que entregue el Colegio, fuera de git.
+- No migra las planillas. El importador del backend por línea de comandos hace la carga y la conciliación; los archivos reales quedan fuera de git.
 - No envía WhatsApp por su cuenta. Lo dispara el backend o el proveedor que se elija.
 - No escribe en Google Calendar desde el navegador con una clave de Google guardada en el repo.

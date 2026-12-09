@@ -6,7 +6,7 @@ Contexto corto para retomar el trabajo. Las specs largas están enlazadas. No co
 
 ## Qué es
 
-Sitio web del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13). Legajos, credencial con QR, turnos, portal, historia clínica y finanzas, en cinco etapas. Mobile-first, para adultos mayores y para el personal con el teléfono en la atención.
+Sitio web del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13). Legajos, credencial con QR, turnos, portal, historia clínica y finanzas, en cinco etapas más una sexta planificada (comisión por uso del sistema). Mobile-first, para adultos mayores y para el personal con el teléfono en la atención.
 
 ## Relación con el backend
 
@@ -18,13 +18,15 @@ Este frontend es un tenant (`colegio-podologos-jujuy`). No reimplementa reglas d
 
 ## Etapas
 
-| #   | Etapa                                                        | Estado                                             |
-| --- | ------------------------------------------------------------ | -------------------------------------------------- |
-| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md) | Spec lista. Código: pantallas vacías.              |
-| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)            | Spec y UX listas. Sin reservas.                    |
-| 3   | [Portal público](etapas/03-portal-publico.md)                | Spec lista. Falta decidir Google Sites.            |
-| 4   | [Historia clínica](etapas/04-historia-clinica.md)            | Spec lista. Zonas del pie sin definir.             |
-| 5   | [Gestión económica](etapas/05-gestion-economica.md)          | Spec lista. Sin importes y sin conceptos cerrados. |
+| #   | Etapa                                                         | Estado                                                    | Spec detallada                                            |
+| --- | ------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| 0   | Fundación UX y sistema de diseño, transversal                 | Spec detallada lista. Sin implementación.                 | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
+| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md)  | Spec lista. Código: pantallas vacías.                     | [spec](specs/etapa-1-legajos-y-credencial.md)             |
+| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)             | Spec y UX listas. Sin reservas.                           | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
+| 3   | [Portal público](etapas/03-portal-publico.md)                 | Spec lista. Falta decidir Google Sites.                   | [spec](specs/etapa-3-portal-publico.md)                   |
+| 4   | [Historia clínica](etapas/04-historia-clinica.md)             | Spec lista. Zonas del pie sin definir.                    | [spec](specs/etapa-4-historia-clinica.md)                 |
+| 5   | [Gestión económica](etapas/05-gestion-economica.md)           | Spec lista. Sin importes y sin conceptos cerrados.        | [spec](specs/etapa-5-gestion-economica.md)                |
+| 6   | [Comisión por uso del sistema](etapas/06-comision-por-uso.md) | Planificada (~1 año). No implementar hasta su aprobación. |
 
 ## Decisiones
 
@@ -41,11 +43,15 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Estado del código
 
-Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tres zonas, sin datos. Cliente de API y cliente público de Supabase preparados y sin usar en las pantallas. CI en `.github/workflows/ci.yml`. No hay despliegue productivo.
+Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tres zonas, sin datos. Cliente de API y cliente público de Supabase preparados y sin usar en las pantallas. CI en `.github/workflows/ci.yml`. No hay despliegue productivo. Specs por etapa en `docs/specs/`.
 
 ## Registro de decisiones
 
+- **2026-12-09.** Sesión y guardias por permiso desde `/v1/auth/me` ([ADR 0005](adr/0005-sesion-y-guardias-por-permiso.md)). Historia clínica configurable por plantillas ([anexo B](specs/etapa-4-historia-clinica-podologica.md)). Código interno de afecciones solo para profesionales; el paciente nunca lo ve ([ADR 0006](adr/0006-iconos-del-codigo-interno-de-afecciones.md)).
+- **2026-12-09.** Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
+- **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin estado impreso («Activo» ya no aplica) y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
+- **2026-12-08.** Docs viejos alineados con docs/specs (AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README, etapa 1). Código de rol `profesional` en ambos repos; “matriculado” solo como palabra de interfaz. Tiempo real: SSE por proxy de Next (afecciones) y sondeo + 409 (turnos); Supabase solo Auth. Código pendiente: T-0.01, T-0.10 y la tarea de Supabase de la etapa 0.
 
 ## Preguntas abiertas
 
@@ -53,17 +59,93 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 - Si la primera entrega es solo la etapa 1.
 - Si el portal reemplaza a Google Sites.
-- Permisos de comisión y del matriculado.
+- Permisos del matriculado.
 - Contrato real de `/v1`, cuando el otro repo lo publique.
+- Publicación en v1.yaml de los cambios propuestos por las specs del backend.
+- P-29: el recordatorio necesita teléfono y la UX todavía no lo pide.
 
 ## Próximos pasos
 
-1. Alinear `src/lib/api/rutas.ts` con el cerebro de la API cuando exista el contrato.
-2. Recién ahí, implementar la etapa 1: sesión, legajos, documentación y verificación pública.
-3. No cargar datos reales mientras la guardia siga en modo aviso.
+1. Revisar las specs con el Colegio y con el backend.
+2. Etapa 0 del frontend (T-0.01 en adelante).
+3. Recién después, etapa 1.
+4. No cargar datos reales mientras la guardia siga en modo aviso.
 
 ## Bitácora de sesiones
+
+### 2026-12-09 — Specs de seguridad, historia clínica configurable y código de afecciones
+
+Rama `docs/specs-etapas`: se quitó el rol `comision`; anexo de seguridad de etapa 0; anexo B reorientado a plantillas; anexo C del código interno de afecciones. Pendiente: validación de los íconos por la autora de la plantilla y alinear las pantallas con el núcleo de etapa 4 del backend.
 
 ### 2026-12-08 — Fundación
 
 Se armó el esqueleto (Next.js, Tailwind, shadcn, Vitest, Playwright, CI) y la documentación de las cinco etapas, la UX de turnos, el diseño y el contrato borrador de la API. Quedó este cerebro y la habilidad `.cursor/skills/cerebro`. El smoke de Playwright recorrió portada, padrón, verificación, reserva y legajos en celular y escritorio. No hay funcionalidad de negocio. Pendiente: el contrato publicado por gestion-profesionales-api.
+
+### 2026-12-08 — Specs por etapa
+
+Se redactaron los 8 archivos de `docs/specs/` (índice, etapa 0, etapas 1 a 5 y el anexo A de la etapa 4) y luego se alinearon con las specs del backend. Las preguntas abiertas llegan a 42.
+
+En la ronda de corrección posterior se alinearon los documentos viejos con `docs/specs/`: AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README y etapa 1. También se amplió T-0.01 y se agregó la tarea de retiro del cliente de Supabase como tiempo real. Pendiente: publicar en v1.yaml los cambios propuestos por el backend y ejecutar las tareas de código de la etapa 0.
+
+### 2026-12-08 — Referencias visuales
+
+Se agregó en la etapa 0 el apartado «Referencias visuales de interfaz» (tres enlaces de Pinterest: `pin.it/2XY5jemA8`, que no se pudo abrir; `pin.it/7I4eyx2V6` y `pin.it/57fsTwYHp`) y se aplicó al mapa corporal del anexo A de la etapa 4. Los colores salen siempre de los tokens del Colegio (`#0B5D3B`, `#C9A24A`), nunca de las imágenes.
+
+### 2026-12-08 — Límite por IP y llamadas públicas
+
+Se alineó el frontend con la resolución del backend (PA-0.10): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel. P-42 quedó resuelta y se sacó de las preguntas que traban el próximo paso. En el árbol de carpetas del README se corrigió la ruta actual `/verificar/[matricula]`, que pasa a `/verificar/[token]` en la etapa 1.
+
+### 2026-12-08 — Llamadas del navegador y corrección sobre cuotas
+
+- Padrón, contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next con caché; solo verificación, disponibilidad y reserva salen del navegador (RN-0.37 del backend; riesgo de IP compartida en PA-0.11 del backend).
+- Corrección del responsable: las cuotas que pagan los asociados se siguen registrando en la etapa 5. Un commit anterior las había pasado por error a la etapa 6; se restauraron la sección Cuotas del panel de finanzas, H-5.5, H-5.8, H-5.9, CA-5.2, `CUOTA_EXISTENTE` y los textos de cuotas en `src/`.
+- Lo que sí queda para unos 12 meses después es la comisión que cobra el desarrollador por el uso del sistema. La etapa 6 queda como [etapa 6, comisión por uso](specs/etapa-6-comision-por-uso.md), solo planificada.
+
+### 2026-12-08 — Etapa 6: respuestas sobre la comisión por uso
+
+- PA-6.1 resuelta: «uso» es el cobro de una cuota por asociado para poder usar el sistema, una suscripción de plataforma por asociado activo, replicada a los asociados de otras instituciones (cada tenant). Conteo por tenant y por período, con un concepto de arancel configurable por tenant y sin valores en el repo.
+- PA-6.2 resuelta: el reporte lo consulta solo el responsable, como administrador de la plataforma. El frontend del tenant no muestra enlaces ni rutas hacia él. El backend propone `administrador_plataforma`.
+- Quedan abiertas P-45 (PA-6.3 a PA-6.8 del backend). Sigue siendo un plan: sin pantallas ni datos.
+
+### 2026-12-08 — Etapa 6: contratos, facturas mensuales, Mercado Pago y pantallas de la institución
+
+- PA-6.3 resuelta: un usuario activo es cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece.
+- PA-6.4 resuelta: contrato semestral o anual entre el responsable y cada institución, que detalla el monto mensual por asociado (dato configurable, sin valor en el repo). Facturación mensual bajo ese contrato.
+- PA-6.5 resuelta: Mercado Pago, con destino a la cuenta del responsable; integración a configurar luego.
+- PA-6.7 resuelta: la institución ve sus contratos y sus facturas mensuales con el detalle de cada asociado. Rol elegido: `tesoreria`, solo lectura. Solo `administrador_plataforma` crea y edita y ve el reporte entre instituciones.
+- Pantallas planificadas en la spec de la etapa 6: lista y detalle de contratos, lista y detalle de facturas mensuales con líneas por asociado, con la paleta del Colegio y el sistema de diseño. Rutas propuestas bajo `/panel/uso-del-sistema/`.
+- P-45 queda resuelta en parte. Siguen abiertas PA-6.6 y PA-6.8. La etapa 5 (cuotas) no cambia.
+
+### 2026-12-08 — Etapa 6: rol de plataforma, auditoría, validación de usuarios y conteo
+
+- PA-6.6 resuelta: el administrador de la plataforma se identifica con roles en la base de datos (tabla de roles de plataforma sin tenant, backend).
+- PA-6.8 resuelta: sus acciones se auditan igual que las de todos los roles, en una auditoría de plataforma aparte con la misma estructura que `auditoria` y `tenant_id` opcional.
+- Validación del registro: administrador de la institución (`administrador_institucion`, rol de tenant planificado) o secretario/encargado (`secretaria`, existente). Registro con quién, rol y cuándo, separado de la habilitación de la etapa 1. Solo los usuarios validados así cuentan como activos.
+- Conteo: dentro de la primera semana de cada mes (días 1 a 7), con el estado en el momento de la corrida. Altas posteriores: mes siguiente. Bajas posteriores: siguen en la factura del mes.
+- Visibilidad: las pantallas de contratos y facturas exigen `requerirRol(["presidencia", "secretaria", "tesoreria"])`, solo lectura; cada vista queda auditada.
+- P-45 queda resuelta. La etapa 5 (cuotas) no cambia.
+
+### 2026-12-08 — Etapa 6: administrador de la institución, solicitudes de alta y día de corte
+
+- `administrador_institucion` (rol de tenant planificado) también ve los contratos y las facturas de su institución, en solo lectura y auditado. Las pantallas de contratos y facturas exigen `requerirRol(["presidencia", "secretaria", "tesoreria", "administrador_institucion"])`.
+- Solicitudes de alta de socios: las pide `administrador_institucion`, en cualquier momento, y las resuelve `administrador_plataforma`; el socio obtiene acceso al aprobarse. Activo = alta aprobada + validación vigente + acceso.
+- Altas fuera de fecha: aprobación hasta el día 15 inclusive, mes completo como línea «Alta extraordinaria» en la factura siguiente; después del día 15, desde el conteo mensual siguiente. La regla figura en el contrato (día de corte configurable en el backend, por defecto 15).
+- Pantallas planificadas: lista y formulario de solicitudes para `administrador_institucion`; revisión de solicitudes en el panel del administrador de la plataforma; el detalle de factura distingue las líneas «Alta extraordinaria».
+- A confirmar al aprobar la etapa: aprobación entre el día 1 y el 7 antes de la corrida (para no cobrar dos veces) Resuelto el 2026-12-08: el personal administrativo no cuenta ni se factura salvo que también sea socio. Etapa 5 sin cambios.
+
+### 2026-12-08 — Etapa 6: personal administrativo
+
+- El personal administrativo no es necesariamente un socio activo. `administrador_institucion` lo designa directamente (roles de personal como `secretaria` o `tesoreria`), sin solicitud de alta ni aprobación de plataforma.
+- Las cuentas de personal no cuentan como socios activos y no se facturan. Si una persona del personal también es socia, pasa por la solicitud de alta normal.
+- Designaciones auditadas en la auditoría de la institución. Pantalla planificada de designación de personal para `administrador_institucion`. Etapa 5 sin cambios.
+
+### 2026-12-08 — Mapa de afecciones 3D aprobado
+
+- El usuario aprobó el prototipo 3D del mapa corporal de afecciones: <https://colegio-podologos-prototipo-mapa.netlify.app>. Pasa a ser la referencia del producto para el anexo A de la etapa 4.
+- Decisión: el mapa se implementa con **three.js** en un componente cliente, cargado en un chunk diferido; no con react-three-fiber (el prototipo ya está hecho así y la escena es imperativa).
+- Modelos de pie y mano procedurales propios (SDF + surface nets), en GLB con compresión meshopt: ≈ 163 KB y ≈ 174 KB. Sin modelos de terceros.
+- Zonas como mallas nombradas o atributo de zona en el GLB, con los códigos de `catalogo_zonas`. Selección por raycast; vistas 3/4, dorsal, plantar/palmar, medial, lateral y uñas. Marcadores anclados a la superficie que se ocultan si quedan detrás del modelo.
+- Marcadores solo con la paleta del Colegio (verde `#0B5D3B`, verde oscuro `#06402A`, oro `#C9A24A`, blanco): la categoría se distingue por forma y sigla, y la severidad por grosor del contorno y puntos. Reemplaza la tabla multicolor anterior.
+- Accesibilidad: lista equivalente, teclado con cámara que enfoca la zona, `aria-live`, movimiento reducido y respaldo automático a la lista sin WebGL.
+- Los títulos en español de la CIE-10 deben salir de la fuente oficial de la DEIS; los del prototipo son provisionales.
+- Nuevas preguntas abiertas: PA-4A.11 (validar la anatomía del modelo con la podóloga), PA-4A.12 (zona propia para el tobillo; hoy está en `PIE-RETROPIE-DORSAL`, «Retropié y tobillo») y PA-4A.13 (títulos DEIS).

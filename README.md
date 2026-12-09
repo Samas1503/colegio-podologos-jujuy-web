@@ -2,23 +2,24 @@
 
 Sitio web del **Colegio de Podólogos de la Provincia de Jujuy** (Argentina, Ley 5784/13).
 
-Desde acá se van a consultar los profesionales habilitados, verificar una matrícula con el QR de la credencial, reservar un turno y, por etapas, administrar legajos, cursos, historias clínicas y las finanzas del Colegio. Está pensado para el teléfono: quienes piden turno suelen ser adultos mayores, y el personal lo usa durante la atención.
+Desde acá se van a consultar los profesionales habilitados, verificar una credencial con el QR, reservar un turno y, por etapas, administrar legajos, cursos, historias clínicas y las finanzas del Colegio. Está pensado para el teléfono: quienes piden turno suelen ser adultos mayores, y el personal lo usa durante la atención.
 
 Este repositorio es solo el frontend de este Colegio. El servidor es genérico y lo comparte cualquier institución: [gestion-profesionales-api](https://github.com/Samas1503/gestion-profesionales-api). Quien implementa las funciones es Samuel Paredes. Acá está la base para hacerlo: esqueleto que corre, navegación por rol y la documentación de las cinco etapas. Las pantallas todavía no tienen lógica.
 
 **Estado:** esqueleto inicial. Ninguna etapa está implementada. No cargar datos reales: el control de acceso todavía no bloquea.
 
-## Las cinco etapas
+## Las etapas
 
 El orden es el de la propuesta del 5 de diciembre de 2026. Cada etapa tiene objetivo, alcance, historias, criterios de aceptación y pantallas.
 
-| Etapa                                    | Resultado                                                                              | Spec                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1. Legajos digitales y credencial con QR | Dejar el papel y verificar la matrícula.                                               | [docs/etapas/01-legajos-y-credencial.md](docs/etapas/01-legajos-y-credencial.md) |
-| 2. Agenda de turnos                      | Una agenda, sin superposiciones, en lugar de Geblix.                                   | [docs/etapas/02-agenda-de-turnos.md](docs/etapas/02-agenda-de-turnos.md)         |
-| 3. Portal público, cursos y eventos      | Habilitados, autoridades, legislación y capacitaciones, también para otras provincias. | [docs/etapas/03-portal-publico.md](docs/etapas/03-portal-publico.md)             |
-| 4. Historia clínica digital              | Registro con ficha gráfica del pie.                                                    | [docs/etapas/04-historia-clinica.md](docs/etapas/04-historia-clinica.md)         |
-| 5. Gestión económica                     | Fondos, ingresos, gastos y estado de cuotas.                                           | [docs/etapas/05-gestion-economica.md](docs/etapas/05-gestion-economica.md)       |
+| Etapa                                         | Resultado                                                                                                                                                                                                                                                                      | Spec                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| 1. Legajos digitales y credencial con QR      | Dejar el papel y verificar la matrícula.                                                                                                                                                                                                                                       | [docs/etapas/01-legajos-y-credencial.md](docs/etapas/01-legajos-y-credencial.md) |
+| 2. Agenda de turnos                           | Una agenda, sin superposiciones, en lugar de Geblix.                                                                                                                                                                                                                           | [docs/etapas/02-agenda-de-turnos.md](docs/etapas/02-agenda-de-turnos.md)         |
+| 3. Portal público, cursos y eventos           | Habilitados, autoridades, legislación y capacitaciones, también para otras provincias.                                                                                                                                                                                         | [docs/etapas/03-portal-publico.md](docs/etapas/03-portal-publico.md)             |
+| 4. Historia clínica digital                   | Registro con ficha gráfica del pie.                                                                                                                                                                                                                                            | [docs/etapas/04-historia-clinica.md](docs/etapas/04-historia-clinica.md)         |
+| 5. Gestión económica                          | Fondos, ingresos, gastos y estado de cuotas.                                                                                                                                                                                                                                   | [docs/etapas/05-gestion-economica.md](docs/etapas/05-gestion-economica.md)       |
+| 6. Comisión por uso del sistema (planificada) | Suscripción de plataforma por asociado activo, con contratos semestrales o anuales y facturas mensuales por institución; reporte entre instituciones solo para el administrador de la plataforma; ~1 año después de la puesta en marcha. No se implementa hasta su aprobación. | [docs/etapas/06-comision-por-uso.md](docs/etapas/06-comision-por-uso.md)         |
 
 El recorrido de la reserva, adaptado del video de referencia, está en [docs/ux-reserva-de-turnos.md](docs/ux-reserva-de-turnos.md).
 
@@ -73,24 +74,25 @@ Están en [`.env.example`](.env.example). Ninguna es secreta: son valores públi
 | `NEXT_PUBLIC_APP_URL`           | Dirección de este sitio.                                                |
 | `NEXT_PUBLIC_API_BASE_URL`      | Base de la API, sin barra final. Las rutas cuelgan de `/v1`.            |
 | `NEXT_PUBLIC_TENANT_SLUG`       | Tenant de este Colegio. Valor de desarrollo: `colegio-podologos-jujuy`. |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Proyecto Supabase, para el tiempo real de los turnos.                   |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima. Nunca la service role.                                   |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Proyecto Supabase, para Supabase Auth (ingreso).                        |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima de Supabase Auth. Nunca la service role.                  |
 
-Si Supabase queda vacío, el cliente del navegador devuelve `null` y la app sigue de pie.
+Supabase queda solo para Auth con `@supabase/ssr`; no se usa para tiempo real.
 
 ## Carpetas y rutas
 
 ```text
-src/app/(publico)/          sitio abierto: /, /padron, /verificar, /verificar/[matricula],
-                            /cursos, /eventos, /autoridades, /legislacion, /reservar
+src/app/(publico)/          sitio abierto: /, /padron, /verificar, /verificar/[matricula]
+                            (/verificar/[matricula] pasa a /verificar/[token] en la etapa 1), /cursos, /eventos,
+                            /autoridades, /legislacion, /reservar
 src/app/(panel)/panel/      Colegio: /panel, legajos, documentacion, credenciales,
                             agenda, cursos, historia-clinica, finanzas
-src/app/(profesional)/profesional/   matriculado: mi-legajo, mi-credencial, mi-agenda, mis-pacientes
+src/app/(profesional)/profesional/   rol profesional: mi-legajo, mi-credencial, mi-agenda, mis-pacientes
 src/components/             marca, navegación, aviso de rol, páginas pendientes, ui de shadcn
 src/config/                 nombre del sitio, entorno, enlaces
 src/lib/api/                cliente /v1 y rutas borrador
 src/lib/auth/               roles y qué prefijo va a exigir cada uno
-src/lib/supabase/           cliente público, o null
+src/lib/supabase/           cliente público de Supabase, hoy sin uso; queda solo para Auth (T-0.26)
 src/proxy.ts                marca las zonas privadas; no autentica
 docs/                       specs, diseño, cerebro
 .cursor/skills/cerebro/     habilidad para retomar el contexto
@@ -100,9 +102,9 @@ Los grupos entre paréntesis no salen en la URL. El mapa con roles está en [doc
 
 ## Relación con gestion-profesionales-api
 
-Ese repositorio es el backend multi-tenant (NestJS, Supabase/Postgres). Este sitio es un cliente más, el del Colegio de Jujuy. No duplica la base ni las reglas de habilitación: las pide a `/v1`.
+Ese repositorio es el backend multi-tenant (NestJS, Postgres en Neon, Supabase Auth). Este sitio es un cliente más, el del Colegio de Jujuy. No duplica la base ni las reglas de habilitación: las pide a `/v1`.
 
-El contrato que el frontend espera, todavía borrador, está en [docs/integracion-api.md](docs/integracion-api.md). El contexto vivo del backend es [su cerebro](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md). Cuando ese archivo publique rutas y campos, se actualizan `src/lib/api/rutas.ts` y la doc de integración. Hasta entonces las respuestas del cliente quedan en `unknown` a propósito.
+El contrato objetivo del frontend está en [docs/integracion-api.md](docs/integracion-api.md). El contexto vivo del backend es [su cerebro](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md). Cuando ese archivo publique rutas y campos, se actualizan `src/lib/api/rutas.ts` y la doc de integración. Hasta entonces las respuestas del cliente quedan en `unknown` a propósito.
 
 ## Documentación
 
@@ -144,6 +146,6 @@ Un agente que retome el repo lee el cerebro al empezar y lo actualiza al termina
 
 - [x] Esqueleto que instala, lint, tipos, tests y build.
 - [x] Tokens de la credencial y navegación por rol.
-- [x] Specs de las cinco etapas, UX de turnos, diseño, integración y preguntas abiertas.
+- [x] Specs de las cinco etapas y plan de una sexta, UX de turnos, diseño, integración y preguntas abiertas.
 - [ ] Sesión real y guardias que bloqueen.
 - [ ] Etapas 1 a 5.

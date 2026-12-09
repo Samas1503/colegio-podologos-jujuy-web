@@ -9,6 +9,7 @@
 | [GLOSARY.md](GLOSARY.md)                                               | Términos del Colegio y del sistema.           |
 | [vision.md](vision.md)                                                 | Para qué existe el sistema.                   |
 | [mapa-del-sitio.md](mapa-del-sitio.md)                                 | Rutas y navegación por rol.                   |
+| [specs/README.md](specs/README.md)                                     | Specs verificables por etapa, fuente vigente. |
 | [etapas/01-legajos-y-credencial.md](etapas/01-legajos-y-credencial.md) | Etapa 1.                                      |
 | [etapas/02-agenda-de-turnos.md](etapas/02-agenda-de-turnos.md)         | Etapa 2.                                      |
 | [etapas/03-portal-publico.md](etapas/03-portal-publico.md)             | Etapa 3.                                      |
@@ -17,7 +18,7 @@
 | [ux-reserva-de-turnos.md](ux-reserva-de-turnos.md)                     | Recorrido de reserva, a partir del video.     |
 | [wireframes.md](wireframes.md)                                         | Dibujos de baja fidelidad.                    |
 | [sistema-de-diseno.md](sistema-de-diseno.md)                           | Tokens, tipo y accesibilidad.                 |
-| [integracion-api.md](integracion-api.md)                               | Contrato esperado con la API.                 |
+| [integracion-api.md](integracion-api.md)                               | Contrato objetivo con la API.                 |
 | [roadmap.md](roadmap.md)                                               | Orden de entrega.                             |
 | [preguntas-abiertas.md](preguntas-abiertas.md)                         | Lo que la propuesta no cierra.                |
 | [backlog.md](backlog.md)                                               | Trabajo por etapa, sin hacer.                 |

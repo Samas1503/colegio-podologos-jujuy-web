@@ -6,7 +6,7 @@ Este sitio concentra, por etapas, la información de los matriculados, la verifi
 
 ## Para quién es
 
-- Autoridades, secretaría, tesorería y comisión, que administran el Colegio.
+- Autoridades, secretaría y tesorería, que administran el Colegio.
 - Matriculados, cerca de 30 según la reunión del 5 de diciembre de 2026.
 - Pacientes, en gran parte adultos mayores, que muchas veces piden el turno con ayuda de un familiar.
 - Público general, que verifica una credencial o consulta el padrón.
@@ -19,6 +19,6 @@ Solo el frontend de este Colegio. El servidor es genérico y multi-tenant, para 
 
 ## Cómo se entrega
 
-Cinco etapas, en el orden de la propuesta del 5 de diciembre de 2026. Cada una se entrega probada y con una capacitación breve. El orden puede ajustarse con el Colegio. El detalle está en [el roadmap](roadmap.md) y en [cada etapa](etapas/01-legajos-y-credencial.md).
+Cinco etapas, en el orden de la propuesta del 5 de diciembre de 2026, y una sexta planificada para ~1 año después de la puesta en marcha (comisión por uso del sistema, sin implementar). Cada una se entrega probada y con una capacitación breve. El orden puede ajustarse con el Colegio. El detalle está en [el roadmap](roadmap.md) y en [cada etapa](etapas/01-legajos-y-credencial.md).
 
 Quedan fuera de las etapas: videoconsultas, campañas en redes y cualquier función que no esté en la propuesta. Eso se evalúa aparte. La propuesta económica no forma parte de este repositorio.

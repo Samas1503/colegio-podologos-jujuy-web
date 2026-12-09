@@ -32,7 +32,7 @@ Dibujos de baja fidelidad para las pantallas principales. No son el diseño fina
 │ Profesionales habilitados   │
 │ Buscar por nombre o         │
 │ matrícula                   │
-│ [ Ana Ejemplo    MP 0000 ]  │
+│ [ Ana Ejemplo    MP-0000 ]  │
 │ [ Lic. en Podología      ]  │
 │ [ Leo Ejemplo    MP 0001 ]  │
 └─────────────────────────────┘
@@ -45,7 +45,8 @@ Solo habilitados. Sin teléfono, sin dirección, sin documentos.
 ```text
 ┌─────────────────────────────┐
 │ Verificación de matrícula   │
-│ Matrícula 0000              │
+│ Ana Ejemplo                 │
+│ Matrícula MP-0000           │
 │ ┌─────────────────────────┐ │
 │ │ HABILITADO              │ │
 │ │ en el Colegio de        │ │
@@ -55,7 +56,7 @@ Solo habilitados. Sin teléfono, sin dirección, sin documentos.
 └─────────────────────────────┘
 ```
 
-Mientras la API no esté conectada, la pantalla dice que no consultó el padrón. No muestra «habilitado» de mentira.
+La entrada alcanzable por QR es `/verificar/[token]`, con token opaco. `/verificar` no es entrada manual: explica que la credencial se verifica con el QR. Si el token es inválido o la credencial fue dada de baja, la pantalla dice que no puede confirmarse y no muestra datos de la persona. Mientras la API no esté conectada, la pantalla dice que no consultó el servicio. No muestra «habilitado» de mentira.
 
 ## Reserva de turno
 
@@ -67,7 +68,7 @@ El recorrido completo está en [ux-reserva-de-turnos.md](ux-reserva-de-turnos.md
 escritorio
 ┌──────────┬──────────────────────────┐
 │ Agenda   │ Agenda — martes 9        │
-│ Profes.  │ En vivo                  │
+│ Profes.  │ Act. 09:00               │
 │ Horarios │ 09:00 Ana  Libre         │
 │ Avisos   │ 09:30 Leo  Reservado     │
 └──────────┴──────────────────────────┘
@@ -88,13 +89,14 @@ teléfono del profesional
 legajo, solo con sesión
 ┌─────────────────────────────┐
 │ Lic. Ana Ejemplo            │
-│ Matrícula 0000 · Habilitado │
+│ Matrícula MP-0000           │
+│ Habilitado                  │
 │ Documentación               │
 │ [x] Título                  │
 │ [ ] Prontuario de este año  │
 └─────────────────────────────┘
 
-credencial, referencia visual
+credencial impresa, 85 × 55 mm
 ┌─────────────────────────────┐
 │ verde oscuro                │
 │ COLEGIO DE PODÓLOGOS        │
@@ -102,12 +104,13 @@ credencial, referencia visual
 │ Ley 5784/13     [Credencial]│
 │ foto          Nombre        │
 │               Título        │
-│ Matrícula 0000    Activo    │
+│ MP-0000                     │
+│ Emitida dd/mm/aaaa          │
 │ línea oro                   │
 └─────────────────────────────┘
 ```
 
-El dorso lleva la acreditación en tres frases, el QR, la verificación de matrícula y la firma de la presidencia. La versión vertical apila foto, nombre y matrícula, y en la otra cara el texto y el QR. Esas piezas ya están diseñadas; este esquema solo fija qué bloques tiene que respetar la pantalla.
+El frente no lleva estado impreso ni palabra equivalente, ni DNI ni vencimiento. El dorso lleva la acreditación en tres frases, el QR con token opaco, «Verificación de matrícula» y la firma de la presidencia. El estado vigente solo se consulta en la verificación. La versión vertical apila foto, nombre y matrícula, y en la otra cara el texto y el QR; si se imprime desde el sistema y con qué medidas es la [pregunta 41](preguntas-abiertas.md). Esas piezas ya están diseñadas; este esquema solo fija qué bloques tiene que respetar la pantalla.
 
 ## Ficha gráfica
 
