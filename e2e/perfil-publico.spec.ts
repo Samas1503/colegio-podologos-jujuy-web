@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+import { idLegajo, revisarAccesibilidad } from "./ayudantes";
+
+// Perfil público del profesional: sin sesión. Solo campos públicos (adenda §7.1):
+// nunca DNI, fecha de nacimiento ni contacto, aunque el legajo interno los tenga.
+
+test.describe("perfil público del profesional", () => {
+  test("muestra nombre, matrícula, insignias y formación del legajo 1", async ({ page }) => {
+    await page.goto(`/profesionales/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ana Ejemplo");
+    await expect(page.getByText("MP-0001")).toBeVisible();
+    await expect(page.getByText("Matrícula habilitada", { exact: true })).toBeVisible();
+
+    // Formación del legajo ficticio 1, con institución y año en cada ítem.
+    await expect(page.getByRole("heading", { name: "Formación" })).toBeVisible();
+    await expect(page.getByText("Podóloga")).toBeVisible();
+    await expect(page.getByText("Instituto Ficticio de Podología")).toBeVisible();
+    await expect(page.getByText("2019")).toBeVisible();
+    await expect(page.getByText("Curso de ortesis plantares")).toBeVisible();
+    await expect(
+      page.getByText("Colegio de Podólogos de la Provincia de Jujuy").first(),
+    ).toBeVisible();
+
+    // La marca de respaldo aparece en los ítems con documento registrado (título y bioseguridad).
+    const marcas = page.getByText("Respaldo documental registrado");
+    await expect(marcas.first()).toBeVisible();
+    expect(await marcas.count()).toBe(2);
+
+    // Especialidades del perfil público.
+    await expect(page.getByText("Pie diabético")).toBeVisible();
+  });
+
+  test("el HTML no expone datos personales aunque el legajo interno los tenga", async ({
+    page,
+  }) => {
+    await page.goto(`/profesionales/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    const html = await page.content();
+    expect(html).not.toContain("00.000.");
+    expect(html).not.toContain("persona@ejemplo.invalid");
+    expect(html).not.toContain("+540000000000");
+    expect(html).not.toContain("1990");
+    expect(html).not.toContain("Calle Ficticia");
+    expect(html).not.toContain("documentoId");
+  });
+
+  test("un legajo no habilitado no tiene perfil público y muestra el vacío", async ({ page }) => {
+    await page.goto(`/profesionales/${idLegajo(2)}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(
+      page.getByText("No encontramos ese profesional en el padrón público."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Consultar el padrón de profesionales" }),
+    ).toBeVisible();
+  });
+
+  test("el perfil es accesible", async ({ page }) => {
+    await page.goto(`/profesionales/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    await revisarAccesibilidad(page);
+  });
+});
