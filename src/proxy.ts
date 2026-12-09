@@ -2,18 +2,22 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { politicaDeRuta } from "@/lib/auth/politica-rutas";
 
+// Debe coincidir con NOMBRE_COOKIE_SESION de src/lib/auth/cookie.ts (ese módulo es solo servidor).
+const COOKIE_SESION = "cp_sesion";
+
 /**
- * Marca las zonas que van a exigir rol. No autentica y no autoriza.
- * La sesión real se resuelve en el servidor cuando exista el contrato de /v1/auth.
+ * Chequeo optimista: sin cookie de sesión, una zona privada redirige al ingreso con `volver`.
+ * No valida el token ni el rol: eso lo hacen los layouts y las actions con `requerirRoles()`,
+ * y el backend con 401/403.
  */
 export function proxy(request: NextRequest) {
   const politica = politicaDeRuta(request.nextUrl.pathname);
-  const respuesta = NextResponse.next();
-  respuesta.headers.set("x-colegio-guardia", politica ? "pendiente" : "publica");
-  if (politica) {
-    respuesta.headers.set("x-colegio-roles", politica.roles.join(","));
+  if (politica && !request.cookies.has(COOKIE_SESION)) {
+    const destino = new URL("/ingresar", request.url);
+    destino.searchParams.set("volver", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(destino);
   }
-  return respuesta;
+  return NextResponse.next();
 }
 
 export const config = {
