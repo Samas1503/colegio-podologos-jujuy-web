@@ -66,8 +66,12 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Usuario activo.** Para la comisión por uso (etapa 6), cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece. La validación del registro la hace el administrador de la institución (`administrador_institucion`, planificado) o el secretario/encargado (`secretaria`). Se cuenta dentro de la primera semana de cada mes.
 
-**Administrador de la institución.** Rol de tenant planificado por el backend (código `administrador_institucion`). Valida el registro de los usuarios de su institución, junto con `secretaria`. Distinto de `administrador_plataforma`.
+**Administrador de la institución.** Rol de tenant planificado por el backend (código `administrador_institucion`). Valida el registro de los usuarios de su institución, junto con `secretaria`. También ve los contratos y las facturas de su institución, en solo lectura y auditado, y pide altas de socios que resuelve `administrador_plataforma`. Distinto de `administrador_plataforma`.
 
-**Contrato de plataforma.** Etapa 6, planificada. Acuerdo semestral o anual entre el responsable y una institución, con el monto mensual por asociado como dato configurable. Presidencia, secretaría y tesorería de la institución lo ven en solo lectura.
+**Contrato de plataforma.** Etapa 6, planificada. Acuerdo semestral o anual entre el responsable y una institución, con el monto mensual por asociado como dato configurable. Presidencia, secretaría, tesorería y el administrador de la institución lo ven en solo lectura.
 
 **Factura de plataforma.** Etapa 6, planificada. Factura mensual emitida bajo un contrato de plataforma, con una línea por cada asociado activo del mes. La institución la ve en solo lectura. Distinta de las cuotas del Colegio (etapa 5).
+
+**Solicitud de alta de socio.** Etapa 6, planificada. Pedido de `administrador_institucion` para agregar un socio al sistema o al contrato, que `administrador_plataforma` aprueba o rechaza. Se puede enviar en cualquier momento y el socio obtiene acceso al aprobarse.
+
+**Alta extraordinaria.** Etapa 6, planificada. Línea extra de la factura siguiente, de un mes completo, cuando una alta de socio se aprueba hasta el día de corte del contrato inclusive (día configurable en el backend, por defecto 15). Si se aprueba después, el socio se factura desde el conteo mensual siguiente.

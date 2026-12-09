@@ -118,3 +118,11 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - Conteo: dentro de la primera semana de cada mes (días 1 a 7), con el estado en el momento de la corrida. Altas posteriores: mes siguiente. Bajas posteriores: siguen en la factura del mes.
 - Visibilidad: las pantallas de contratos y facturas exigen `requerirRol(["presidencia", "secretaria", "tesoreria"])`, solo lectura; cada vista queda auditada.
 - P-45 queda resuelta. La etapa 5 (cuotas) no cambia.
+
+### 2026-12-08 — Etapa 6: administrador de la institución, solicitudes de alta y día de corte
+
+- `administrador_institucion` (rol de tenant planificado) también ve los contratos y las facturas de su institución, en solo lectura y auditado. Las pantallas de contratos y facturas exigen `requerirRol(["presidencia", "secretaria", "tesoreria", "administrador_institucion"])`.
+- Solicitudes de alta de socios: las pide `administrador_institucion`, en cualquier momento, y las resuelve `administrador_plataforma`; el socio obtiene acceso al aprobarse. Activo = alta aprobada + validación vigente + acceso.
+- Altas fuera de fecha: aprobación hasta el día 15 inclusive, mes completo como línea «Alta extraordinaria» en la factura siguiente; después del día 15, desde el conteo mensual siguiente. La regla figura en el contrato (día de corte configurable en el backend, por defecto 15).
+- Pantallas planificadas: lista y formulario de solicitudes para `administrador_institucion`; revisión de solicitudes en el panel del administrador de la plataforma; el detalle de factura distingue las líneas «Alta extraordinaria».
+- A confirmar al aprobar la etapa: aprobación entre el día 1 y el 7 antes de la corrida (para no cobrar dos veces) y si los usuarios que no son socios necesitan solicitud aprobada. Etapa 5 sin cambios.
