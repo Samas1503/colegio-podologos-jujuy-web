@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { esRutaPublica, politicaDeRuta } from "@/lib/auth/politica-rutas";
+import { esRutaPublica, politicaDeRuta, rutaDeVueltaSegura } from "@/lib/auth/politica-rutas";
 
 describe("política de rutas", () => {
   it("deja público el padrón y la verificación", () => {
@@ -13,8 +13,27 @@ describe("política de rutas", () => {
     expect(politica?.roles).toEqual(["presidencia", "secretaria", "tesoreria", "comision"]);
   });
 
-  it("marca el espacio profesional para el matriculado", () => {
-    expect(politicaDeRuta("/profesional/mi-agenda")?.roles).toEqual(["matriculado"]);
+  it("marca el espacio profesional para el rol profesional", () => {
+    expect(politicaDeRuta("/profesional/mi-agenda")?.roles).toEqual(["profesional"]);
     expect(politicaDeRuta("/profesional/")?.prefijo).toBe("/profesional");
+  });
+});
+
+describe("ruta de vuelta", () => {
+  it("acepta rutas internas", () => {
+    expect(rutaDeVueltaSegura("/panel/legajos?q=ana")).toBe("/panel/legajos?q=ana");
+  });
+
+  it("rechaza rutas externas o raras", () => {
+    for (const valor of [
+      "//ejemplo.invalid",
+      "https://ejemplo.invalid",
+      "/\\ejemplo",
+      "",
+      null,
+      "/ingresar",
+    ]) {
+      expect(rutaDeVueltaSegura(valor)).toBe("/panel");
+    }
   });
 });
