@@ -10,7 +10,7 @@ export const POLITICAS_DE_RUTA = [
   {
     prefijo: "/panel",
     roles: ROLES_PANEL,
-    nota: "Qué ve cada integrante de la comisión, y si finanzas queda solo para tesorería, no está definido.",
+    nota: "Qué ve cada rol del panel, y si finanzas queda solo para tesorería, no está definido.",
   },
   {
     prefijo: "/profesional",

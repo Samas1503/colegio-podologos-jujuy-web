@@ -10,7 +10,12 @@ describe("política de rutas", () => {
 
   it("marca el panel para los roles del Colegio", () => {
     const politica = politicaDeRuta("/panel/legajos");
-    expect(politica?.roles).toEqual(["presidencia", "secretaria", "tesoreria", "comision"]);
+    expect(politica?.roles).toEqual([
+      "presidencia",
+      "secretaria",
+      "tesoreria",
+      "administrador_institucion",
+    ]);
   });
 
   it("marca el espacio profesional para el rol profesional", () => {
