@@ -74,12 +74,53 @@ Propiedad del lead. Archivos:
 | W-9  | Accesibilidad y responsive transversal (T-0.17)                                               | `e2e/accesibilidad.spec.ts`, `e2e/responsive.spec.ts`                                                                                                                                                                                                                                                                                                                   | etapa 0 §10 y §11                                                             | W-1 a W-6  | axe sin violaciones serias en las rutas de la fase; sin scroll horizontal en 360, 768 y 1280 px.                                                                                                           |
 | W-10 | README de ejecución conjunta front + back y docs                                              | `README.md`, `docs/integracion-api.md`                                                                                                                                                                                                                                                                                                                                  | este plan, README del backend                                                 | W-2        | Pasos para correr los dos repos, puertos 3000/3001, tenant `dev`, usuarios ficticios.                                                                                                                      |
 
-Oleada 1: W-1 a W-6. Oleada 2: W-7 a W-10. Ningún archivo aparece en dos filas; los archivos de la base son del lead y los subagentes los usan sin editarlos.
+Oleada 1: W-1 a W-6. Oleada 2: W-7, W-8, W-10 y W-11 (ver §7). Oleada 3: W-9 y W-12. Ningún archivo aparece en dos filas; los archivos de la base son del lead y los subagentes los usan sin editarlos.
 
-## 7. Riesgos
+## 7. Campos del legajo (adenda)
+
+Adenda del responsable: modelar desde ya datos personales, matrícula y formación profesional como datos estructurados, con vista pública separada de la interna. **El padrón oficial va a cerrar los campos** (pregunta abierta P-46): todo lo que sigue es provisional y se concentra en pocos archivos para poder ajustarlo.
+
+### 7.1 Contrato que consume el frontend (propuesto, a alinear con el backend)
+
+El backend publica primero los DTOs público e interno en su OpenAPI; mientras tanto el frontend usa esta forma, toda en `src/lib/api/tipos.ts` y en la API simulada, con campos opcionales para no romper si el backend todavía no los devuelve.
+
+| DTO                         | Campos                                                                                                                                                                                                                          | Quién lo ve                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `ProfesionalDetalle` (suma) | `nombre`, `apellido` (además de `nombreCompleto`, que se conserva), `fechaAltaMatricula`, `fotoUrl`, `especialidades[]`, `lugarAtencion`, `datosPersonales` (`dni`, `fechaNacimiento`, `telefono`, `email`, `domicilio`) o null | Panel: presidencia y secretaría (tesorería sin `datosPersonales`) |
+| `Formacion`                 | `cursos[] { id, nombre, institucion, fecha, horas, documentoId }`, `titulos[] { id, titulo, institucion, anio, documentoId }`, `certificaciones[] { id, nombre, institucion, fecha, anio, detalle, documentoId }`               | Interno: `GET /v1/profesionales/{id}/formacion`                   |
+| `LegajoPropio` (suma)       | `datosPersonales`, `formacion`, `fotoUrl`, `especialidades[]`, `fechaAltaMatricula`                                                                                                                                             | El propio profesional                                             |
+| `PerfilPublico`             | `id`, `nombreCompleto`, `fotoUrl`, `matricula`, `estadoHabilitacion`, `especialidades[]`, `formacion` con `respaldoDocumental: boolean` en lugar de `documentoId`                                                               | Público: `GET /v1/publico/{tenantSlug}/profesionales/{id}`        |
+
+Reglas del frontend:
+
+- La vista pública **elige campo por campo** (`aPerfilPublico()` en `src/lib/legajos/perfil.ts`): aunque la API devolviera DNI, fecha de nacimiento o contacto, no se renderizan. Hay tests que lo prueban con una respuesta «contaminada».
+- La verificación del QR no cambia: solo los cuatro campos de RN-1.7.
+- Los datos personales se muestran solo en la ficha interna (presidencia y secretaría) y en «Mi legajo». El acceso lo audita el backend; el frontend no guarda ni registra esos valores (sin logs, sin `localStorage`, `no-store`).
+- Insignias de confianza con texto preciso, sin prometer lo que el sistema no verifica: «Matrícula habilitada» / «Matrícula no habilitada» / «Habilitación en revisión» (según `estadoHabilitacion`), «Respaldo documental registrado» cuando el ítem tiene documento asociado (no «verificado»), «Matriculado desde <año>» si hay `fechaAltaMatricula`.
+- Formación como línea de tiempo (escritorio) o tarjetas (mobile), con institución y año en cada ítem, ordenada por fecha descendente y agrupable por tipo (títulos, certificaciones y especializaciones, cursos).
+- `lugarAtencion` queda solo interno hasta que el padrón lo cierre (no está en la tabla pública de la adenda).
+- Datos ficticios evidentes en tests: DNI `00.000.001`, `persona@ejemplo.invalid`, `+540000000000`.
+
+### 7.2 Work items nuevos
+
+| ID   | Objetivo                                                                                                                                             | Archivos que posee (exclusivo)                                                                                                                                                                                                       | Specs a leer                                    | Depende de         | Aceptación y tests                                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B-1  | Base de la adenda (lead): tipos provisionales, recursos `getFormacion` y `getPerfilPublico`, API simulada con formación y datos personales ficticios | `src/lib/api/tipos.ts`, `src/lib/api/rutas.ts`, `src/lib/api/recursos.ts`, `e2e/api-simulada/**`                                                                                                                                     | adenda, este §7.1                               | oleada 1 integrada | Tipos compilan; la API simulada responde los DTOs de §7.1 y no devuelve `datosPersonales` a tesorería.                                                                        |
+| W-11 | Formación e insignias + perfil público `/profesionales/[profesionalId]`                                                                              | `src/components/formacion/**`, `src/lib/legajos/perfil.ts`, `src/lib/legajos/perfil.test.ts`, `src/app/(publico)/profesionales/**`, `e2e/perfil-publico.spec.ts`                                                                     | adenda, etapa 3 (portal público) solo como guía | B-1                | Línea de tiempo y tarjetas accesibles; insignias con texto; el perfil público nunca muestra DNI, nacimiento ni contacto aunque la API los mande; `noindex` hasta cerrar P-37. |
+| W-12 | Datos personales y formación en la ficha interna y en «Mi legajo»                                                                                    | `src/app/(panel)/panel/legajos/[profesionalId]/page.tsx`, `src/components/legajos/ficha/**`, `src/app/(profesional)/profesional/mi-legajo/**`, `src/components/profesional/**`, `e2e/legajos-ficha.spec.ts`, `e2e/mi-legajo.spec.ts` | adenda, etapa 1 §6                              | W-11 (componentes) | Datos personales solo para presidencia, secretaría y el propio profesional; tesorería no los ve; formación con los componentes de W-11.                                       |
+
+Los archivos de W-12 eran de W-4 y W-6 (oleada 1, ya terminados): pasan a W-12 después de integrarlos. La edición de datos personales y de formación queda para cuando el padrón cierre los campos.
+
+### 7.3 Oleadas actualizadas
+
+- Oleada 2: B-1 (lead), después W-7, W-8, W-10 y W-11 en paralelo.
+- Oleada 3: W-12 y W-9 (accesibilidad y responsive sobre todas las rutas, incluidas las nuevas).
+
+## 8. Riesgos
 
 - El backend de la fase 1 se escribe en paralelo: si cambia un DTO o la ruta del login dev, se ajustan `tipos.ts` o `proveedor-dev.ts` en la integración.
 - La spec del frontend (T-1.01) pide correo y contraseña; en esta fase el ingreso es el selector de usuario de prueba del driver dev. El formulario con correo y contraseña llega con Supabase Auth.
 - CORS del backend permite solo `http://localhost:3000`: la verificación desde el navegador falla si se abre `127.0.0.1:3000`. Los e2e usan la API simulada, que permite su propio origen.
 - `cacheComponents`: toda lectura de cookies, `params` o `searchParams` va dentro de `Suspense`, o el build falla.
 - La redirección de una guardia dentro de un layout ya en streaming: el proxy hace la redirección principal y el layout es la segunda barrera.
+- Los campos del legajo de §7 son provisionales hasta el padrón oficial (P-46); el backend todavía no publicó los DTOs público e interno. Si sus nombres difieren de §7.1, se ajustan `tipos.ts`, la API simulada y `perfil.ts`.
