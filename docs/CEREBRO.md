@@ -47,6 +47,7 @@ Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tr
 
 ## Registro de decisiones
 
+- **2026-12-09.** Sesión y guardias por permiso desde `/v1/auth/me` ([ADR 0005](adr/0005-sesion-y-guardias-por-permiso.md)). Historia clínica configurable por plantillas ([anexo B](specs/etapa-4-historia-clinica-podologica.md)). Código interno de afecciones solo para profesionales; el paciente nunca lo ve ([ADR 0006](adr/0006-iconos-del-codigo-interno-de-afecciones.md)).
 - **2026-12-09.** Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
 - **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin estado impreso («Activo» ya no aplica) y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
@@ -71,6 +72,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 4. No cargar datos reales mientras la guardia siga en modo aviso.
 
 ## Bitácora de sesiones
+
+### 2026-12-09 — Specs de seguridad, historia clínica configurable y código de afecciones
+
+Rama `docs/specs-etapas`: se quitó el rol `comision`; anexo de seguridad de etapa 0; anexo B reorientado a plantillas; anexo C del código interno de afecciones. Pendiente: validación de los íconos por la autora de la plantilla y alinear las pantallas con el núcleo de etapa 4 del backend.
 
 ### 2026-12-08 — Fundación
 

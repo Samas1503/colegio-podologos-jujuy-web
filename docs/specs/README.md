@@ -6,18 +6,19 @@ Las specs equivalentes del backend existen en `gestion-profesionales-api/docs/sp
 
 ## Índice
 
-| Archivo                                                                                      | Objetivo                                                                                  | Estado                |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------- |
-| [Etapa 0 — Fundación UX y sistema de diseño](etapa-0-fundacion-ux-y-sistema-de-diseno.md)    | Base transversal de diseño, accesibilidad, API, seguridad y pruebas.                      | Spec, sin implementar |
-| [Etapa 0, anexo — Seguridad](etapa-0-anexo-seguridad.md)                                     | Sesión y guardias por permiso, correlation id, auditoría, eliminar y restaurar, usuarios. | Spec, sin implementar |
-| [Etapa 1 — Legajos y credencial](etapa-1-legajos-y-credencial.md)                            | Acceso, legajos, documentación y verificación del QR.                                     | Spec, sin implementar |
-| [Etapa 2 — Agenda de turnos](etapa-2-agenda-de-turnos.md)                                    | Reserva con DNI, agenda y soporte de horarios.                                            | Spec, sin implementar |
-| [Etapa 3 — Portal público](etapa-3-portal-publico.md)                                        | Padrón, contenido institucional, cursos y eventos.                                        | Spec, sin implementar |
-| [Etapa 4 — Historia clínica](etapa-4-historia-clinica.md)                                    | Historias propias y ficha gráfica con privacidad fuerte.                                  | Spec, sin implementar |
-| [Etapa 4, anexo A — Mapa corporal y afecciones](etapa-4-anexo-mapa-corporal-y-afecciones.md) | Mapa corporal interactivo y afecciones codificadas en vivo.                               | Spec, sin implementar |
-| [Etapa 4, anexo B — Historia clínica configurable](etapa-4-historia-clinica-podologica.md)   | Renderizador dinámico, administración de plantillas e instancia Jujuy.                    | Spec, sin implementar |
-| [Etapa 5 — Gestión económica](etapa-5-gestion-economica.md)                                  | Movimientos, fondos y cuotas sin fijar importes.                                          | Spec, sin implementar |
-| [Etapa 6 — Comisión por uso del sistema](etapa-6-comision-por-uso.md)                        | Planificada. No implementar hasta su aprobación (~1 año).                                 | Plan, sin implementar |
+| Archivo                                                                                         | Objetivo                                                                                  | Estado                |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------- |
+| [Etapa 0 — Fundación UX y sistema de diseño](etapa-0-fundacion-ux-y-sistema-de-diseno.md)       | Base transversal de diseño, accesibilidad, API, seguridad y pruebas.                      | Spec, sin implementar |
+| [Etapa 0, anexo — Seguridad](etapa-0-anexo-seguridad.md)                                        | Sesión y guardias por permiso, correlation id, auditoría, eliminar y restaurar, usuarios. | Spec, sin implementar |
+| [Etapa 1 — Legajos y credencial](etapa-1-legajos-y-credencial.md)                               | Acceso, legajos, documentación y verificación del QR.                                     | Spec, sin implementar |
+| [Etapa 2 — Agenda de turnos](etapa-2-agenda-de-turnos.md)                                       | Reserva con DNI, agenda y soporte de horarios.                                            | Spec, sin implementar |
+| [Etapa 3 — Portal público](etapa-3-portal-publico.md)                                           | Padrón, contenido institucional, cursos y eventos.                                        | Spec, sin implementar |
+| [Etapa 4 — Historia clínica](etapa-4-historia-clinica.md)                                       | Historias propias y ficha gráfica con privacidad fuerte.                                  | Spec, sin implementar |
+| [Etapa 4, anexo A — Mapa corporal y afecciones](etapa-4-anexo-mapa-corporal-y-afecciones.md)    | Mapa corporal interactivo y afecciones codificadas en vivo.                               | Spec, sin implementar |
+| [Etapa 4, anexo B — Historia clínica configurable](etapa-4-historia-clinica-podologica.md)      | Renderizador dinámico, administración de plantillas e instancia Jujuy.                    | Spec, sin implementar |
+| [Etapa 4, anexo C — Código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md) | Íconos, leyenda y selector de los 30 códigos del Colegio, solo para profesionales.        | Spec, sin implementar |
+| [Etapa 5 — Gestión económica](etapa-5-gestion-economica.md)                                     | Movimientos, fondos y cuotas sin fijar importes.                                          | Spec, sin implementar |
+| [Etapa 6 — Comisión por uso del sistema](etapa-6-comision-por-uso.md)                           | Planificada. No implementar hasta su aprobación (~1 año).                                 | Plan, sin implementar |
 
 ## Cómo leer una spec
 
