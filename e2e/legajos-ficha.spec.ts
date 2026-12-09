@@ -18,14 +18,18 @@ test.describe("ficha de legajo", () => {
     // Datos de planilla humanizados; las claves internas no se muestran.
     await expect(page.getByText("Fecha de ingreso")).toBeVisible();
     await expect(page.getByText("Especialidades")).toBeVisible();
-    await expect(page.getByText("Pie diabético")).toBeVisible();
+    await expect(
+      page.getByLabel("Especialidades").getByText("Pie diabético", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("_origen")).toHaveCount(0);
     await expect(page.getByText("planilla-ficticia")).toHaveCount(0);
 
     // Documentación agrupada por año, con la pieza y su estado en texto.
     await expect(page.getByRole("heading", { level: 2, name: "Documentación" })).toBeVisible();
-    await expect(page.getByText("Copia del título").first()).toBeVisible();
-    await expect(page.getByText("Presentado").first()).toBeVisible();
+    await expect(
+      page.getByText("Copia del título").filter({ visible: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("Presentado").filter({ visible: true }).first()).toBeVisible();
 
     // Sección credencial con acceso a la pantalla de credencial.
     await expect(page.getByRole("heading", { level: 2, name: "Credencial" })).toBeVisible();

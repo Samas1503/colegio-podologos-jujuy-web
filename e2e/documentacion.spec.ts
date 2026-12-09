@@ -17,12 +17,16 @@ test.describe("documentación pendiente", () => {
     // Hay 60 legajos ficticios y el legajo 1 (Ana Ejemplo) presentó todo lo obligatorio:
     // quedan 59 con documentación pendiente.
     await expect(page.getByText("59 profesionales con documentación pendiente")).toBeVisible();
-    await expect(page.getByText("MP-0002").first()).toBeVisible();
-    await expect(page.getByText("Copia del título").first()).toBeVisible();
-    await expect(page.getByText("Seguro de mala praxis").first()).toBeVisible();
+    await expect(page.getByText("MP-0002").filter({ visible: true })).toBeVisible();
+    await expect(
+      page.getByText("Copia del título").filter({ visible: true }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Seguro de mala praxis").filter({ visible: true }).first(),
+    ).toBeVisible();
 
     // Ana Ejemplo no tiene obligatorios faltantes: no aparece en la lista.
-    await expect(page.getByRole("link", { name: "Ana Ejemplo" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ana Ejemplo", exact: true })).toHaveCount(0);
   });
 
   test("tesorería también puede ver la página", async ({ page, context }) => {
@@ -66,12 +70,12 @@ test.describe("documentación pendiente", () => {
     await page.goto("/panel/documentacion");
     await page.waitForLoadState("networkidle");
 
-    const enlace = page.locator(`a[href="/panel/legajos/${idLegajo(2)}"]`).first();
+    const enlace = page
+      .locator(`a[href="/panel/legajos/${idLegajo(2)}"]`)
+      .filter({ visible: true });
     await expect(enlace).toBeVisible();
     await enlace.click();
-    await page.waitForLoadState("networkidle");
-
-    expect(page.url()).toContain(`/panel/legajos/${idLegajo(2)}`);
+    await expect(page).toHaveURL(new RegExp(`/panel/legajos/${idLegajo(2)}`));
   });
 
   test("la ayuda lista los tipos de documento obligatorios y opcionales", async ({

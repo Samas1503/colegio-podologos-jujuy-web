@@ -24,7 +24,7 @@ test.describe("alta de legajo", () => {
     await revisarAccesibilidad(page);
 
     await page.getByLabel("Nombre completo").fill("María Ejemplo");
-    await page.getByLabel("Matrícula").fill(matriculaDelProyecto(testInfo));
+    await page.getByLabel("Matrícula", { exact: true }).fill(matriculaDelProyecto(testInfo));
     await page.getByRole("button", { name: "Guardar legajo" }).click();
     await page.waitForLoadState("networkidle");
 
@@ -43,13 +43,13 @@ test.describe("alta de legajo", () => {
 
     await page.getByLabel("Nombre completo").fill("María Ejemplo");
     // MP-0001 ya existe en los legajos ficticios de la API simulada.
-    await page.getByLabel("Matrícula").fill("MP-0001");
+    await page.getByLabel("Matrícula", { exact: true }).fill("MP-0001");
     await page.getByRole("button", { name: "Guardar legajo" }).click();
     await page.waitForLoadState("networkidle");
 
     // Seguimos en el formulario, el error queda en el campo matrícula.
     await expect(page).toHaveURL(/\/panel\/legajos\/nuevo/);
-    const campoMatricula = page.getByLabel("Matrícula");
+    const campoMatricula = page.getByLabel("Matrícula", { exact: true });
     await expect(campoMatricula).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("Ya existe un legajo con esa matrícula.").first()).toBeVisible();
     // Lo escrito se conserva.
@@ -63,7 +63,7 @@ test.describe("alta de legajo", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByText("Sin permiso")).toBeVisible();
-    await expect(page.getByLabel("Matrícula")).toHaveCount(0);
+    await expect(page.getByLabel("Matrícula", { exact: true })).toHaveCount(0);
   });
 });
 

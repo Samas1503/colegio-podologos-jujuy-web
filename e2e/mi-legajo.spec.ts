@@ -45,7 +45,9 @@ test.describe("mi legajo", () => {
     await expect(page.getByText("2019").first()).toBeVisible();
 
     await expect(page.getByText(/avísele a secretaría/i)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Mi credencial" })).toBeVisible();
+    await expect(
+      page.locator("#contenido").getByRole("link", { name: "Mi credencial" }),
+    ).toBeVisible();
   });
 
   test("una cuenta sin legajo ve el aviso de cuenta no vinculada", async ({ page, context }) => {

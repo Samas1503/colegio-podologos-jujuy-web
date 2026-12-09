@@ -13,7 +13,7 @@ test.describe("ingreso local", () => {
       page.getByText("Modo desarrollo: usuarios ficticios del backend local."),
     ).toBeVisible();
 
-    await page.getByRole("radio", { name: "Secretaría" }).check();
+    await page.getByRole("radio", { name: "Secretaría", exact: true }).check();
     await page.getByRole("button", { name: "Ingresar" }).click();
 
     await expect(page).toHaveURL(/\/panel\/legajos/);
@@ -46,7 +46,7 @@ test.describe("ingreso local", () => {
 
   test("un volver externo no sale del sitio", async ({ page }) => {
     await page.goto("/ingresar?volver=//ejemplo.invalid");
-    await page.getByRole("radio", { name: "Secretaría" }).check();
+    await page.getByRole("radio", { name: "Secretaría", exact: true }).check();
     await page.getByRole("button", { name: "Ingresar" }).click();
 
     await expect(page).toHaveURL(/\/panel/);

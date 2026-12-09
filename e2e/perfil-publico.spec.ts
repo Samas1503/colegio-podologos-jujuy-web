@@ -24,12 +24,16 @@ test.describe("perfil público del profesional", () => {
     ).toBeVisible();
 
     // La marca de respaldo aparece en los ítems con documento registrado (título y bioseguridad).
-    const marcas = page.getByText("Respaldo documental registrado");
+    // La insignia de cantidad («N antecedentes con respaldo…») no es una marca: se exige el
+    // texto exacto de la marca que acompaña a cada antecedente.
+    const marcas = page.getByText("Respaldo documental registrado", { exact: true });
     await expect(marcas.first()).toBeVisible();
     expect(await marcas.count()).toBe(2);
 
     // Especialidades del perfil público.
-    await expect(page.getByText("Pie diabético")).toBeVisible();
+    await expect(
+      page.getByLabel("Especialidades").getByText("Pie diabético", { exact: true }),
+    ).toBeVisible();
   });
 
   test("el HTML no expone datos personales aunque el legajo interno los tenga", async ({

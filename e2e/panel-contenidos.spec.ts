@@ -109,8 +109,7 @@ test.describe("panel de contenidos", () => {
 
     // Sale del listado de activos y aparece en «Ver eliminados» con acción Restaurar.
     await page.getByRole("link", { name: "Ver eliminados" }).click();
-    await page.waitForLoadState("networkidle");
-    expect(page.url()).toContain("eliminados=1");
+    await expect(page).toHaveURL(/eliminados=1/);
     const eliminado = page.getByRole("listitem").filter({ hasText: "Taller de ortesis" });
     await expect(eliminado).toBeVisible();
     await expect(eliminado.getByText("Eliminado")).toBeVisible();

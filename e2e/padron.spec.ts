@@ -19,8 +19,8 @@ test.describe("padrón público", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Profesionales habilitados" }),
     ).toBeVisible();
-    await expect(page.getByText("Ana Ejemplo").first()).toBeVisible();
-    await expect(page.getByText("MP-0001").first()).toBeVisible();
+    await expect(page.getByText("Ana Ejemplo").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("MP-0001").filter({ visible: true }).first()).toBeVisible();
 
     // El backend solo devuelve habilitados: nunca aparecen otros estados.
     await expect(page.getByText("No habilitado")).toHaveCount(0);
@@ -42,7 +42,7 @@ test.describe("padrón público", () => {
     await page.waitForLoadState("networkidle");
 
     expect(page.url()).toContain("q=ana");
-    await expect(page.getByText("Ana Ejemplo").first()).toBeVisible();
+    await expect(page.getByText("Ana Ejemplo").filter({ visible: true }).first()).toBeVisible();
   });
 
   test("una matrícula exacta muestra exactamente un profesional", async ({ page }, testInfo) => {
@@ -52,7 +52,7 @@ test.describe("padrón público", () => {
 
     await expect(filasVisibles(page, esCelular)).toHaveCount(1);
     await expect(page.getByText("Se muestra 1 profesional habilitado")).toBeVisible();
-    await expect(page.getByText("MP-0001").first()).toBeVisible();
+    await expect(page.getByText("MP-0001").filter({ visible: true }).first()).toBeVisible();
   });
 
   test("q de un carácter avisa el mínimo sin romper la página", async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe("padrón público", () => {
   test("el HTML no expone identificadores internos ni correos", async ({ page }) => {
     await page.goto("/padron");
     await page.waitForLoadState("networkidle");
-    await expect(page.getByText("Ana Ejemplo").first()).toBeVisible();
+    await expect(page.getByText("Ana Ejemplo").filter({ visible: true }).first()).toBeVisible();
 
     const html = await page.content();
     expect(html).not.toContain("30000000-0000");

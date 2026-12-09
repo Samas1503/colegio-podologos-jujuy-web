@@ -13,7 +13,10 @@ test.describe("verificación pública del QR", () => {
     await expect(page.getByText("Habilitado", { exact: true })).toBeVisible();
     await expect(page.getByText("Ana Ejemplo")).toBeVisible();
     await expect(page.getByText("MP-0001")).toBeVisible();
-    await expect(page.getByText("Colegio de Podólogos de la Provincia de Jujuy")).toBeVisible();
+    // El nombre del Colegio también está en el encabezado y el pie: se acota al contenido.
+    await expect(
+      page.locator("#contenido").getByText("Colegio de Podólogos de la Provincia de Jujuy"),
+    ).toBeVisible();
     await expect(page.getByText(/Consultado el/)).toBeVisible();
   });
 
@@ -59,7 +62,9 @@ test.describe("verificación pública del QR", () => {
     await page.route(`${URL_API_SIMULADA}/v1/verificacion/**`, (ruta) => ruta.abort());
     await page.goto(`/verificar/${TOKEN_HABILITADO}`);
 
-    await expect(page.getByText(/No pudimos verificar la credencial/)).toBeVisible();
+    await expect(
+      page.getByText("No pudimos verificar la credencial", { exact: true }),
+    ).toBeVisible();
     const reintentar = page.getByRole("button", { name: "Reintentar" });
     await expect(reintentar).toBeVisible();
 
@@ -99,7 +104,8 @@ test.describe("verificación pública del QR", () => {
     await page.goto(`/verificar/${TOKEN_HABILITADO}`);
     await page.waitForLoadState("networkidle");
 
-    const contenido = await page.textContent("body");
+    // innerText: solo lo visible en pantalla; los scripts del flight de Next no son contenido.
+    const contenido = await page.locator("body").innerText();
     expect(contenido).not.toContain("DNI");
     expect(contenido?.toLowerCase()).not.toContain("pendiente");
     expect(contenido).not.toContain(TOKEN_HABILITADO);

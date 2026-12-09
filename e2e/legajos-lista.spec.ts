@@ -70,7 +70,9 @@ test.describe("lista de legajos", () => {
       await expect(filas.nth(i)).toContainText("No habilitado");
     }
     // El enlace para limpiar vuelve a la lista sin filtros.
-    await expect(page.getByRole("link", { name: "Limpiar filtros" })).toBeVisible();
+    // Hay dos enlaces «Limpiar filtros» visibles (el de la barra de filtros y el del estado
+    // vacío): cumplen la misma función, alcanza con que se vea el primero.
+    await expect(page.getByRole("link", { name: "Limpiar filtros" }).first()).toBeVisible();
   });
 
   test("una búsqueda sin resultados muestra el estado vacío", async ({ page, context }) => {
@@ -83,7 +85,9 @@ test.describe("lista de legajos", () => {
         "No hay legajos que coincidan con la búsqueda. Pruebe con otro nombre o matrícula.",
       ),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Limpiar filtros" })).toBeVisible();
+    // Hay dos enlaces «Limpiar filtros» visibles (el de la barra de filtros y el del estado
+    // vacío): cumplen la misma función, alcanza con que se vea el primero.
+    await expect(page.getByRole("link", { name: "Limpiar filtros" }).first()).toBeVisible();
   });
 
   test("un error del servidor muestra el estado de error con Reintentar", async ({
@@ -124,8 +128,7 @@ test.describe("lista de legajos", () => {
 
     // Ordenada por nombre, la primera fila es «Ana Ejemplo».
     await page.getByRole("link", { name: "Ana Ejemplo", exact: true }).click();
-    await page.waitForLoadState("networkidle");
-    expect(page.url()).toContain(`/panel/legajos/${idLegajo(1)}`);
+    await expect(page).toHaveURL(new RegExp(`/panel/legajos/${idLegajo(1)}`));
   });
 
   test("la lista no tiene violaciones de accesibilidad serias", async ({ page, context }) => {
