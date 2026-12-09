@@ -1,18 +1,20 @@
 /**
  * Variables públicas. Nunca leer acá una clave de servicio ni un secreto.
  * Los vacíos de desarrollo tienen un valor local para que el build no dependa de un .env.
+ * Next solo inyecta en el navegador las `NEXT_PUBLIC_*` leídas de forma literal
+ * (`process.env.NEXT_PUBLIC_X`): no usar `process.env[nombre]`.
  */
-function leer(nombre: string, valorPorDefecto: string) {
-  const valor = process.env[nombre];
-  return valor && valor.length > 0 ? valor : valorPorDefecto;
+function valor(leido: string | undefined, valorPorDefecto: string) {
+  return leido && leido.length > 0 ? leido : valorPorDefecto;
 }
 
 export function entornoPublico() {
   return {
-    urlApi: leer("NEXT_PUBLIC_API_BASE_URL", "http://localhost:3001"),
-    tenant: leer("NEXT_PUBLIC_TENANT_SLUG", "colegio-podologos-jujuy"),
-    urlApp: leer("NEXT_PUBLIC_APP_URL", "http://localhost:3000"),
-    urlSupabase: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    claveAnonSupabase: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+    urlApi: valor(process.env.NEXT_PUBLIC_API_BASE_URL, "http://localhost:3001").replace(
+      /\/+$/,
+      "",
+    ),
+    tenant: valor(process.env.NEXT_PUBLIC_TENANT_SLUG, "colegio-podologos-jujuy"),
+    urlApp: valor(process.env.NEXT_PUBLIC_APP_URL, "http://localhost:3000"),
   };
 }

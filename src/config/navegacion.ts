@@ -1,7 +1,11 @@
+import type { Permiso } from "@/lib/auth/permisos";
+
 export type EnlaceNav = {
   href: string;
   etiqueta: string;
   descripcion: string;
+  /** Si está, el enlace solo aparece en el menú de quien tiene el permiso. */
+  permiso?: Permiso;
 };
 
 export const enlacesPublicosPrincipales = [
@@ -17,8 +21,8 @@ export const enlacesPublicosPrincipales = [
   },
   {
     href: "/reservar",
-    etiqueta: "Reservar turno",
-    descripcion: "Pedir un turno con el DNI.",
+    etiqueta: "Reservar turno (próximamente)",
+    descripcion: "La reserva de turnos llega en el próximo entregable.",
   },
 ] as const satisfies readonly EnlaceNav[];
 
@@ -45,6 +49,10 @@ export const enlacesPublicosSecundarios = [
   },
 ] as const satisfies readonly EnlaceNav[];
 
+/**
+ * Entregable del 13/12: solo las secciones de las etapas 0, 1 y 3. Las rutas de etapas posteriores siguen
+ * existiendo con `PaginaPendiente` y se suman al menú cuando se implementen.
+ */
 export const enlacesPanel = [
   {
     href: "/panel",
@@ -53,38 +61,39 @@ export const enlacesPanel = [
   },
   {
     href: "/panel/legajos",
+    permiso: "profesionales.leer",
     etiqueta: "Legajos",
     descripcion: "Datos y habilitación de cada matriculado.",
   },
   {
     href: "/panel/documentacion",
+    permiso: "documentos.leer",
     etiqueta: "Documentación pendiente",
     descripcion: "Quién presentó y qué falta.",
   },
   {
     href: "/panel/credenciales",
+    permiso: "credenciales.emitir",
     etiqueta: "Credenciales",
     descripcion: "Credencial con QR de verificación.",
   },
   {
-    href: "/panel/agenda",
-    etiqueta: "Agenda",
-    descripcion: "Turnos del día, sin superposiciones.",
+    href: "/panel/usuarios",
+    permiso: "usuarios.validar",
+    etiqueta: "Usuarios",
+    descripcion: "Validar registros, asignar roles y designar personal.",
   },
   {
     href: "/panel/cursos",
+    permiso: "contenidos.gestionar",
     etiqueta: "Cursos y eventos",
-    descripcion: "Publicar capacitaciones.",
+    descripcion: "Publicar capacitaciones y actividades.",
   },
   {
-    href: "/panel/historia-clinica",
-    etiqueta: "Historia clínica",
-    descripcion: "Acceso institucional. El uso diario es del profesional.",
-  },
-  {
-    href: "/panel/finanzas",
-    etiqueta: "Finanzas",
-    descripcion: "Fondos, ingresos, gastos y cuotas.",
+    href: "/panel/portal",
+    permiso: "contenidos.gestionar",
+    etiqueta: "Portal",
+    descripcion: "Autoridades y legislación del sitio público.",
   },
 ] as const satisfies readonly EnlaceNav[];
 
@@ -96,22 +105,20 @@ export const enlacesProfesional = [
   },
   {
     href: "/profesional/mi-legajo",
+    permiso: "legajo_propio.leer",
     etiqueta: "Mi legajo",
     descripcion: "Datos y documentación propia.",
   },
   {
     href: "/profesional/mi-credencial",
+    permiso: "credencial_propia.leer",
     etiqueta: "Mi credencial",
     descripcion: "Credencial y código QR.",
   },
-  {
-    href: "/profesional/mi-agenda",
-    etiqueta: "Mi agenda",
-    descripcion: "Quién reservó y para cuándo.",
-  },
-  {
-    href: "/profesional/mis-pacientes",
-    etiqueta: "Mis pacientes",
-    descripcion: "Historia clínica y ficha gráfica.",
-  },
 ] as const satisfies readonly EnlaceNav[];
+
+export const enlaceIngreso = {
+  href: "/ingresar",
+  etiqueta: "Ingresar al portal",
+  descripcion: "Acceso para el Colegio y los profesionales matriculados.",
+} as const satisfies EnlaceNav;

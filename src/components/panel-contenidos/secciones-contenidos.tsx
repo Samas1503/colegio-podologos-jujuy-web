@@ -1,0 +1,196 @@
+import Link from "next/link";
+import { apiServidor } from "@/lib/api/servidor";
+import type { Contenido, Pagina, TipoContenido } from "@/lib/api/tipos";
+import { requerirPermiso } from "@/lib/auth/sesion";
+import { tienePermiso } from "@/lib/auth/permisos";
+import { ETIQUETA_NUEVO_CONTENIDO } from "@/lib/contenidos/validacion";
+import { EstadoPorError } from "@/components/estados/estado-por-error";
+import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
+import { EstadoVacio } from "@/components/estados/estado-vacio";
+import { ListaContenidos } from "@/components/panel-contenidos/lista-contenidos";
+import { FormularioContenido } from "@/components/panel-contenidos/formulario-contenido";
+import { Button } from "@/components/ui/button";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function primero(valor: string | string[] | undefined) {
+  return Array.isArray(valor) ? valor[0] : valor;
+}
+
+/**
+ * Listado del panel de contenidos (server component compartido por `/panel/cursos` y
+ * `/panel/portal`): permiso `contenidos.gestionar`, filtro «Ver eliminados» solo con
+ * `contenidos.restaurar`, alta por tipo y edición en `rutaBase/<id>`.
+ */
+export async function ListadoContenidosSeccion({
+  tipos,
+  rutaBase,
+  textoVacio,
+  textoError,
+  searchParams,
+}: {
+  tipos: TipoContenido[];
+  rutaBase: "/panel/cursos" | "/panel/portal";
+  textoVacio: string;
+  textoError: string;
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const acceso = await requerirPermiso("contenidos.gestionar", rutaBase);
+  if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
+
+  const puedeRestaurar = tienePermiso(acceso.sesion, "contenidos.restaurar");
+  const verEliminados = puedeRestaurar && primero(params.eliminados) === "1";
+
+  let contenidos: Contenido[] = [];
+  let error: unknown = null;
+  try {
+    const paginas: Pagina<Contenido>[] = await Promise.all(
+      tipos.map((tipo) =>
+        apiServidor().listContenidos({
+          tipo,
+          incluirEliminados: verEliminados || undefined,
+          limite: 100,
+        }),
+      ),
+    );
+    contenidos = paginas
+      .flatMap((pagina) => pagina.datos)
+      .filter((contenido) => (verEliminados ? Boolean(contenido.eliminadoEn) : true))
+      .sort((a, b) => b.actualizadoEn.localeCompare(a.actualizadoEn));
+  } catch (e) {
+    error = e;
+  }
+
+  if (error) {
+    return <EstadoPorError error={error} textoError={textoError} volver={rutaBase} />;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-3">
+        {tipos.map((tipo) => (
+          <Button key={tipo} asChild>
+            <Link href={`${rutaBase}/nuevo?tipo=${tipo}`}>{ETIQUETA_NUEVO_CONTENIDO[tipo]}</Link>
+          </Button>
+        ))}
+        {puedeRestaurar ? (
+          <Link
+            href={verEliminados ? rutaBase : `${rutaBase}?eliminados=1`}
+            className="rounded-sm px-2 py-3 font-bold text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {verEliminados ? "Ver activos" : "Ver eliminados"}
+          </Link>
+        ) : null}
+      </div>
+
+      {/* La lista se renderiza siempre, aunque quede vacía: al restaurar el último
+          eliminado el aviso de confirmación no se pierde con el desmontaje. */}
+      <ListaContenidos
+        contenidos={contenidos}
+        rutaBase={rutaBase}
+        puedeRestaurar={puedeRestaurar}
+        vacio={
+          verEliminados ? (
+            <EstadoVacio
+              titulo="Sin contenidos eliminados"
+              descripcion="No hay contenidos eliminados para restaurar."
+            />
+          ) : (
+            <EstadoVacio
+              titulo="Sin contenidos"
+              descripcion={textoVacio}
+              accion={
+                <Button asChild>
+                  <Link href={`${rutaBase}/nuevo?tipo=${tipos[0]}`}>
+                    {ETIQUETA_NUEVO_CONTENIDO[tipos[0]]}
+                  </Link>
+                </Button>
+              }
+            />
+          )
+        }
+      />
+    </div>
+  );
+}
+
+/** Alta de contenido: valida el permiso y el `tipo` de la URL contra los de la sección. */
+export async function NuevoContenidoSeccion({
+  tipos,
+  rutaBase,
+  searchParams,
+}: {
+  tipos: TipoContenido[];
+  rutaBase: "/panel/cursos" | "/panel/portal";
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const acceso = await requerirPermiso("contenidos.gestionar", rutaBase);
+  if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
+
+  const pedido = primero(params.tipo) as TipoContenido | undefined;
+  const tipoInicial = pedido && tipos.includes(pedido) ? pedido : tipos[0];
+
+  return (
+    <FormularioContenido
+      modo="nuevo"
+      tiposPermitidos={tipos}
+      tipoInicial={tipoInicial}
+      rutaVolver={rutaBase}
+    />
+  );
+}
+
+/** Edición: trae el contenido y controla que sea de un tipo de la sección. */
+export async function EdicionContenidoSeccion({
+  contenidoId,
+  tipos,
+  rutaBase,
+  textoError,
+}: {
+  contenidoId: string;
+  tipos: TipoContenido[];
+  rutaBase: "/panel/cursos" | "/panel/portal";
+  textoError: string;
+}) {
+  const acceso = await requerirPermiso("contenidos.gestionar", rutaBase);
+  if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
+
+  let contenido: Contenido | null = null;
+  let error: unknown = null;
+  try {
+    contenido = await apiServidor().getContenido(contenidoId);
+  } catch (e) {
+    error = e;
+  }
+
+  if (error) {
+    return (
+      <EstadoPorError
+        error={error}
+        textoError={textoError}
+        textoNoEncontrado="El contenido no existe o fue eliminado."
+        volver={rutaBase}
+      />
+    );
+  }
+  if (!contenido || !tipos.includes(contenido.tipo)) {
+    return (
+      <EstadoVacio
+        titulo="No encontrado"
+        descripcion="El contenido no existe en esta sección o fue eliminado."
+      />
+    );
+  }
+
+  return (
+    <FormularioContenido
+      modo="edicion"
+      contenido={contenido}
+      tiposPermitidos={tipos}
+      tipoInicial={contenido.tipo}
+      rutaVolver={rutaBase}
+    />
+  );
+}

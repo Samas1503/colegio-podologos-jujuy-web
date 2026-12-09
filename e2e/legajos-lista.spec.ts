@@ -1,0 +1,142 @@
+import { expect, test, type Page } from "@playwright/test";
+import { idLegajo, ingresarComo, revisarAccesibilidad } from "./ayudantes";
+
+/** Filas visibles según el proyecto: tarjetas en celular, filas de tabla en escritorio. */
+function filasVisibles(page: Page, esCelular: boolean) {
+  return esCelular
+    ? page.getByRole("list", { name: "Lista de legajos" }).getByRole("listitem")
+    : page.locator("tbody tr");
+}
+
+test.describe("lista de legajos", () => {
+  test("muestra 50 legajos y «Cargar más» agrega el resto hasta 60", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const esCelular = testInfo.project.name === "celular";
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Legajos" })).toBeVisible();
+    if (esCelular) {
+      // En celular se ven tarjetas y no hay tabla visible.
+      await expect(page.getByRole("table")).toHaveCount(0);
+    } else {
+      await expect(page.getByRole("table")).toBeVisible();
+    }
+    await expect(filasVisibles(page, esCelular)).toHaveCount(50);
+    await expect(page.getByText("Se muestran 50 legajos")).toBeVisible();
+
+    await page.getByRole("button", { name: "Cargar más" }).click();
+    await expect(filasVisibles(page, esCelular)).toHaveCount(60);
+    await expect(page.getByText("Se muestran 60 legajos")).toBeVisible();
+    // No queda cursor: el botón desaparece.
+    await expect(page.getByRole("button", { name: "Cargar más" })).toHaveCount(0);
+  });
+
+  test("buscar por nombre actualiza la URL y muestra los resultados", async ({ page, context }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    await page.getByLabel("Buscar por nombre o matrícula").fill("ana");
+    await page.getByRole("button", { name: "Buscar" }).click();
+    await page.waitForLoadState("networkidle");
+
+    expect(page.url()).toContain("q=ana");
+    await expect(page.getByRole("link", { name: "Ana Ejemplo", exact: true })).toBeVisible();
+    await expect(page.getByText(/para "ana"/)).toBeVisible();
+  });
+
+  test("el filtro de estado queda en la URL y todas las filas coinciden", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const esCelular = testInfo.project.name === "celular";
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    await page.getByLabel("Estado de habilitación").selectOption("no_habilitado");
+    await page.getByRole("button", { name: "Buscar" }).click();
+    await page.waitForLoadState("networkidle");
+
+    expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
+    const filas = filasVisibles(page, esCelular);
+    const total = await filas.count();
+    expect(total).toBeGreaterThan(0);
+    for (let i = 0; i < total; i++) {
+      await expect(filas.nth(i)).toContainText("No habilitado");
+    }
+    // El enlace para limpiar vuelve a la lista sin filtros.
+    // Hay dos enlaces «Limpiar filtros» visibles (el de la barra de filtros y el del estado
+    // vacío): cumplen la misma función, alcanza con que se vea el primero.
+    await expect(page.getByRole("link", { name: "Limpiar filtros" }).first()).toBeVisible();
+  });
+
+  test("una búsqueda sin resultados muestra el estado vacío", async ({ page, context }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos?q=zzzz");
+    await page.waitForLoadState("networkidle");
+
+    await expect(
+      page.getByText(
+        "No hay legajos que coincidan con la búsqueda. Pruebe con otro nombre o matrícula.",
+      ),
+    ).toBeVisible();
+    // Hay dos enlaces «Limpiar filtros» visibles (el de la barra de filtros y el del estado
+    // vacío): cumplen la misma función, alcanza con que se vea el primero.
+    await expect(page.getByRole("link", { name: "Limpiar filtros" }).first()).toBeVisible();
+  });
+
+  test("un error del servidor muestra el estado de error con Reintentar", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos?q=falla");
+    await page.waitForLoadState("networkidle");
+
+    await expect(
+      page.getByText("No pudimos cargar los legajos. Revise su conexión e intente de nuevo."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+  });
+
+  test("un profesional no tiene permiso para ver la lista", async ({ page, context }) => {
+    await ingresarComo(context, "profesional");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByText("Sin permiso")).toBeVisible();
+  });
+
+  test("tesorería puede ver la lista", async ({ page, context }, testInfo) => {
+    const esCelular = testInfo.project.name === "celular";
+    await ingresarComo(context, "tesoreria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    await expect(filasVisibles(page, esCelular).first()).toBeVisible();
+  });
+
+  test("el enlace de una fila lleva a la ficha del legajo", async ({ page, context }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    // Ordenada por nombre, la primera fila es «Ana Ejemplo».
+    await page.getByRole("link", { name: "Ana Ejemplo", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/panel/legajos/${idLegajo(1)}`));
+  });
+
+  test("la lista no tiene violaciones de accesibilidad serias", async ({ page, context }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByText("Se muestran 50 legajos")).toBeVisible();
+    await revisarAccesibilidad(page);
+  });
+});

@@ -56,6 +56,10 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 41. **Credencial vertical.** ¿Se imprime también desde el sistema? ¿Con qué medidas?
 42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend? **Resuelta el 2026-12-08:** el backend la acepta (PA-0.10 del backend): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel (RN-0.23 y RN-0.37 de la spec de etapa 0 del backend). **Ajustada el 2026-12-08 por decisión del responsable:** el padrón, los contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next, con caché; solo verificación, disponibilidad y reserva salen del navegador. El riesgo de la IP compartida del servidor de Next queda en PA-0.11 del backend.
 
+## Campos del legajo
+
+- **P-46. Campos definitivos del legajo.** Pendientes del padrón oficial de asociados, que llega el 2026-12-10. Hasta entonces nombre y apellido, DNI, fecha de nacimiento, contacto, fecha de alta en la matrícula, formación (cursos, títulos, certificaciones), foto, especialidades y lugar de atención se modelan como provisionales (ver `docs/plan-fase-1.md` §7). También queda abierto si el lugar de atención es público.
+
 ## Comisión por uso (etapa 6, planificada)
 
 - **P-43. Qué se entiende por uso.** **Resuelta el 2026-12-08:** es el cobro de una cuota por asociado para poder usar el sistema, una suscripción de plataforma por asociado activo, replicada a los asociados de otras instituciones (cada tenant). Equivale a PA-6.1 del backend.

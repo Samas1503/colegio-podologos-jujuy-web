@@ -1,6 +1,6 @@
 # Cerebro
 
-Última actualización: 2026-12-08.
+Última actualización: 2026-12-09.
 
 Contexto corto para retomar el trabajo. Las specs largas están enlazadas. No copiarlas acá.
 
@@ -20,10 +20,10 @@ Este frontend es un tenant (`colegio-podologos-jujuy`). No reimplementa reglas d
 
 | #   | Etapa                                                         | Estado                                                    | Spec detallada                                            |
 | --- | ------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| 0   | Fundación UX y sistema de diseño, transversal                 | Spec detallada lista. Sin implementación.                 | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
-| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md)  | Spec lista. Código: pantallas vacías.                     | [spec](specs/etapa-1-legajos-y-credencial.md)             |
-| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)             | Spec y UX listas. Sin reservas.                           | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
-| 3   | [Portal público](etapas/03-portal-publico.md)                 | Spec lista. Falta decidir Google Sites.                   | [spec](specs/etapa-3-portal-publico.md)                   |
+| 0   | Fundación UX y sistema de diseño, transversal                 | Implementada en `feat/fase-1` (entregable del 13/12).     | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
+| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md)  | Implementada en `feat/fase-1`, más la adenda del legajo.  | [spec](specs/etapa-1-legajos-y-credencial.md)             |
+| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)             | Spec lista. Pasa al próximo entregable.                   | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
+| 3   | [Portal público](etapas/03-portal-publico.md)                 | Implementada en `feat/fase-1` (portal propio).            | [spec](specs/etapa-3-portal-publico.md)                   |
 | 4   | [Historia clínica](etapas/04-historia-clinica.md)             | Spec lista. Zonas del pie sin definir.                    | [spec](specs/etapa-4-historia-clinica.md)                 |
 | 5   | [Gestión económica](etapas/05-gestion-economica.md)           | Spec lista. Sin importes y sin conceptos cerrados.        | [spec](specs/etapa-5-gestion-economica.md)                |
 | 6   | [Comisión por uso del sistema](etapas/06-comision-por-uso.md) | Planificada (~1 año). No implementar hasta su aprobación. |
@@ -43,7 +43,7 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Estado del código
 
-Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tres zonas, sin datos. Cliente de API y cliente público de Supabase preparados y sin usar en las pantallas. CI en `.github/workflows/ci.yml`. No hay despliegue productivo. Specs por etapa en `docs/specs/`.
+Rama `feat/fase-1`: etapas 0, 1 y 3 contra la API real (`NEXT_PUBLIC_API_BASE_URL`), sesión en cookie httpOnly con el ingreso dev del backend, guardias por permiso, auditoría por `X-Request-Id`, borrado lógico en contenidos. Plan y work items en [plan-fase-1.md](plan-fase-1.md); matriz de rutas por rol en [matriz-rutas-roles.md](matriz-rutas-roles.md). Tests: Vitest y Playwright contra la API simulada de `e2e/api-simulada/` (datos ficticios); el CI corre también e2e. No hay despliegue productivo. Specs por etapa en `docs/specs/`.
 
 ## Registro de decisiones
 
@@ -53,10 +53,14 @@ Esqueleto Next.js 16 que instala, lint, tipos, tests y build. Páginas de las tr
 - **2026-12-08.** Specs por etapa en `docs/specs/` con etapa 0 transversal. Endpoints según OpenAPI v1 del backend (`rutas.ts` e `integracion-api.md` se alinean en la etapa 0); rol del matriculado `profesional`; QR con token opaco en `/verificar/[token]` y verificación de nombre, matrícula, habilitación y Colegio; credencial impresa 85 × 55 mm sin DNI, sin vencimiento, sin estado impreso («Activo» ya no aplica) y con fecha de emisión; se mantiene solo modo claro (ADR 0002); `--input` pasa a verde-500 por contraste 3:1; e2e contra API simulada. Contrato objetivo: v1.yaml más los cambios propuestos en las specs del backend; tiempo real por sondeo (Supabase Realtime no aplica con Neon); verificación, disponibilidad y reserva se llaman desde el navegador por el límite por IP (P-42).
 - **2026-12-08.** Docs viejos alineados con docs/specs (AGENT, backlog, mapa del sitio, integración API, glosario, sistema de diseño, wireframes, UX de turnos, README, etapa 1). Código de rol `profesional` en ambos repos; “matriculado” solo como palabra de interfaz. Tiempo real: SSE por proxy de Next (afecciones) y sondeo + 409 (turnos); Supabase solo Auth. Código pendiente: T-0.01, T-0.10 y la tarea de Supabase de la etapa 0.
 
+- **2026-12-09.** Fase 1 implementada con subagentes en paralelo y propiedad exclusiva de archivos (plan-fase-1.md). Alcance del entregable de la reunión del domingo 13/12 22:00: etapas 0, 1 y 3; la 2 pasa al próximo. Se elimina el rol `comision`; roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público. Permisos `recurso.accion` en la sesión con fallback por rol. Padrón y contenidos públicos desde el servidor con caché (60 s y 300 s). El código interno de afecciones es solo para profesionales (próximo entregable si no entra).
+
 ## Preguntas abiertas
 
 Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban el próximo paso:
 
+- P-46: campos definitivos del legajo, pendientes del padrón oficial.
+- Contrato de la adenda, permisos en `/me`, usuarios y restauración: propuestos por el frontend, a alinear con el backend.
 - Si la primera entrega es solo la etapa 1.
 - Si el portal reemplaza a Google Sites.
 - Permisos del matriculado.
@@ -66,10 +70,9 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Próximos pasos
 
-1. Revisar las specs con el Colegio y con el backend.
-2. Etapa 0 del frontend (T-0.01 en adelante).
-3. Recién después, etapa 1.
-4. No cargar datos reales mientras la guardia siga en modo aviso.
+1. E2E en verde y PR `feat/fase-1` → `dev` (nunca a `main`).
+2. Prueba de punta a punta contra el backend real y ajustes de contrato.
+3. Demo el sábado 12/12; congelamiento el domingo 13/12 a las 18:00.
 
 ## Bitácora de sesiones
 
@@ -149,3 +152,7 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - Accesibilidad: lista equivalente, teclado con cámara que enfoca la zona, `aria-live`, movimiento reducido y respaldo automático a la lista sin WebGL.
 - Los títulos en español de la CIE-10 deben salir de la fuente oficial de la DEIS; los del prototipo son provisionales.
 - Nuevas preguntas abiertas: PA-4A.11 (validar la anatomía del modelo con la podóloga), PA-4A.12 (zona propia para el tobillo; hoy está en `PIE-RETROPIE-DORSAL`, «Retropié y tobillo») y PA-4A.13 (títulos DEIS).
+
+### 2026-12-09 — Fase 1 (etapas 0, 1 y 3)
+
+Plan con work items y propiedad exclusiva (plan-fase-1.md), base secuencial y tres oleadas de subagentes. Landing, ingreso dev, legajos (lista, ficha, alta y edición, credencial con QR), verificación pública, documentación, usuarios, padrón, perfil público, cursos y eventos, autoridades, legislación y panel de contenidos. Se corrigió la lectura de `NEXT_PUBLIC_*` en el navegador (deben leerse en forma literal). Las specs de historia clínica pasan a la sesión `devin-specs`.
