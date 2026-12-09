@@ -1,6 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Page from "@/app/(publico)/page";
+
+// El bloque async de capacitaciones usa la caché del servidor de Next (`use cache`),
+// que no existe en Vitest: se reemplaza por un placeholder y se prueba en e2e.
+vi.mock("@/components/portada/lista-proximas", () => ({
+  ListaProximasCapacitaciones: () => <p>Próximas capacitaciones de prueba</p>,
+}));
 
 afterEach(cleanup);
 
@@ -47,5 +53,18 @@ describe("portada", () => {
         href,
       );
     }
+  });
+
+  it("incluye la sección de próximas capacitaciones con enlaces a los listados", () => {
+    render(<Page />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Próximas capacitaciones" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver todos los cursos" })).toHaveAttribute(
+      "href",
+      "/cursos",
+    );
+    expect(screen.getByRole("link", { name: "Ver eventos" })).toHaveAttribute("href", "/eventos");
   });
 });

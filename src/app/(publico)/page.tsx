@@ -1,19 +1,46 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/portada/hero";
+import { ProximasCapacitaciones } from "@/components/portada/proximas-capacitaciones";
 import { AccesosRapidos, Funciones, PasosVerificacion } from "@/components/portada/secciones";
+import { entornoPublico } from "@/config/entorno";
 import { SITIO } from "@/config/sitio";
+
+const DESCRIPCION =
+  "Sitio oficial del Colegio de Podólogos de la Provincia de Jujuy. Verifique credenciales, consulte el padrón de profesionales habilitados y acceda al portal.";
 
 export const metadata: Metadata = {
   title: { absolute: SITIO.nombre },
-  description:
-    "Sitio oficial del Colegio de Podólogos de la Provincia de Jujuy. Verifique credenciales, consulte el padrón de profesionales habilitados y acceda al portal.",
+  description: DESCRIPCION,
+  openGraph: {
+    title: SITIO.nombre,
+    description: DESCRIPCION,
+    type: "website",
+  },
 };
+
+// JSON-LD Organization: solo el nombre oficial y la URL. Sin dirección ni teléfono,
+// porque el Colegio todavía no entregó esos datos para publicar.
+function datosEstructurados() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITIO.nombre,
+    url: entornoPublico().urlApp,
+  };
+}
 
 export default function Page() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(datosEstructurados()).replace(/</g, "\\u003c"),
+        }}
+      />
       <Hero />
       <Funciones />
+      <ProximasCapacitaciones />
       <PasosVerificacion />
       <AccesosRapidos />
     </>
