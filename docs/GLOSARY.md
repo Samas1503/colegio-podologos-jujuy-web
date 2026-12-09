@@ -60,6 +60,12 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **ADR.** Architecture Decision Record. Decisión corta y fechada en `docs/adr/`.
 
-**Administrador de plataforma.** Rol propuesto por el backend (código `administrador_plataforma`), fuera de las membresías de tenant y de la RLS por tenant. Consulta el reporte de comisión por uso de la etapa 6. Hoy no existe.
+**Administrador de plataforma.** Rol propuesto por el backend (código `administrador_plataforma`), fuera de las membresías de tenant y de la RLS por tenant. Consulta el reporte de comisión por uso entre instituciones y es el único que crea y edita contratos y facturas de plataforma de la etapa 6. Hoy no existe.
 
-**Comisión por uso.** Etapa 6, planificada. Suscripción de plataforma por asociado activo, contada por tenant y por período. Es distinta de la cuota del Colegio (etapa 5). Sin valores en el repositorio.
+**Comisión por uso.** Etapa 6, planificada. Suscripción de plataforma por asociado activo, cobrada a cada institución mediante un contrato semestral o anual y facturas mensuales con una línea por asociado activo del mes. Se cobra por Mercado Pago, con destino a la cuenta del responsable (integración a configurar luego). Es distinta de la cuota del Colegio (etapa 5). Sin valores en el repositorio.
+
+**Usuario activo.** Para la comisión por uso (etapa 6), cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece.
+
+**Contrato de plataforma.** Etapa 6, planificada. Acuerdo semestral o anual entre el responsable y una institución, con el monto mensual por asociado como dato configurable. La institución lo ve en solo lectura, desde tesorería.
+
+**Factura de plataforma.** Etapa 6, planificada. Factura mensual emitida bajo un contrato de plataforma, con una línea por cada asociado activo del mes. La institución la ve en solo lectura. Distinta de las cuotas del Colegio (etapa 5).

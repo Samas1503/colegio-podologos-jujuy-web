@@ -100,3 +100,12 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - PA-6.1 resuelta: «uso» es el cobro de una cuota por asociado para poder usar el sistema, una suscripción de plataforma por asociado activo, replicada a los asociados de otras instituciones (cada tenant). Conteo por tenant y por período, con un concepto de arancel configurable por tenant y sin valores en el repo.
 - PA-6.2 resuelta: el reporte lo consulta solo el responsable, como administrador de la plataforma. El frontend del tenant no muestra enlaces ni rutas hacia él. El backend propone `administrador_plataforma`.
 - Quedan abiertas P-45 (PA-6.3 a PA-6.8 del backend). Sigue siendo un plan: sin pantallas ni datos.
+
+### 2026-12-08 — Etapa 6: contratos, facturas mensuales, Mercado Pago y pantallas de la institución
+
+- PA-6.3 resuelta: un usuario activo es cada usuario que tiene acceso al sistema y está validado por la institución a la que pertenece.
+- PA-6.4 resuelta: contrato semestral o anual entre el responsable y cada institución, que detalla el monto mensual por asociado (dato configurable, sin valor en el repo). Facturación mensual bajo ese contrato.
+- PA-6.5 resuelta: Mercado Pago, con destino a la cuenta del responsable; integración a configurar luego.
+- PA-6.7 resuelta: la institución ve sus contratos y sus facturas mensuales con el detalle de cada asociado. Rol elegido: `tesoreria`, solo lectura. Solo `administrador_plataforma` crea y edita y ve el reporte entre instituciones.
+- Pantallas planificadas en la spec de la etapa 6: lista y detalle de contratos, lista y detalle de facturas mensuales con líneas por asociado, con la paleta del Colegio y el sistema de diseño. Rutas propuestas bajo `/panel/uso-del-sistema/`.
+- P-45 queda resuelta en parte. Siguen abiertas PA-6.6 y PA-6.8. La etapa 5 (cuotas) no cambia.

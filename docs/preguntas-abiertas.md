@@ -60,7 +60,7 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 
 - **P-43. Qué se entiende por uso.** **Resuelta el 2026-12-08:** es el cobro de una cuota por asociado para poder usar el sistema, una suscripción de plataforma por asociado activo, replicada a los asociados de otras instituciones (cada tenant). Equivale a PA-6.1 del backend.
 - **P-44. Quién consulta el reporte de comisión por uso.** **Resuelta el 2026-12-08:** solo el responsable, como administrador de la plataforma. Nunca los usuarios de un tenant. Equivale a PA-6.2 del backend.
-- **P-45. Preguntas nuevas de la etapa 6.** Asociado «activo», período de facturación, medio de cobro, identificación del administrador de plataforma, avisos al tenant y auditoría de plataforma: PA-6.3 a PA-6.8 del backend. Sin importes en este repositorio.
+- **P-45. Preguntas nuevas de la etapa 6.** Asociado «activo», período de facturación, medio de cobro, identificación del administrador de plataforma, avisos al tenant y auditoría de plataforma: PA-6.3 a PA-6.8 del backend. Sin importes en este repositorio. **Resuelta en parte el 2026-12-08:** un usuario activo es cada usuario que tiene acceso al sistema y está validado por su institución (PA-6.3); el período se fija en un contrato semestral o anual por institución que detalla el monto mensual por asociado, con facturación mensual (PA-6.4); el cobro es por Mercado Pago a la cuenta del responsable, integración a configurar luego (PA-6.5); la institución ve sus contratos y sus facturas mensuales con el detalle por asociado, desde tesorería en solo lectura (PA-6.7). Siguen abiertas PA-6.6 y PA-6.8.
 
 Las specs de `docs/specs/` citan estas preguntas como P-nn.
 
