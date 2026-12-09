@@ -191,7 +191,7 @@ Trazabilidad: sin CA directa. Pantalla o pieza: administración de catálogos.
 
 - **Dado** el administrador en la configuración de catálogos
 - **Cuando** oculta un ítem del catálogo compartido, renombra otro y agrega uno propio, o endurece la obligatoriedad de un campo opcional.
-- **Y** la API simulada responde 200 en `PUT /v1/catalogos-hc/{catalogo}/ajustes` y 200 en la escritura de `plantilla_hc_obligatoriedad_tenant` por la vía que defina el backend (solo endurece, nunca relaja lo obligatorio del núcleo).
+- **Y** la API simulada responde 200 en `PUT /v1/catalogos-hc/{catalogo}/ajustes` y 200 en `PUT /v1/plantillas-hc/{plantillaId}/obligatoriedad` (solo endurece, nunca relaja lo obligatorio del núcleo).
 - **Entonces** los ítems usados en registros existentes no se pueden borrar —solo desactivar, con aviso—, el catálogo base de plataforma no se modifica y no se puede relajar la obligatoriedad de un campo obligatorio del núcleo.
 - Test e2e: `e2e/etapa-4b/admin-catalogos.spec.ts › «ajusta catálogos sin borrar ítems usados»`.
 
