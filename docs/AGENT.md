@@ -8,7 +8,7 @@ Next.js 16 no es la versión de la memoria del modelo. Antes de usar una API de 
 
 Frontend del Colegio de Podólogos de la Provincia de Jujuy. Consume la API genérica [gestion-profesionales-api](https://github.com/Samas1503/gestion-profesionales-api), versionada en `/v1`. El cerebro de ese repo es [`docs/CEREBRO.md`](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md).
 
-Las cinco etapas están especificadas y sin implementar. No completar una etapa “de paso”.
+Las cinco etapas están especificadas y sin implementar. La sexta (cuotas y auditoría de pagos) es solo un plan: no implementarla ni crear registros de cuotas. No completar una etapa “de paso”.
 
 ## Grupos de rutas y roles
 

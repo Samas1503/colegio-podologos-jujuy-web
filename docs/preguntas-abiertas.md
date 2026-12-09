@@ -8,7 +8,7 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 2. **Plazo.** Se mencionó el 10 de enero como fecha de referencia para tener los legajos actualizados. Falta confirmar si es viable.
 3. **Sitio público.** Si sigue el Google Sites previsto (autoridades, matriculados, legislación, capacitaciones, a cargo de secretaría o presidencia) o si ese contenido vive en este sistema.
 4. **Permisos.** Qué información ve la comisión directiva y qué información ven los matriculados, sobre todo de su propio legajo.
-5. **Finanzas.** Qué cuotas, fondos y gastos se controlan, y de qué manera. Sin importes en este repo.
+5. **Finanzas.** Qué fondos y gastos se controlan, y de qué manera. Sin importes en este repo. Las cuotas por asociado y su auditoría son de la etapa 6, planificada (~1 año).
 6. **Consultorios.** Si los matriculados usan el sistema en su propio consultorio y cómo se incorporan al Colegio.
 7. **Titularidad.** Cómo se transfiere el sistema al Colegio.
 8. **Alojamiento y dominio.** Dónde queda publicado y con qué dominio.
@@ -48,13 +48,13 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 33. **Padrón en buscadores.** ¿Se indexa el padrón público en Google? Por defecto, no.
 34. **Historia clínica en el contrato.** Propuesta del backend: pacientes, detalle de historia y entradas con fichas incluidas (spec etapa 4); la foto queda en PA-4.4. Falta publicarla en v1.yaml.
 35. **Pantalla del panel para historia clínica.** Si nadie del panel accede a historias, ¿se mantiene `/panel/historia-clinica`? Por defecto, solo informativa.
-36. **Finanzas en el contrato.** Propuesta del backend: esquemas de resumen y cuotas, filtros y paginación (spec etapa 5). Falta la moneda.
+36. **Finanzas en el contrato.** Propuesta del backend: esquemas de resumen y movimientos, filtros y paginación (spec etapa 5). Falta la moneda. Las cuotas se retiraron: son de la etapa 6, planificada.
 37. **Formato de error.** Propuesta del backend: RFC 9457 problem+json con `codigo` y `requestId` (RN-0.18 de la spec etapa 0 del backend). El frontend entiende NestJS hasta que se publique.
 38. **Encabezado del tenant.** Propuesta del backend: `X-Tenant-Slug` se mantiene como selector, no como identidad (RN-0.8). El cliente lo envía para usuarios con varios tenants.
 39. **Título en el padrón.** Es PA-3.3 del backend: el wireframe muestra «Lic. en Podología» y `PadronItem` no trae el título.
 40. **Puerto local.** La API documenta `localhost:3000`, el mismo puerto de `next dev`.
 41. **Credencial vertical.** ¿Se imprime también desde el sistema? ¿Con qué medidas?
-42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend? **Resuelta el 2026-12-08:** el backend la acepta (PA-0.10 del backend): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel (RN-0.23 y RN-0.37 de la spec de etapa 0 del backend).
+42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend? **Resuelta el 2026-12-08:** el backend la acepta (PA-0.10 del backend): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel (RN-0.23 y RN-0.37 de la spec de etapa 0 del backend). **Ajustada el 2026-12-08 por decisión del responsable:** el padrón, los contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next, con caché; solo verificación, disponibilidad y reserva salen del navegador. El riesgo de la IP compartida del servidor de Next queda en PA-0.11 del backend.
 
 Las specs de `docs/specs/` citan estas preguntas como P-nn.
 

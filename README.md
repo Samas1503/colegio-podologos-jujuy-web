@@ -8,17 +8,18 @@ Este repositorio es solo el frontend de este Colegio. El servidor es genérico y
 
 **Estado:** esqueleto inicial. Ninguna etapa está implementada. No cargar datos reales: el control de acceso todavía no bloquea.
 
-## Las cinco etapas
+## Las etapas
 
 El orden es el de la propuesta del 5 de diciembre de 2026. Cada etapa tiene objetivo, alcance, historias, criterios de aceptación y pantallas.
 
-| Etapa                                    | Resultado                                                                              | Spec                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1. Legajos digitales y credencial con QR | Dejar el papel y verificar la matrícula.                                               | [docs/etapas/01-legajos-y-credencial.md](docs/etapas/01-legajos-y-credencial.md) |
-| 2. Agenda de turnos                      | Una agenda, sin superposiciones, en lugar de Geblix.                                   | [docs/etapas/02-agenda-de-turnos.md](docs/etapas/02-agenda-de-turnos.md)         |
-| 3. Portal público, cursos y eventos      | Habilitados, autoridades, legislación y capacitaciones, también para otras provincias. | [docs/etapas/03-portal-publico.md](docs/etapas/03-portal-publico.md)             |
-| 4. Historia clínica digital              | Registro con ficha gráfica del pie.                                                    | [docs/etapas/04-historia-clinica.md](docs/etapas/04-historia-clinica.md)         |
-| 5. Gestión económica                     | Fondos, ingresos, gastos y estado de cuotas.                                           | [docs/etapas/05-gestion-economica.md](docs/etapas/05-gestion-economica.md)       |
+| Etapa                                        | Resultado                                                                                                                        | Spec                                                                             |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1. Legajos digitales y credencial con QR     | Dejar el papel y verificar la matrícula.                                                                                         | [docs/etapas/01-legajos-y-credencial.md](docs/etapas/01-legajos-y-credencial.md) |
+| 2. Agenda de turnos                          | Una agenda, sin superposiciones, en lugar de Geblix.                                                                             | [docs/etapas/02-agenda-de-turnos.md](docs/etapas/02-agenda-de-turnos.md)         |
+| 3. Portal público, cursos y eventos          | Habilitados, autoridades, legislación y capacitaciones, también para otras provincias.                                           | [docs/etapas/03-portal-publico.md](docs/etapas/03-portal-publico.md)             |
+| 4. Historia clínica digital                  | Registro con ficha gráfica del pie.                                                                                              | [docs/etapas/04-historia-clinica.md](docs/etapas/04-historia-clinica.md)         |
+| 5. Gestión económica                         | Fondos, ingresos y gastos.                                                                                                       | [docs/etapas/05-gestion-economica.md](docs/etapas/05-gestion-economica.md)       |
+| 6. Cuotas y auditoría de pagos (planificada) | Estado de la cuota de cada asociado y su auditoría, ~1 año después de la puesta en marcha. No se implementa hasta su aprobación. | [docs/etapas/06-cuotas-y-auditoria.md](docs/etapas/06-cuotas-y-auditoria.md)     |
 
 El recorrido de la reserva, adaptado del video de referencia, está en [docs/ux-reserva-de-turnos.md](docs/ux-reserva-de-turnos.md).
 
@@ -145,6 +146,6 @@ Un agente que retome el repo lee el cerebro al empezar y lo actualiza al termina
 
 - [x] Esqueleto que instala, lint, tipos, tests y build.
 - [x] Tokens de la credencial y navegación por rol.
-- [x] Specs de las cinco etapas, UX de turnos, diseño, integración y preguntas abiertas.
+- [x] Specs de las cinco etapas y plan de una sexta, UX de turnos, diseño, integración y preguntas abiertas.
 - [ ] Sesión real y guardias que bloqueen.
 - [ ] Etapas 1 a 5.

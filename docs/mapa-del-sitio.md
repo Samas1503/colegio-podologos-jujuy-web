@@ -43,14 +43,14 @@ flowchart TD
 
 ## Qué ve cada rol
 
-| Rol                          | Dónde entra             | Qué hace, según la propuesta                                                                        |
-| ---------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Público                      | Sitio abierto           | Verifica una credencial por token, consulta habilitados, autoridades, legislación y capacitaciones. |
-| Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio.                     |
-| `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos.                                                    |
-| `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos, gastos y cuotas.                         |
-| `comision`                   | `/panel`                | Consulta según permisos que todavía hay que definir.                                                |
-| `profesional`                | `/profesional`          | Su documentación, su agenda, las historias de sus pacientes y las capacitaciones.                   |
+| Rol                          | Dónde entra             | Qué hace, según la propuesta                                                                                   |
+| ---------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Público                      | Sitio abierto           | Verifica una credencial por token, consulta habilitados, autoridades, legislación y capacitaciones.            |
+| Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio.                                |
+| `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos.                                                               |
+| `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos y gastos. Las cuotas son de la etapa 6, planificada. |
+| `comision`                   | `/panel`                | Consulta según permisos que todavía hay que definir.                                                           |
+| `profesional`                | `/profesional`          | Su documentación, su agenda, las historias de sus pacientes y las capacitaciones.                              |
 
 La guardia de cada zona sigue sin estar activa hasta la etapa 1, cuando su tarea de guardias reemplace la decisión provisional del [ADR 0004](adr/0004-guardias-sin-autenticar.md). El ADR no se reescribe: queda como decisión histórica.
 

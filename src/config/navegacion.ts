@@ -84,7 +84,7 @@ export const enlacesPanel = [
   {
     href: "/panel/finanzas",
     etiqueta: "Finanzas",
-    descripcion: "Fondos, ingresos, gastos y cuotas.",
+    descripcion: "Fondos, ingresos y gastos.",
   },
 ] as const satisfies readonly EnlaceNav[];
 

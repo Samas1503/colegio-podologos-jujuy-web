@@ -16,7 +16,7 @@ Listados objetivo: `Pagina<T> = { datos, siguienteCursor }`, `limite` de 1 a 100
 
 `X-Tenant-Slug` se mantiene como selector de tenant, nunca como identidad ni prueba de autorización. El cliente lo envía desde `NEXT_PUBLIC_TENANT_SLUG` para evitar `400 TENANT_REQUERIDO` cuando una cuenta puede pertenecer a más de un tenant; la membresía y los roles siempre salen del contexto autenticado del servidor.
 
-`Idempotency-Key`: el frontend genera un UUID v4 por intento de envío y lo reutiliza solo si la persona reintenta ese mismo envío. Es requerida en reserva pública y alta de movimiento; opcional en emisión de credencial y alta/cambio de cuota.
+`Idempotency-Key`: el frontend genera un UUID v4 por intento de envío y lo reutiliza solo si la persona reintenta ese mismo envío. Es requerida en reserva pública y alta de movimiento; opcional en emisión de credencial.
 
 ## 2. Dentro y fuera de alcance
 
@@ -468,7 +468,6 @@ El formato objetivo es RFC 9457 `problem+json`: `type`, `title`, `status`, `deta
 | `PROFESIONAL_NO_VINCULADO`   | «Su cuenta todavía no está vinculada a un legajo. Avísele a secretaría.»                             |
 | `PACIENTE_EXISTENTE`         | «Ese paciente ya existe. Se usa la ficha encontrada.»                                                |
 | `HISTORIA_EXISTENTE`         | «Esa historia ya existe. Se abre la historia encontrada.»                                            |
-| `CUOTA_EXISTENTE`            | «Ya existe una cuota para ese profesional y período.»                                                |
 | `SERVICIO_NO_DISPONIBLE`     | «El servicio no está disponible ahora. Intente en unos minutos.»                                     |
 | 501                          | «Esta función todavía no está disponible.»                                                           |
 

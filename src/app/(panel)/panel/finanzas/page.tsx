@@ -10,10 +10,9 @@ export default function Page() {
     <PaginaPendiente
       etapa="5"
       titulo="Finanzas del Colegio"
-      resumen="Fondos, ingresos, gastos y estado de las cuotas. El detalle de qué se controla no está cerrado. Pensado para tesorería."
+      resumen="Fondos, ingresos y gastos. El detalle de qué se controla no está cerrado. Pensado para tesorería."
       tareas={[
         "Registrar ingresos y gastos y consultar el estado de los fondos.",
-        "Consultar el estado de cuota de cada matriculado.",
         "Acordar con tesorería qué conceptos entran, antes de construir pantallas de más.",
       ]}
     />

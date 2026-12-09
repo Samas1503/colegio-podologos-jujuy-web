@@ -6,7 +6,7 @@ Contexto corto para retomar el trabajo. Las specs largas están enlazadas. No co
 
 ## Qué es
 
-Sitio web del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13). Legajos, credencial con QR, turnos, portal, historia clínica y finanzas, en cinco etapas. Mobile-first, para adultos mayores y para el personal con el teléfono en la atención.
+Sitio web del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13). Legajos, credencial con QR, turnos, portal, historia clínica y finanzas, en cinco etapas más una sexta planificada (cuotas y auditoría). Mobile-first, para adultos mayores y para el personal con el teléfono en la atención.
 
 ## Relación con el backend
 
@@ -87,3 +87,7 @@ Se agregó en la etapa 0 el apartado «Referencias visuales de interfaz» (tres 
 ### 2026-12-08 — Límite por IP y llamadas públicas
 
 Se alineó el frontend con la resolución del backend (PA-0.10): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel. P-42 quedó resuelta y se sacó de las preguntas que traban el próximo paso. En el árbol de carpetas del README se corrigió la ruta actual `/verificar/[matricula]`, que pasa a `/verificar/[token]` en la etapa 1.
+
+### 2026-12-08 — Cuotas a la etapa 6 y llamadas del navegador
+
+Decisiones del responsable. 1) Padrón, contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next con caché; solo verificación, disponibilidad y reserva salen del navegador (RN-0.37 del backend; riesgo de IP compartida en PA-0.11 del backend). 2) El registro y la auditoría de pagos de cuotas por asociado salen de la etapa 5 y quedan planificados en la etapa 6 (~1 año): se retiraron la sección Cuotas del panel de finanzas, H-5.5, H-5.8 y H-5.9, CA-5.2 y `CUOTA_EXISTENTE`. La etapa 5 conserva resumen y movimientos. No hay seeds, fixtures ni mocks de cuotas. En código se sacó «cuotas» de los textos del panel y de `rutas.ts`.

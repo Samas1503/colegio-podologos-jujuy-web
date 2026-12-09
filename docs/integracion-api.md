@@ -31,7 +31,7 @@ Por el límite de IP del backend ([P-42](preguntas-abiertas.md), resuelta junto 
 - disponibilidad pública de turnos;
 - creación de la reserva pública.
 
-Padrón y contenidos públicos salen del servidor con caché corta. Todas las rutas con sesión salen del servidor de Next o de Server Actions, nunca con tokens en el navegador.
+Padrón, contenidos públicos y `turnos/profesionales` salen del servidor de Next, con caché corta (60 s el padrón; 300 s contenidos y profesionales). Esas peticiones salen con la IP del servidor de Next, no con la del visitante: es el riesgo que sigue abierto en PA-0.11 del backend. Todas las rutas con sesión salen del servidor de Next o de Server Actions, nunca con tokens en el navegador.
 
 ## Operaciones objetivo por etapa
 
@@ -58,7 +58,6 @@ Tabla corta de orientación. Los DTO, errores y parámetros exactos están en el
 | 4         | `GET /v1/pacientes`<br>`POST /v1/pacientes`<br>`PATCH /v1/pacientes/{pacienteId}`                                                                                                         | Identificación del paciente.                           |
 | 4         | `GET /v1/historias-clinicas`<br>`POST /v1/historias-clinicas`<br>`GET /v1/historias-clinicas/{historiaId}`<br>`POST /v1/historias-clinicas/{historiaId}/entradas`                         | Historia clínica propia.                               |
 | 5         | `GET /v1/finanzas/movimientos`<br>`POST /v1/finanzas/movimientos`<br>`GET /v1/finanzas/resumen`                                                                                           | Movimientos y fondos de tesorería.                     |
-| 5         | `GET /v1/finanzas/cuotas`<br>`POST /v1/finanzas/cuotas`<br>`PATCH /v1/finanzas/cuotas/{cuotaId}`                                                                                          | Cuotas de tesorería.                                   |
 
 ## Paginación e idempotencia
 

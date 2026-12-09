@@ -1,33 +1,35 @@
-# Etapa 5 — Gestión económica
+# Etapa 5 — Gestión económica: ingresos, gastos y fondos
 
 Estado: spec, sin implementar. Fecha: 2026-12-08.
+
+> **Cambio de alcance (2026-12-08, decisión del responsable).** El registro de los pagos de cuotas de cada asociado y su auditoría salieron de esta etapa y pasaron a la [etapa 6](etapa-6-cuotas-y-auditoria.md), planificada para ~1 año después de la puesta en marcha. Esta etapa ya no tiene sección, historias, rutas, fixtures ni tareas de cuotas. Se retiraron H-5.5, H-5.8 y H-5.9 y CA-5.2.
 
 Etapa resumida: [etapa resumida](../etapas/05-gestion-economica.md). Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-5-gestion-economica.md). Roadmap del backend: [roadmap del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/roadmap/etapa-5-gestion-economica.md). Base transversal: [etapa 0](etapa-0-fundacion-ux-y-sistema-de-diseno.md).
 
 ## 1. Objetivo y alcance
 
-Permitir a tesorería registrar ingresos y gastos, consultar el estado de fondos y revisar el estado de cuotas de cada matriculado, sin que este repositorio defina aranceles ni importes.
+Permitir a tesorería registrar ingresos y gastos, consultar el estado de fondos, sin que este repositorio defina aranceles ni importes.
 
 CA-5.3 se cumple con validación en el entorno del Colegio y una prueba de aceptación fuera de git. Los e2e del repo usan solo datos ficticios.
 
-**Contrato objetivo de la etapa.** Es `openapi/v1.yaml` más los cambios propuestos en la spec del backend, etapa 5. Toda la operación es solo de `tesoreria`. Los movimientos usan `Idempotency-Key` requerida; el resumen exige `desde` y `hasta`; las cuotas ya traen `profesional { id, nombreCompleto, matricula }`, por lo que el frontend no cruza con legajos.
+**Contrato objetivo de la etapa.** Es `openapi/v1.yaml` más los cambios propuestos en la spec del backend, etapa 5. Toda la operación es solo de `tesoreria`. Los movimientos usan `Idempotency-Key` requerida; el resumen exige `desde` y `hasta`. No hay ninguna ruta de cuotas en `v1`: el backend las retiró y son de la etapa 6.
 
 ## 2. Dentro y fuera de alcance
 
-**Dentro.** `/panel/finanzas` con secciones Resumen, Movimientos y Cuotas controladas por `?seccion=`; registro de ingreso/gasto; consulta de estado de fondos; consulta, alta y cambio de estado/monto de cuotas.
+**Dentro.** `/panel/finanzas` con secciones Resumen y Movimientos controladas por `?seccion=`; registro de ingreso/gasto; consulta de estado de fondos.
 
-**Fuera.** Cobro en línea y pasarela de pago; definición de aranceles, cuotas o importes; editar o borrar movimientos; vista del profesional sobre su cuota; exportar a planilla; gráficos por período mientras no existan agregados en contrato. La corrección por contra-asiento es pregunta del backend.
+**Fuera.** Cobro en línea y pasarela de pago; definición de aranceles o importes; **cualquier registro, consulta o auditoría de pagos de cuotas por asociado (etapa 6, planificada)**; editar o borrar movimientos; vista del profesional sobre su cuota; exportar a planilla; gráficos por período mientras no existan agregados en contrato. La corrección por contra-asiento es pregunta del backend.
 
 ## 3. Roles
 
-| Rol                  | Movimientos y fondos | Cuotas                                 |
-| -------------------- | -------------------- | -------------------------------------- |
-| `tesoreria`          | Sí                   | Sí                                     |
-| `presidencia`        | No                   | No                                     |
-| `secretaria`         | No                   | No                                     |
-| `comision`           | No                   | No                                     |
-| `profesional`        | No en esta etapa     | Propia: pregunta del backend, sin ruta |
-| Público / `paciente` | No                   | No                                     |
+| Rol                  | Movimientos y fondos |
+| -------------------- | -------------------- |
+| `tesoreria`          | Sí                   |
+| `presidencia`        | No                   |
+| `secretaria`         | No                   |
+| `comision`           | No                   |
+| `profesional`        | No en esta etapa     |
+| Público / `paciente` | No                   |
 
 La guardia actual del esqueleto no distingue tesorería del resto. En esta etapa la página exige `requerirRol(['tesoreria'])` en servidor porque las políticas objetivo del backend son restrictivas para ese solo rol.
 
@@ -73,16 +75,6 @@ Trazabilidad: CA-5.1. Pantalla o pieza: /panel/finanzas — movimientos.
 - **Entonces** los filtros quedan en la URL, el cursor no, y «Cargar más» aparece solo si hay `siguienteCursor`.
 - Test e2e: `e2e/etapa-5/movimientos.spec.ts › «filtra movimientos por tipo y fecha»`.
 
-### H-5.5 — ver la cuota de cada matriculado
-
-Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
-
-- **Dado** tesorería abre cuotas
-- **Cuando** consulta la lista de matriculados usando el locator accesible `getByRole('tab', { name: 'Cuotas' })`.
-- **Y** la API simulada responde 200 en `GET /v1/finanzas/cuotas` (`listCuotas`) con `{ datos: [{ id: '<uuid>', profesional: { id: '<uuid>', nombreCompleto: 'Ana Ejemplo', matricula: 'MP-0000' }, periodo: '<periodo>', estado: 'pendiente', monto: null, actualizadaEn: '<fecha>' }], siguienteCursor: null }`.
-- **Entonces** cada fila muestra matriculado y estado en texto: «Pagada», «Pendiente» o «Sin importe cargado» cuando `monto` es null; no se usa «al día», «con deuda» ni «sin dato».
-- Test e2e: `e2e/etapa-5/cuotas.spec.ts › «muestra cuotas pagadas pendientes o sin importe»`.
-
 ### H-5.6 — bloquear finanzas a roles sin permiso
 
 Trazabilidad: CA-5.1. Pantalla o pieza: /panel/finanzas.
@@ -99,29 +91,9 @@ Trazabilidad: CA-5.3. Pantalla o pieza: aceptación fuera del repositorio.
 
 - **Dado** la etapa está lista para aceptación
 - **Cuando** se revisa el checklist fuera de git y se corre el e2e del repo.
-- **Y** la API simulada responde 200/201 con cuerpos ficticios que usan importes de relleno sin significado; nunca valores reales ni cuotas concretas del Colegio.
+- **Y** la API simulada responde 200/201 con cuerpos ficticios que usan importes de relleno sin significado; nunca valores reales ni aranceles del Colegio.
 - **Entonces** ningún fixture del repo contiene datos reales; la validación con datos reales queda documentada en la prueba de aceptación fuera de git. La aserción accesible principal es `getByRole('heading', { name: 'Finanzas' })`.
 - Test e2e: `e2e/etapa-5/aceptacion.spec.ts › «usa solo datos ficticios en el repositorio»`.
-
-### H-5.8 — registrar la cuota de un período
-
-Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
-
-- **Dado** tesorería necesita cargar una cuota ficticia para un profesional y período
-- **Cuando** completa profesional, período e importe ficticio usando el locator accesible `getByRole('button', { name: 'Registrar cuota' })`.
-- **Y** la API simulada responde 201 en `POST /v1/finanzas/cuotas` (`createCuota`, DTO `CuotaAlta`, `Idempotency-Key` opcional) con `Cuota` ficticia; si ya existe responde `409 CUOTA_EXISTENTE`.
-- **Entonces** la cuota aparece como «Pendiente» o «Pagada» según lo enviado, y el conflicto se traduce a «Ya existe una cuota para ese profesional y período».
-- Test e2e: `e2e/etapa-5/cuotas.spec.ts › «registra una cuota de un período»`.
-
-### H-5.9 — marcar una cuota como pagada
-
-Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
-
-- **Dado** existe una cuota ficticia pendiente
-- **Cuando** tesorería confirma el pago usando el locator accesible `getByRole('button', { name: 'Marcar pagada' })`.
-- **Y** la API simulada responde 200 en `PATCH /v1/finanzas/cuotas/{cuotaId}` (`updateCuota`, DTO `CuotaCambios`, `Idempotency-Key` opcional) con `estado: 'pagada'` y el mismo importe.
-- **Entonces** la fila cambia a «Pagada» en texto y queda `actualizadaEn` visible en formato de fecha.
-- Test e2e: `e2e/etapa-5/cuotas.spec.ts › «marca una cuota como pagada»`.
 
 ## 5. Reglas de negocio visibles en la UI
 
@@ -129,10 +101,9 @@ Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
 - **RN-5.2.** El frontend no suma ni resta montos: el estado de fondos viene de `/v1/finanzas/resumen`.
 - **RN-5.3.** Un movimiento registrado no se edita ni se borra desde la UI.
 - **RN-5.4.** Registrar pide confirmación con un resumen: «Va a registrar un gasto de <monto> por <concepto> con fecha …», porque no se puede deshacer.
-- **RN-5.5.** Una cuota con `monto` nulo se muestra «Sin importe cargado», nunca «0». Los estados visibles son «Pagada» y «Pendiente».
-- **RN-5.6.** No se escriben importes reales en documentación, fixtures ni capturas. Los fixtures usan valores decimales textuales de relleno, marcados como sin significado y sin correspondencia con una cuota o arancel.
+- **RN-5.6.** No se escriben importes reales en documentación, fixtures ni capturas. Los fixtures usan valores decimales textuales de relleno, marcados como sin significado y sin correspondencia con un arancel.
 - **RN-5.7.** La moneda viene de la API cuando se defina; mientras tanto no se imprime un símbolo inventado.
-- **RN-5.8.** El alta de movimiento exige `Idempotency-Key`; alta y cambio de cuota la admiten como opcional y el frontend la envía cuando el formulario nace en el cliente.
+- **RN-5.8.** El alta de movimiento exige `Idempotency-Key`; el frontend la genera por intento de envío.
 
 ## 6. Pantallas y rutas
 
@@ -149,7 +120,7 @@ Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
   - Error: «No pudimos cargar el resumen de fondos del período. Revise su conexión e intente de nuevo.» con `getByRole('button', { name: 'Reintentar' })`.
   - Sin permiso: «No tiene permiso para ver esta sección. Si cree que corresponde, pida acceso a tesorería.»
   - Éxito: muestra ingresos, gastos, saldo y saldo acumulado devueltos por la API, sin calcularlos en el frontend.
-- **Acciones y feedback:** Navegar a movimientos o cuotas por tabs con estado en URL.
+- **Acciones y feedback:** Navegar entre resumen y movimientos por tabs con estado en URL.
 - **Responsive:** Mobile: cifras apiladas; md: tres columnas; lg/xl: panel amplio.
 - **Caché:** Sin caché; `private, no-store`.
 
@@ -170,23 +141,6 @@ Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
 - **Responsive:** Mobile: tarjetas compactas y formulario de una columna; md: tabla; lg: formulario al costado o en diálogo según espacio.
 - **Caché:** Sin caché; escritura invalida solo la vista privada de la sesión.
 
-### Finanzas — cuotas
-
-- **Ruta y grupo:** `/panel/finanzas?seccion=cuotas`, grupo `(panel)`
-- **Propósito:** consultar el estado de cuota de cada matriculado.
-- **Quién:** `tesoreria`; los demás roles no acceden.
-- **Componentes:** `Table`, búsqueda local por nombre o matrícula, `Badge` textual, `Empty`.
-- **Datos:** `GET /v1/finanzas/cuotas?periodo&estado&profesionalId&limite&cursor` (`listCuotas`, DTO `Pagina<Cuota>` con `profesional{id,nombreCompleto,matricula}`), `POST /v1/finanzas/cuotas` (`createCuota`, `409 CUOTA_EXISTENTE`, `Idempotency-Key` opcional) y `PATCH /v1/finanzas/cuotas/{cuotaId}` (`updateCuota`, estado y monto, `Idempotency-Key` opcional). Los POST/PATCH son propuestos en la spec del backend, etapa 5; hoy v1.yaml: no existen.
-- **Estados:**
-  - Cargando: skeleton con la forma de los filtros de período y estado, y las filas con matriculado, período, estado e importe; no un spinner solo.
-  - Vacío: Todavía no hay cuotas cargadas para ese período. Registre una cuota o cambie el filtro.
-  - Error: «No pudimos cargar las cuotas del período. Revise su conexión e intente de nuevo.» con `getByRole('button', { name: 'Reintentar' })`.
-  - Sin permiso: «No tiene permiso para ver esta sección. Si cree que corresponde, pida acceso a tesorería.»
-  - Éxito: muestra matriculado, período si existe, estado en texto e importe solo como lo devuelve la API; nulo se lee «Sin importe cargado».
-- **Acciones y feedback:** Registrar cuota y marcar pagada usan confirmación; no hay cobro en línea. `PATCH` solo cambia estado y monto permitidos.
-- **Responsive:** Mobile: tarjetas; md: tabla; lg: filtros visibles.
-- **Caché:** Sin caché.
-
 ### Aceptación con datos reales
 
 - **Ruta y grupo:** no es una ruta del producto; checklist fuera de git
@@ -200,7 +154,7 @@ Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
   - Error: «No pudimos completar la verificación de aceptación. Repita la prueba y registre el resultado fuera de git.»
   - Sin permiso: No aplica: es una actividad operativa, no una pantalla de acceso por rol.
   - Éxito: la validación queda registrada fuera de git y el repo solo contiene fixtures ficticios.
-- **Acciones y feedback:** Comparar resumen, movimientos y cuotas con la información real autorizada.
+- **Acciones y feedback:** Comparar resumen y movimientos con la información real autorizada.
 - **Responsive:** No aplica.
 - **Caché:** No aplica.
 
@@ -217,10 +171,6 @@ Trazabilidad: CA-5.2. Pantalla o pieza: /panel/finanzas — cuotas.
 7. El feedback es «Movimiento registrado» y la lista se actualiza.
 
 Errores concretos: «Ingrese un concepto», «Ingrese un importe válido», «Ingrese una fecha válida». Un error de servidor no borra lo escrito.
-
-### Consultar cuotas
-
-La lista usa `listCuotas`. La respuesta `Cuota` ya incluye `profesional{id,nombreCompleto,matricula}`; no se cruza con legajos. Si `monto` es null se muestra «Sin importe cargado»; nunca se completa con cero ni suposiciones.
 
 ## 8. Experiencia de uso
 
@@ -249,14 +199,15 @@ Las tres cifras del resumen solo existen si la API las devuelve. No se construye
 
 - e2e por historia con API simulada.
 - Unitarios de validación decimal, normalización coma/punto y formato `es-AR`.
-- axe en las tres secciones.
-- Visual en tres viewports de resumen, movimientos y cuotas.
+- axe en las dos secciones.
+- Visual en tres viewports de resumen y movimientos.
+- Ninguna prueba, fixture ni mock crea registros de cuotas; una verificación `rg` confirma que no aparece `cuota` en `e2e/` ni en fixtures.
 - Verificación `rg` de que no haya importes reales ni datos personales en fixtures.
 - CA-5.3 no se simula con datos reales en el repo: la matriz apunta a la prueba de aceptación externa.
 
 ## 12. Dependencias
 
-Depende de la etapa 0. Depende del backend etapa 5: `listMovimientos`, `createMovimiento`, `getResumenFondos`, `listCuotas`, `createCuota` y `updateCuota`. La moneda sigue abierta en P-36; los demás esquemas ya tienen propuesta del backend.
+Depende de la etapa 0. Depende del backend etapa 5: `listMovimientos`, `createMovimiento` y `getResumenFondos`. No depende de ninguna operación de cuotas. La moneda sigue abierta en P-36; los demás esquemas ya tienen propuesta del backend.
 
 ## 13. Riesgos y mitigaciones
 
@@ -270,7 +221,8 @@ Depende de la etapa 0. Depende del backend etapa 5: `listMovimientos`, `createMo
 
 ## 14. Preguntas abiertas
 
-- [P-5](../preguntas-abiertas.md): qué cuotas, fondos y gastos se controlan.
+- [P-5](../preguntas-abiertas.md): qué fondos y gastos se controlan.
+- Cuotas por asociado y su auditoría: etapa 6, planificada; ver [su spec](etapa-6-cuotas-y-auditoria.md).
 - [P-36](../preguntas-abiertas.md): moneda; los esquemas, filtros y paginación ya tienen propuesta del backend.
 - PA-5.1: corrección de movimientos por contra-asiento.
 - PA-5.2: conceptos o categorías de movimiento.
@@ -278,18 +230,15 @@ Depende de la etapa 0. Depende del backend etapa 5: `listMovimientos`, `createMo
 
 ## 15. Desglose de tareas
 
-| Tarea  | Qué incluye                                                                                                             | Terminado cuando                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| T-5.01 | Construir `/panel/finanzas` con tabs y estado en `?seccion=`; aplicar `requerirRol(["tesoreria"])` inicial en servidor. | Test de acceso y sin permiso verde.                                     |
-| T-5.02 | Construir resumen según `getResumenFondos` con selector de período y «Este mes» por defecto.                            | Test de cifras ficticias y signos verde.                                |
-| T-5.03 | Construir lista de movimientos en tarjetas mobile y tabla desde md.                                                     | Visual y test de listado verdes.                                        |
-| T-5.04 | Implementar formulario de movimiento con validación decimal textual y normalización de coma a punto.                    | Unitarios de regex y formato pasan; no hay aritmética flotante.         |
-| T-5.05 | Agregar confirmación con resumen antes de registrar y bloqueo de doble envío.                                           | Tests de ingreso y gasto verdes.                                        |
-| T-5.06 | Implementar cuotas usando el nombre y matrícula que ya trae `Cuota`.                                                    | Test de estados y `monto` nulo verde.                                   |
-| T-5.07 | Implementar filtros `desde`, `hasta`, `tipo`, `periodo`, `estado` y `profesionalId` en la URL.                          | Test de filtros y «Cargar más» verde.                                   |
-| T-5.08 | Revisar que fixtures usen importes de relleno sin significado y nunca valores reales.                                   | `rg` de control sin importes reales ni datos personales.                |
-| T-5.09 | Actualizar `mapa-del-sitio.md`, `integracion-api.md` y `backlog.md` si cambian rutas o contrato.                        | Documentos alineados.                                                   |
-| T-5.10 | Prueba de aceptación y capacitación breve con el Colegio, con datos reales fuera de git.                                | Checklist externo completo y observaciones registradas.                 |
-| T-5.11 | Implementar alta de cuota con `createCuota` y traducción de `CUOTA_EXISTENTE`.                                          | `e2e/etapa-5/cuotas.spec.ts › «registra una cuota de un período»` pasa. |
-| T-5.12 | Implementar marcar cuota pagada con `updateCuota`.                                                                      | `e2e/etapa-5/cuotas.spec.ts › «marca una cuota como pagada»` pasa.      |
-| T-5.13 | Generar y reutilizar `Idempotency-Key` en alta de movimiento.                                                           | Reintentar el mismo envío no crea duplicados en el mock.                |
+| Tarea  | Qué incluye                                                                                                             | Terminado cuando                                                |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| T-5.01 | Construir `/panel/finanzas` con tabs y estado en `?seccion=`; aplicar `requerirRol(["tesoreria"])` inicial en servidor. | Test de acceso y sin permiso verde.                             |
+| T-5.02 | Construir resumen según `getResumenFondos` con selector de período y «Este mes» por defecto.                            | Test de cifras ficticias y signos verde.                        |
+| T-5.03 | Construir lista de movimientos en tarjetas mobile y tabla desde md.                                                     | Visual y test de listado verdes.                                |
+| T-5.04 | Implementar formulario de movimiento con validación decimal textual y normalización de coma a punto.                    | Unitarios de regex y formato pasan; no hay aritmética flotante. |
+| T-5.05 | Agregar confirmación con resumen antes de registrar y bloqueo de doble envío.                                           | Tests de ingreso y gasto verdes.                                |
+| T-5.07 | Implementar filtros `desde`, `hasta` y `tipo` en la URL.                                                                | Test de filtros y «Cargar más» verde.                           |
+| T-5.08 | Revisar que fixtures usen importes de relleno sin significado y nunca valores reales.                                   | `rg` de control sin importes reales ni datos personales.        |
+| T-5.09 | Actualizar `mapa-del-sitio.md`, `integracion-api.md` y `backlog.md` si cambian rutas o contrato.                        | Documentos alineados.                                           |
+| T-5.10 | Prueba de aceptación y capacitación breve con el Colegio, con datos reales fuera de git.                                | Checklist externo completo y observaciones registradas.         |
+| T-5.13 | Generar y reutilizar `Idempotency-Key` en alta de movimiento.                                                           | Reintentar el mismo envío no crea duplicados en el mock.        |

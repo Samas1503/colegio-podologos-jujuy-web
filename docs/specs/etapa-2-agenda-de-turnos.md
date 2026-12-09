@@ -200,7 +200,7 @@ Trazabilidad: CA-2.6. Pantalla o pieza: /reservar completo.
 - **Propósito:** elegir primero una sola cosa: con quién se atiende.
 - **Quién:** Público y paciente sin sesión.
 - **Componentes:** `ToggleGroup` tipo radio para profesionales, `Field`, `Button`, `Progress` textual «Paso 1 de 3», resumen fijo.
-- **Datos:** `GET /v1/publico/{tenantSlug}/turnos/profesionales` (`listProfesionalesAgenda`, DTO `Pagina<ProfesionalAgenda { id, nombreCompleto }>`; propuesto en la spec del backend, etapa 2; hoy v1.yaml: no existe). No hay catálogo de prestaciones: el paso no existe hasta P-13/PA-2.1.
+- **Datos:** `GET /v1/publico/{tenantSlug}/turnos/profesionales` (`listProfesionalesAgenda`, DTO `Pagina<ProfesionalAgenda { id, nombreCompleto }>`; propuesto en la spec del backend, etapa 2; hoy v1.yaml: no existe). Se pide desde el servidor de Next al renderizar `/reservar`, con caché de 300 s (decisión del 2026-12-08); no desde el navegador. No hay catálogo de prestaciones: el paso no existe hasta P-13/PA-2.1.
 - **Estados:**
   - Cargando: skeleton con la forma de las pastillas grandes con nombres de profesionales y el botón continuar; no un spinner solo.
   - Vacío: Todavía no hay profesionales con turnos disponibles por ahora.
