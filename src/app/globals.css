@@ -42,6 +42,36 @@
   --color-marca: var(--marca);
   --color-marca-oscura: var(--marca-oscura);
   --color-oro: var(--oro);
+  --color-texto-oro: var(--texto-oro-sobre-claro);
+  --color-ring-inverse: var(--ring-inverse);
+  --color-exito: var(--exito);
+  --color-exito-fondo: var(--exito-fondo);
+  --color-advertencia: var(--advertencia);
+  --color-advertencia-fondo: var(--advertencia-fondo);
+  --color-error: var(--error);
+  --color-error-fondo: var(--error-fondo);
+  --color-info: var(--info);
+  --color-info-fondo: var(--info-fondo);
+  --color-verde-50: var(--verde-50);
+  --color-verde-100: var(--verde-100);
+  --color-verde-200: var(--verde-200);
+  --color-verde-300: var(--verde-300);
+  --color-verde-400: var(--verde-400);
+  --color-verde-500: var(--verde-500);
+  --color-verde-600: var(--verde-600);
+  --color-verde-700: var(--verde-700);
+  --color-verde-800: var(--verde-800);
+  --color-verde-900: var(--verde-900);
+  --color-verde-950: var(--verde-950);
+  --color-oro-50: var(--oro-50);
+  --color-oro-100: var(--oro-100);
+  --color-oro-200: var(--oro-200);
+  --color-oro-300: var(--oro-300);
+  --color-oro-400: var(--oro-400);
+  --color-oro-500: var(--oro-500);
+  --color-oro-600: var(--oro-600);
+  --color-oro-700: var(--oro-700);
+  --color-oro-800: var(--oro-800);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -52,6 +82,29 @@
 }
 
 :root {
+  /* Primitivos. Contrastes en docs/specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md. */
+  --verde-50: #f5f7f6;
+  --verde-100: #e9eeeb;
+  --verde-200: #d3ded7;
+  --verde-300: #b3c7bb;
+  --verde-400: #8baa98;
+  --verde-500: #5f8c73;
+  --verde-600: #0b5d3b;
+  --verde-700: #004d2f;
+  --verde-800: #06402a;
+  --verde-900: #003019;
+  --verde-950: #001e0c;
+  --oro-50: #faf8f5;
+  --oro-100: #f4f0e8;
+  --oro-200: #eae0cd;
+  --oro-300: #decca6;
+  --oro-400: #c9a24a;
+  --oro-500: #aa8736;
+  --oro-600: #8f6f25;
+  --oro-700: #755914;
+  --oro-800: #5b4403;
+
+  /* Semánticos. */
   --background: #f4f7f4;
   --foreground: #14241c;
   --card: #ffffff;
@@ -68,11 +121,24 @@
   --accent-foreground: #06402a;
   --destructive: #8c1d18;
   --border: #c5d5cb;
-  --input: #c5d5cb;
+  --input: var(--verde-500);
   --ring: #0b5d3b;
+  --ring-inverse: #c9a24a;
   --marca: #0b5d3b;
   --marca-oscura: #06402a;
+  /* El oro es filete y detalle sobre verde oscuro: nunca texto sobre claro. */
   --oro: #c9a24a;
+  --texto-oro-sobre-claro: var(--oro-600);
+  --exito: #0b5d3b;
+  --exito-fondo: #e6f0ea;
+  --advertencia: #5b4403;
+  --advertencia-fondo: #f4f0e8;
+  --error: #8c1d18;
+  --error-fondo: #fbecea;
+  --info: #06402a;
+  --info-fondo: #e6f0ea;
+  --duracion-corta: 150ms;
+  --duracion-media: 250ms;
   --chart-1: #0b5d3b;
   --chart-2: #1f7a4d;
   --chart-3: #c9a24a;
@@ -136,7 +202,25 @@
   }
   header :focus-visible,
   footer :focus-visible,
-  aside :focus-visible {
-    outline-color: var(--oro);
+  aside :focus-visible,
+  .superficie-oscura :focus-visible {
+    outline-color: var(--ring-inverse);
+  }
+}
+
+/* Matrícula y otras cifras: ancho fijo para que no salten al leerlas. */
+@utility cifra {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
