@@ -30,6 +30,8 @@ Este documento es solo un plan. No hay pantallas, rutas, fixtures, mocks, tests 
 - **Solicitudes de alta de socios (2026-12-08).** `administrador_institucion` pide agregar nuevos socios al sistema o al contrato, y `administrador_plataforma` aprueba o rechaza, siempre respetando las fechas acordadas. La institución valida la cuenta, y solo cuentan como activos los socios con una solicitud de alta aprobada, una validación vigente y acceso (sección 3.1).
 - **Altas fuera de fecha y día de corte (2026-12-08).** Una solicitud de alta se puede enviar en cualquier momento, y el socio obtiene acceso apenas el administrador de la plataforma la aprueba. Si la aprobación es hasta el día 15 del mes inclusive, se cobra un mes completo como línea extra «Alta extraordinaria» en la factura siguiente; si es después del día 15, la facturación empieza recién con el conteo mensual siguiente. Esta regla tiene que figurar en el contrato: campo configurable del backend `dia_corte_altas`, por defecto 15.
 
+- **Personal administrativo (2026-12-08).** El personal administrativo no es necesariamente un socio activo; `administrador_institucion` lo designa directamente, sin solicitud de alta ni aprobación de plataforma. No cuenta ni se factura, salvo que la persona también sea socia (sección 3.1).
+
 Con esto quedan resueltas PA-6.1 a PA-6.8. En este repositorio, P-45 agrupa las preguntas de la etapa 6 y queda resuelta (ver sección 9).
 
 ## 3. Alcance funcional previsto
@@ -43,7 +45,9 @@ Con esto quedan resueltas PA-6.1 a PA-6.8. En este repositorio, P-45 agrupa las 
 - **Registro de la validación:** el backend guarda quién validó, con qué rol y cuándo, con historial. Es un registro separado de la habilitación del legajo de la etapa 1, porque la habilitación es del ejercicio profesional y del padrón, y la validación es del uso del sistema por una cuenta, que puede no tener legajo.
 - **Quién cuenta (decidido el 2026-12-08):** la institución valida la cuenta, y solo cuentan como activos los socios que tienen una solicitud de alta aprobada y una validación vigente, además de acceso al sistema. La unidad de conteo es el usuario.
 - **Solicitudes de alta de socios:** `administrador_institucion` las envía, en cualquier momento, y `administrador_plataforma` las aprueba o rechaza. Son un control distinto de la validación: la solicitud decide si el socio se incorpora a la plataforma; la validación decide si su cuenta está habilitada para usarla.
-- **Altas fuera de fecha:** si la aprobación es hasta el día de corte del contrato inclusive (`dia_corte_altas`, por defecto 15), se cobra un mes completo como línea «Alta extraordinaria» en la factura siguiente; si es después, el socio se factura desde el conteo mensual siguiente. Si la aprobación ocurre entre el día 1 y el día 7, antes de la corrida de ese mes, se confirma al aprobar la etapa que no se agregue la línea extra, para no cobrar dos veces. También queda a confirmar si los usuarios de la institución que no son socios necesitan una solicitud aprobada para contar.
+- **Altas fuera de fecha:** si la aprobación es hasta el día de corte del contrato inclusive (`dia_corte_altas`, por defecto 15), se cobra un mes completo como línea «Alta extraordinaria» en la factura siguiente; si es después, el socio se factura desde el conteo mensual siguiente. Si la aprobación ocurre entre el día 1 y el día 7, antes de la corrida de ese mes, se confirma al aprobar la etapa que no se agregue la línea extra, para no cobrar dos veces.
+- **Personal administrativo (resuelto el 2026-12-08):** el personal administrativo de una institución no es necesariamente un socio activo. `administrador_institucion` lo designa directamente: asignar un rol de personal, como `secretaria` o `tesoreria`, no requiere solicitud de alta ni aprobación del administrador de la plataforma. Las cuentas de personal no cuentan como socios activos y no se facturan. Si una persona del personal también es socia, pasa por la solicitud de alta normal y se factura como cualquier socio.
+- **Socio activo:** socio de la institución con acceso al sistema, validación vigente y solicitud de alta aprobada. Es lo que se cuenta y se factura.
 
 ### 3.2 Contrato de plataforma
 
@@ -89,14 +93,15 @@ Las dos cosas usan la palabra «cuota» en el lenguaje cotidiano. Para evitar co
 - `comision`, `profesional`, `paciente` y el público no ven estas pantallas. Si intentan abrirlas, reciben el aviso de sin permiso. La respuesta no revela si el recurso existe.
 - **Auditoría:** toda consulta a contratos y facturas queda registrada en el backend, también las de solo lectura, sin valores de arancel. Las lecturas de los roles de la institución van a la auditoría de su institución; las acciones del administrador de la plataforma, a la auditoría de plataforma (PA-6.8).
 
-| Acción                                                | `administrador_plataforma` | `administrador_institucion` (planificado) | `presidencia` | `secretaria` | `tesoreria` | `comision`, `profesional`, `paciente` | Público |
-| ----------------------------------------------------- | -------------------------- | ----------------------------------------- | ------------- | ------------ | ----------- | ------------------------------------- | ------- |
-| Crear y editar contratos y facturas de plataforma     | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
-| Ver el reporte entre instituciones                    | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
-| Ver contratos de su institución (solo lectura)        | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                                    | No      |
-| Ver facturas mensuales de su institución y sus líneas | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                                    | No      |
-| Crear o anular una solicitud de alta de socio         | No                         | Sí                                        | No            | No           | No          | No                                    | No      |
-| Aprobar o rechazar una solicitud de alta de socio     | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
+| Acción                                                                      | `administrador_plataforma` | `administrador_institucion` (planificado) | `presidencia` | `secretaria` | `tesoreria` | `comision`, `profesional`, `paciente` | Público |
+| --------------------------------------------------------------------------- | -------------------------- | ----------------------------------------- | ------------- | ------------ | ----------- | ------------------------------------- | ------- |
+| Crear y editar contratos y facturas de plataforma                           | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
+| Ver el reporte entre instituciones                                          | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
+| Ver contratos de su institución (solo lectura)                              | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                                    | No      |
+| Ver facturas mensuales de su institución y sus líneas                       | Sí                         | Sí                                        | Sí            | Sí           | Sí          | No                                    | No      |
+| Crear o anular una solicitud de alta de socio                               | No                         | Sí                                        | No            | No           | No          | No                                    | No      |
+| Aprobar o rechazar una solicitud de alta de socio                           | Sí                         | No                                        | No            | No           | No          | No                                    | No      |
+| Designar o quitar roles de personal (por ejemplo `secretaria`, `tesoreria`) | No                         | Sí                                        | No            | No           | No          | No                                    | No      |
 
 ## 5. Pantallas de la institución (planificadas)
 
@@ -209,6 +214,24 @@ Ninguna pantalla se construye ahora. Las rutas son propuestas.
 - **Acciones y feedback:** doble envío evitado deshabilitando el botón durante el pedido.
 - **Responsive:** una columna en mobile; formulario acotado en lg.
 - **Caché:** Sin caché.
+
+### Personal administrativo — designación (administrador de la institución)
+
+- **Ruta y grupo:** `/panel/uso-del-sistema/personal`, grupo `(panel)` (propuesta)
+- **Propósito:** designar o quitar roles de personal de la institución, por ejemplo `secretaria` o `tesoreria`.
+- **Quién:** `administrador_institucion` (`requerirRol(["administrador_institucion"])` en el servidor).
+- **Auditoría:** cada designación o retiro queda en la auditoría de la institución en el backend.
+- **Componentes:** `Table` de usuarios de la institución con sus roles, selector de rol de personal, `Button` «Designar» y «Quitar», `AlertDialog` de confirmación, `Badge` textual si la persona también es socia.
+- **Datos:** usuarios y roles del tenant (planificado en el backend). No pide solicitud de alta ni aprobación de plataforma.
+- **Aviso:** texto visible: «El personal administrativo no se factura como socio. Si la persona también es socia, pida su alta de socio con una solicitud.»
+- **Estados:**
+  - Cargando: skeleton con la forma de la tabla de usuarios.
+  - Vacío: «Todavía no hay personal designado.»
+  - Error: «No pudimos guardar el cambio. Intente de nuevo.»
+  - Sin permiso: «No tiene permiso para ver esta sección.»
+  - Éxito: «Personal actualizado.»
+- **Responsive:** Mobile: tarjetas; md: tabla.
+- **Caché:** Sin caché; `private, no-store`.
 
 ### Panel de administración de la plataforma — revisión de solicitudes (planificada)
 

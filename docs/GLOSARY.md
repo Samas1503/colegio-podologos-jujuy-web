@@ -75,3 +75,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 **Solicitud de alta de socio.** Etapa 6, planificada. Pedido de `administrador_institucion` para agregar un socio al sistema o al contrato, que `administrador_plataforma` aprueba o rechaza. Se puede enviar en cualquier momento y el socio obtiene acceso al aprobarse.
 
 **Alta extraordinaria.** Etapa 6, planificada. Línea extra de la factura siguiente, de un mes completo, cuando una alta de socio se aprueba hasta el día de corte del contrato inclusive (día configurable en el backend, por defecto 15). Si se aprueba después, el socio se factura desde el conteo mensual siguiente.
+
+**Socio activo.** Etapa 6, planificada. Socio de la institución con acceso al sistema, validación vigente y solicitud de alta de socio aprobada. Es lo que se cuenta y se factura.
+
+**Personal administrativo.** Usuarios de una institución con roles de personal, por ejemplo `secretaria` o `tesoreria`, designados directamente por `administrador_institucion`, sin solicitud de alta ni aprobación de plataforma. No cuentan como socios activos ni se facturan, salvo que la persona también sea socia (2026-12-08).

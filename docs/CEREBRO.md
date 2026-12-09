@@ -125,4 +125,10 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - Solicitudes de alta de socios: las pide `administrador_institucion`, en cualquier momento, y las resuelve `administrador_plataforma`; el socio obtiene acceso al aprobarse. Activo = alta aprobada + validación vigente + acceso.
 - Altas fuera de fecha: aprobación hasta el día 15 inclusive, mes completo como línea «Alta extraordinaria» en la factura siguiente; después del día 15, desde el conteo mensual siguiente. La regla figura en el contrato (día de corte configurable en el backend, por defecto 15).
 - Pantallas planificadas: lista y formulario de solicitudes para `administrador_institucion`; revisión de solicitudes en el panel del administrador de la plataforma; el detalle de factura distingue las líneas «Alta extraordinaria».
-- A confirmar al aprobar la etapa: aprobación entre el día 1 y el 7 antes de la corrida (para no cobrar dos veces) y si los usuarios que no son socios necesitan solicitud aprobada. Etapa 5 sin cambios.
+- A confirmar al aprobar la etapa: aprobación entre el día 1 y el 7 antes de la corrida (para no cobrar dos veces) Resuelto el 2026-12-08: el personal administrativo no cuenta ni se factura salvo que también sea socio. Etapa 5 sin cambios.
+
+### 2026-12-08 — Etapa 6: personal administrativo
+
+- El personal administrativo no es necesariamente un socio activo. `administrador_institucion` lo designa directamente (roles de personal como `secretaria` o `tesoreria`), sin solicitud de alta ni aprobación de plataforma.
+- Las cuentas de personal no cuentan como socios activos y no se facturan. Si una persona del personal también es socia, pasa por la solicitud de alta normal.
+- Designaciones auditadas en la auditoría de la institución. Pantalla planificada de designación de personal para `administrador_institucion`. Etapa 5 sin cambios.
