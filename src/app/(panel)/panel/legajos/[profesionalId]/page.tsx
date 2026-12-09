@@ -114,6 +114,9 @@ async function ContenidoFicha({
   const verDatosPersonales =
     tienePermiso(sesion, "profesionales.leer_datos_personales") &&
     profesional.datosPersonales != null;
+  // La planilla cruda no tiene esquema y puede traer datos personales (correo, teléfono,
+  // documento, domicilio): sin el permiso de datos personales tampoco se muestra.
+  const verPlanilla = tienePermiso(sesion, "profesionales.leer_datos_personales");
 
   return (
     <Ficha
@@ -127,6 +130,7 @@ async function ContenidoFicha({
       puedeEditar={puedeEditar}
       aviso={aviso}
       verDatosPersonales={verDatosPersonales}
+      verPlanilla={verPlanilla}
     />
   );
 }
@@ -149,6 +153,7 @@ function Ficha({
   puedeEditar,
   aviso,
   verDatosPersonales,
+  verPlanilla,
 }: {
   profesional: ProfesionalDetalle;
   documentos: Documento[] | null;
@@ -158,6 +163,7 @@ function Ficha({
   puedeEditar: boolean;
   aviso: string | null;
   verDatosPersonales: boolean;
+  verPlanilla: boolean;
 }) {
   const entradas = entradasDeDatos(profesional.datos ?? {});
   const rutaCredencial = `/panel/legajos/${profesional.id}/credencial`;
@@ -304,23 +310,25 @@ function Ficha({
             )}
           </section>
 
-          <section aria-labelledby="datos-planilla" className="flex flex-col gap-4">
-            <h2 id="datos-planilla" className="text-2xl font-bold">
-              Datos de la planilla
-            </h2>
-            <p className="text-base text-muted-foreground">
-              Estos campos vienen de las planillas del Colegio y todavía no tienen un formato
-              definitivo.
-            </p>
-            {entradas.length > 0 ? (
-              <DatosPlanilla entradas={entradas} />
-            ) : (
-              <EstadoVacio
-                titulo="Sin datos de planilla"
-                descripcion="Este legajo todavía no tiene datos de planilla cargados."
-              />
-            )}
-          </section>
+          {verPlanilla ? (
+            <section aria-labelledby="datos-planilla" className="flex flex-col gap-4">
+              <h2 id="datos-planilla" className="text-2xl font-bold">
+                Datos de la planilla
+              </h2>
+              <p className="text-base text-muted-foreground">
+                Estos campos vienen de las planillas del Colegio y todavía no tienen un formato
+                definitivo.
+              </p>
+              {entradas.length > 0 ? (
+                <DatosPlanilla entradas={entradas} />
+              ) : (
+                <EstadoVacio
+                  titulo="Sin datos de planilla"
+                  descripcion="Este legajo todavía no tiene datos de planilla cargados."
+                />
+              )}
+            </section>
+          ) : null}
 
           <section aria-labelledby="documentacion" className="flex flex-col gap-4">
             <h2 id="documentacion" className="text-2xl font-bold">
@@ -384,7 +392,6 @@ function Ficha({
               </h2>
               <div className="rounded-xl border border-border bg-card p-5">
                 <CambioHabilitacion
-                  key={profesional.estadoHabilitacion}
                   profesionalId={profesional.id}
                   estadoActual={profesional.estadoHabilitacion}
                 />

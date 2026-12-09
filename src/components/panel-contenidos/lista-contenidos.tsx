@@ -74,11 +74,14 @@ export function ListaContenidos({
   contenidos,
   rutaBase,
   puedeRestaurar,
+  vacio,
 }: {
   contenidos: Contenido[];
   /** `/panel/cursos` o `/panel/portal`: la edición cuelga de `/<id>`. */
   rutaBase: string;
   puedeRestaurar: boolean;
+  /** Estado vacío ya renderizado por el servidor: se muestra cuando no hay contenidos. */
+  vacio?: React.ReactNode;
 }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const [confirmacion, setConfirmacion] = useState<Confirmacion>(null);
@@ -116,6 +119,7 @@ export function ListaContenidos({
         ) : null}
       </p>
 
+      {contenidos.length === 0 && vacio ? vacio : null}
       <ul className="flex flex-col gap-4">
         {contenidos.map((contenido) => (
           <li

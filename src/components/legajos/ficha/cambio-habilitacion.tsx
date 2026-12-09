@@ -39,6 +39,10 @@ export function CambioHabilitacion({
       setAbierto(false);
       if (resultado.ok) {
         setAviso("Habilitación actualizada.");
+        // El estado aplicado ya no es una opción válida: se elige la primera que queda.
+        // (El componente no se remonta al refrescar la ruta, así el aviso no se pierde.)
+        const restante = ESTADOS_HABILITACION.find((estado) => estado !== elegido);
+        if (restante) setElegido(restante);
       } else {
         setAviso(resultado.mensaje);
       }

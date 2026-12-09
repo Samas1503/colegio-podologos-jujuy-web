@@ -84,32 +84,33 @@ export async function ListadoContenidosSeccion({
         ) : null}
       </div>
 
-      {contenidos.length === 0 ? (
-        verEliminados ? (
-          <EstadoVacio
-            titulo="Sin contenidos eliminados"
-            descripcion="No hay contenidos eliminados para restaurar."
-          />
-        ) : (
-          <EstadoVacio
-            titulo="Sin contenidos"
-            descripcion={textoVacio}
-            accion={
-              <Button asChild>
-                <Link href={`${rutaBase}/nuevo?tipo=${tipos[0]}`}>
-                  {ETIQUETA_NUEVO_CONTENIDO[tipos[0]]}
-                </Link>
-              </Button>
-            }
-          />
-        )
-      ) : (
-        <ListaContenidos
-          contenidos={contenidos}
-          rutaBase={rutaBase}
-          puedeRestaurar={puedeRestaurar}
-        />
-      )}
+      {/* La lista se renderiza siempre, aunque quede vacía: al restaurar el último
+          eliminado el aviso de confirmación no se pierde con el desmontaje. */}
+      <ListaContenidos
+        contenidos={contenidos}
+        rutaBase={rutaBase}
+        puedeRestaurar={puedeRestaurar}
+        vacio={
+          verEliminados ? (
+            <EstadoVacio
+              titulo="Sin contenidos eliminados"
+              descripcion="No hay contenidos eliminados para restaurar."
+            />
+          ) : (
+            <EstadoVacio
+              titulo="Sin contenidos"
+              descripcion={textoVacio}
+              accion={
+                <Button asChild>
+                  <Link href={`${rutaBase}/nuevo?tipo=${tipos[0]}`}>
+                    {ETIQUETA_NUEVO_CONTENIDO[tipos[0]]}
+                  </Link>
+                </Button>
+              }
+            />
+          )
+        }
+      />
     </div>
   );
 }

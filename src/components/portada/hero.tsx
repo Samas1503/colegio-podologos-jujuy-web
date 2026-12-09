@@ -45,7 +45,7 @@ function CredencialDecorativa() {
 
 export function Hero() {
   return (
-    <section className="flex flex-col items-start gap-10 py-16 md:flex-row md:items-center md:justify-between md:py-24">
+    <section className="flex flex-col items-start gap-10 overflow-x-clip py-16 md:flex-row md:items-center md:justify-between md:py-24">
       <div className="flex max-w-xl flex-col gap-6">
         <p className="text-base font-bold tracking-wide text-primary">{SITIO.ley}</p>
         <h1 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">

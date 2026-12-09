@@ -87,7 +87,10 @@ export function InsigniasConfianza({
         ) : null}
         {conRespaldo ? (
           <li>
-            <Insignia icono={FileCheck2} className="border-info/40 bg-info-fondo text-info">
+            <Insignia
+              icono={FileCheck2}
+              className="border-info/40 bg-info-fondo text-info whitespace-normal"
+            >
               {cantidadConRespaldo === 1
                 ? "1 antecedente con respaldo documental registrado"
                 : `${cantidadConRespaldo} antecedentes con respaldo documental registrado`}
