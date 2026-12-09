@@ -1,0 +1,90 @@
+# Matriz de rutas × roles (etapas 0, 1 y 3)
+
+Qué resultado espera cada ruta para cada tipo de usuario. La misma tabla vive como datos en
+[`e2e/matriz-rutas-roles.ts`](../e2e/matriz-rutas-roles.ts) y el test
+[`e2e/permisos.spec.ts`](../e2e/permisos.spec.ts) la recorre entera: este documento se actualiza
+a mano **en el mismo cambio** que el `.ts`, para que no se desincronicen.
+
+Valores:
+
+- **Sí**: la ruta se muestra.
+- **Sin permiso**: hay sesión pero falta el rol o el permiso; se muestra el estado «Sin permiso».
+- **Ingreso**: sin sesión, la zona privada redirige a `/ingresar` con `volver`.
+
+## Roles finales
+
+`presidencia`, `secretaria`, `tesoreria`, `administrador_institucion`, `profesional`, `paciente`,
+`administrador_plataforma` y el público sin sesión.
+
+> Decisión del 2026-12-09: se elimina el rol `comision` por decisión del responsable.
+> «Matriculado» es solo palabra de interfaz: el código es `profesional`. `paciente` y
+> `administrador_plataforma` no tienen zona propia en estas etapas.
+
+La interfaz solo **oculta** lo que no corresponde (menús filtrados por permiso, estados
+«Sin permiso»): quien decide siempre es el backend, que responde 401 sin sesión válida y 403
+sin permiso, aunque alguien fuerce la URL.
+
+## Rutas públicas
+
+Todo el mundo entra, con o sin sesión.
+
+| Ruta                  | Sin sesión | Presidencia | Secretaría | Tesorería | Admin. institución | Profesional | Profesional sin legajo | Paciente |
+| --------------------- | ---------- | ----------- | ---------- | --------- | ------------------ | ----------- | ---------------------- | -------- |
+| `/`                   | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/padron`             | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/verificar`          | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/verificar/<token>`  | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/cursos`             | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/eventos`            | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/autoridades`        | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/legislacion`        | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/ingresar`           | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/profesionales/<id>` | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+
+## Panel del Colegio
+
+Zona para presidencia, secretaría, tesorería y administración de la institución; cada página
+vuelve a validar su permiso específico.
+
+| Ruta                             | Guardia                | Sin sesión | Presidencia | Secretaría | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
+| -------------------------------- | ---------------------- | ---------- | ----------- | ---------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
+| `/panel`                         | roles de zona          | Ingreso    | Sí          | Sí         | Sí          | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos`                 | roles lectura legajos  | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos/<id>`            | `profesionales.leer`   | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos/<id>/credencial` | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/documentacion`           | `documentos.leer`      | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/credenciales`            | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/cursos`                  | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/portal`                  | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/usuarios`                | `usuarios.validar`     | Ingreso    | Sin permiso | Sí         | Sin permiso | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+
+Notas:
+
+- `/panel/usuarios`: en el fallback por rol (`PERMISOS_POR_ROL`), `usuarios.validar` lo tienen
+  secretaría y administración de la institución; presidencia no (la spec marca «A definir» y
+  eso significa denegar). Si el backend asigna el permiso a presidencia en `/me`, manda la API.
+- Los roles de gestión de legajos son presidencia y secretaría; tesorería lee legajos y
+  documentación pero no credenciales ni contenidos.
+
+## Espacio del profesional
+
+Zona exclusiva del rol `profesional`.
+
+| Ruta                         | Guardia              | Sin sesión | Presidencia | Secretaría  | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
+| ---------------------------- | -------------------- | ---------- | ----------- | ----------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
+| `/profesional`               | roles de zona        | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/mi-legajo`     | `legajo_propio.leer` | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/mi-credencial` | roles de zona        | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+
+Notas:
+
+- El profesional **sin legajo vinculado** tiene acceso por rol: «Sí» significa que la página se
+  muestra, pero en `mi-legajo` verá el estado «Cuenta no vinculada» y en `mi-credencial` el
+  estado vacío correspondiente, no los datos.
+
+## Mantenimiento
+
+1. Cambiar la tabla de datos en `e2e/matriz-rutas-roles.ts` cuando cambie una guardia o un rol.
+2. Actualizar este documento en el mismo cambio.
+3. `npx playwright test e2e/permisos.spec.ts` (lo corre el integrador) recorre cada combinación
+   ruta × usuario y falla si la aplicación no coincide con la matriz.
