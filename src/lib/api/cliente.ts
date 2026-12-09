@@ -45,12 +45,15 @@ export function crearClienteApi(opciones: OpcionesClienteApi) {
         headers.set(clave, valor);
       }
     }
-    // Correlation id: el mismo valor viaja en la auditoría del backend y en el error visible.
-    if (!headers.has("X-Request-Id")) headers.set("X-Request-Id", nuevoRequestId());
-    const requestId = headers.get("X-Request-Id") as string;
 
     const token = opciones.obtenerToken ? await opciones.obtenerToken() : null;
     if (token) headers.set("Authorization", `Bearer ${token}`);
+
+    // Correlation id: el mismo valor viaja en la auditoría del backend y en el error visible.
+    // Se genera después de leer cookies y cabeceras: Next no admite valores aleatorios antes
+    // de una lectura de la request durante el prerender.
+    if (!headers.has("X-Request-Id")) headers.set("X-Request-Id", nuevoRequestId());
+    const requestId = headers.get("X-Request-Id") as string;
 
     let respuesta: Response;
     try {
