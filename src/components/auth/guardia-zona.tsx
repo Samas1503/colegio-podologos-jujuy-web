@@ -19,7 +19,7 @@ export async function GuardiaZona({
   const { sesion } = acceso;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-3 print:hidden sm:flex-row sm:items-center sm:justify-between">
         <p className="text-base">
           <span className="font-bold">{sesion.tenant.nombre}</span>
           <span className="text-muted-foreground">
