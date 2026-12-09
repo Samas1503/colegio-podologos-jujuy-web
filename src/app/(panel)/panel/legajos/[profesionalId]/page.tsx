@@ -1,0 +1,280 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { IdCard } from "lucide-react";
+import { apiServidor } from "@/lib/api/servidor";
+import { claseDeError } from "@/lib/api/errores";
+import type { Documento, ProfesionalDetalle } from "@/lib/api/tipos";
+import { requerirRoles } from "@/lib/auth/sesion";
+import { ROLES_GESTION_LEGAJOS, ROLES_LECTURA_LEGAJOS, tieneAlgunRol } from "@/lib/auth/roles";
+import { formatearFecha, formatearFechaHora } from "@/lib/formato";
+import { entradasDeDatos } from "@/lib/legajos/datos";
+import { ETIQUETA_ESTADO_HABILITACION } from "@/lib/legajos/estado-habilitacion";
+import { EstadoPorError } from "@/components/estados/estado-por-error";
+import { EstadoError } from "@/components/estados/estado-error";
+import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
+import { EstadoVacio } from "@/components/estados/estado-vacio";
+import { EstadoHabilitacionInsignia } from "@/components/legajos/estado-habilitacion";
+import { DatosPlanilla } from "@/components/legajos/ficha/datos-planilla";
+import { DocumentacionLegajo } from "@/components/legajos/ficha/documentacion-legajo";
+import { CambioHabilitacion } from "@/components/legajos/ficha/cambio-habilitacion";
+import { Button } from "@/components/ui/button";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import Loading from "./loading";
+
+export const metadata: Metadata = {
+  title: "Ficha de legajo",
+};
+
+export default function Page(props: PageProps<"/panel/legajos/[profesionalId]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <ContenidoFicha params={props.params} />
+    </Suspense>
+  );
+}
+
+async function ContenidoFicha({
+  params,
+}: {
+  params: PageProps<"/panel/legajos/[profesionalId]">["params"];
+}) {
+  const { profesionalId } = await params;
+  const acceso = await requerirRoles(ROLES_LECTURA_LEGAJOS, `/panel/legajos/${profesionalId}`);
+  if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
+  const { sesion } = acceso;
+
+  // La ficha y su documentación se piden en paralelo: si solo falla la documentación,
+  // la ficha igual se muestra con el error acotado a esa sección.
+  const [resultadoProfesional, resultadoDocumentos] = await Promise.allSettled([
+    apiServidor().getProfesional(profesionalId),
+    apiServidor().listDocumentos({ profesionalId, limite: 100 }),
+  ]);
+
+  if (resultadoProfesional.status === "rejected") {
+    const error = resultadoProfesional.reason;
+    if (claseDeError(error) === "no-encontrado") {
+      return (
+        <EstadoVacio
+          titulo="No encontrado"
+          descripcion="No encontramos ese legajo. Puede haber sido dado de baja o el enlace es incorrecto."
+          accion={
+            <Button asChild>
+              <Link href="/panel/legajos">Volver a legajos</Link>
+            </Button>
+          }
+        />
+      );
+    }
+    return (
+      <EstadoPorError
+        error={error}
+        textoError="No pudimos cargar la ficha del legajo. Revise su conexión e intente de nuevo."
+        textoNoEncontrado="No encontramos ese legajo. Puede haber sido dado de baja o el enlace es incorrecto."
+        volver={`/panel/legajos/${profesionalId}`}
+      />
+    );
+  }
+
+  const profesional = resultadoProfesional.value;
+  const documentos: Documento[] | null =
+    resultadoDocumentos.status === "fulfilled" ? resultadoDocumentos.value.datos : null;
+  const puedeGestionar = tieneAlgunRol(sesion.roles, ROLES_GESTION_LEGAJOS);
+
+  return (
+    <Ficha
+      profesional={profesional}
+      documentos={documentos}
+      errorDocumentos={
+        resultadoDocumentos.status === "rejected" ? resultadoDocumentos.reason : null
+      }
+      puedeGestionar={puedeGestionar}
+    />
+  );
+}
+
+function Definicion({ termino, children }: { termino: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <dt className="text-base font-bold text-muted-foreground">{termino}</dt>
+      <dd className="text-lg">{children}</dd>
+    </div>
+  );
+}
+
+function Ficha({
+  profesional,
+  documentos,
+  errorDocumentos,
+  puedeGestionar,
+}: {
+  profesional: ProfesionalDetalle;
+  documentos: Documento[] | null;
+  errorDocumentos: unknown;
+  puedeGestionar: boolean;
+}) {
+  const entradas = entradasDeDatos(profesional.datos ?? {});
+  const rutaCredencial = `/panel/legajos/${profesional.id}/credencial`;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/panel/legajos">Legajos</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{profesional.nombreCompleto}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <h1 className="text-3xl font-bold">{profesional.nombreCompleto}</h1>
+          <EstadoHabilitacionInsignia estado={profesional.estadoHabilitacion} />
+        </div>
+        <p className="cifra text-2xl font-bold text-primary">{profesional.matricula}</p>
+      </div>
+
+      <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+        <div className="flex flex-col gap-10">
+          <section aria-labelledby="datos-legajo" className="flex flex-col gap-4">
+            <h2 id="datos-legajo" className="text-2xl font-bold">
+              Datos del legajo
+            </h2>
+            <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <Definicion termino="Nombre completo">{profesional.nombreCompleto}</Definicion>
+              <Definicion termino="Matrícula">
+                <span className="cifra">{profesional.matricula}</span>
+              </Definicion>
+              <Definicion termino="Estado de habilitación">
+                {ETIQUETA_ESTADO_HABILITACION[profesional.estadoHabilitacion]}
+              </Definicion>
+              <Definicion termino="Cuenta vinculada">
+                {profesional.userId ? (
+                  <>
+                    Vinculada{" "}
+                    <span className="block text-base text-muted-foreground cifra">
+                      {profesional.userId}
+                    </span>
+                  </>
+                ) : (
+                  "Sin cuenta vinculada"
+                )}
+              </Definicion>
+              <Definicion termino="Alta">{formatearFechaHora(profesional.creadoEn)}</Definicion>
+              <Definicion termino="Última modificación">
+                {formatearFechaHora(profesional.actualizadoEn)}
+              </Definicion>
+            </dl>
+          </section>
+
+          <section aria-labelledby="datos-planilla" className="flex flex-col gap-4">
+            <h2 id="datos-planilla" className="text-2xl font-bold">
+              Datos de la planilla
+            </h2>
+            <p className="text-base text-muted-foreground">
+              Estos campos vienen de las planillas del Colegio y todavía no tienen un formato
+              definitivo.
+            </p>
+            {entradas.length > 0 ? (
+              <DatosPlanilla entradas={entradas} />
+            ) : (
+              <EstadoVacio
+                titulo="Sin datos de planilla"
+                descripcion="Este legajo todavía no tiene datos de planilla cargados."
+              />
+            )}
+          </section>
+
+          <section aria-labelledby="documentacion" className="flex flex-col gap-4">
+            <h2 id="documentacion" className="text-2xl font-bold">
+              Documentación
+            </h2>
+            {documentos === null ? (
+              <EstadoError
+                mensaje="No pudimos cargar la documentación de este legajo. Revise su conexión e intente de nuevo."
+                requestId={
+                  errorDocumentos &&
+                  typeof errorDocumentos === "object" &&
+                  "requestId" in errorDocumentos
+                    ? String(errorDocumentos.requestId)
+                    : null
+                }
+              />
+            ) : documentos.length === 0 ? (
+              <EstadoVacio
+                titulo="Sin documentación"
+                descripcion="Todavía no hay documentación registrada para este legajo."
+              />
+            ) : (
+              <DocumentacionLegajo resumen={profesional.documentacion} documentos={documentos} />
+            )}
+            <p>
+              <Link
+                href="/panel/documentacion"
+                className="font-bold text-primary underline underline-offset-4"
+              >
+                Ir a la documentación del panel
+              </Link>
+            </p>
+          </section>
+        </div>
+
+        <aside className="flex flex-col gap-10">
+          <section aria-labelledby="credencial" className="flex flex-col gap-4">
+            <h2 id="credencial" className="text-2xl font-bold">
+              Credencial
+            </h2>
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+              <div className="flex items-start gap-3">
+                <IdCard aria-hidden="true" className="mt-1 size-6 text-primary" />
+                {profesional.credencial ? (
+                  <p className="text-lg">
+                    Credencial vigente emitida el {formatearFecha(profesional.credencial.emitidaEn)}
+                    .
+                  </p>
+                ) : (
+                  <p className="text-lg">Todavía no hay credencial vigente para este legajo.</p>
+                )}
+              </div>
+              <div>
+                <Button asChild>
+                  <Link href={rutaCredencial}>
+                    {profesional.credencial ? "Ver credencial y QR" : "Gestionar credencial"}
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </section>
+
+          {puedeGestionar ? (
+            <section aria-labelledby="habilitacion" className="flex flex-col gap-4">
+              <h2 id="habilitacion" className="text-2xl font-bold">
+                Habilitación
+              </h2>
+              <div className="rounded-xl border border-border bg-card p-5">
+                <CambioHabilitacion
+                  key={profesional.estadoHabilitacion}
+                  profesionalId={profesional.id}
+                  estadoActual={profesional.estadoHabilitacion}
+                />
+              </div>
+            </section>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
+}
