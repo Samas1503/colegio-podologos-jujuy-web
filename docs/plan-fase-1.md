@@ -172,11 +172,55 @@ W-14 recibe `src/app/(publico)/page.tsx` y `src/components/portada/**` de W-1 de
 
 ### 9.5 Camino crítico
 
-**Choque de calendario:** la orden dice «viernes 12/12» y «sábado 13/12», pero en 2026 el 12/12 es sábado y el 13/12 es domingo. Se toma la opción conservadora: demo completa el **viernes 11/12 a la noche**; el sábado 12 y el domingo 13 quedan para arreglos y la reunión. Pendiente de confirmar con el responsable.
+**Fechas (orden de prioridades del 2026-12-09):** reunión el **domingo 13/12/2026 a las 22:00** (hora de Jujuy); demo de punta a punta funcionando el **sábado 12/12 por la tarde o la noche**; **congelamiento de funcionalidades el domingo 13/12 a las 18:00** (después, solo arreglos). El día extra es colchón, no alcance.
 
-1. **Miércoles 9/12**: integrar la oleada 1 (legajos, credencial, verificación e ingreso) y B-1; lanzar la oleada 2.
-2. **Jueves 10/12**: integrar la oleada 2 (etapa 3 completa contra la API simulada); con el padrón oficial, ajustar §7 (B-2) y lanzar la oleada 3.
-3. **Viernes 11/12**: integrar la oleada 3; prueba de punta a punta contra el backend real (auth dev, legajos, credencial, verificación, padrón y contenidos); corregir diferencias de contrato; a la noche, demo completa con todos los checks en verde y PR en borrador.
-4. **Sábado 12/12 y domingo 13/12**: arreglos y reunión.
+**Prioridad:** (1) base: usuarios, roles y permisos con la matriz aplicada, auditoría global, borrado lógico (en el backend, con su reflejo en el frontend, §10); (2) etapa 1; (3) etapa 3. Las specs de historia clínica salen de esta sesión: las toma la sesión `devin-specs` en los worktrees de `docs/specs-etapas`.
+
+1. **Miércoles 9/12**: integrar la oleada 1 (hecho) y B-1 (hecho); B-2 (permisos en la sesión); lanzar la oleada 2.
+2. **Jueves 10/12**: integrar la oleada 2; con el padrón oficial, ajustar §7 (B-3); lanzar la oleada 3.
+3. **Viernes 11/12**: integrar la oleada 3; primera prueba de punta a punta contra el backend real; corregir diferencias de contrato.
+4. **Sábado 12/12**: demo completa de punta a punta con front y back en local; todos los checks en verde; PR en borrador.
+5. **Domingo 13/12**: arreglos hasta las 18:00 (congelamiento); reunión a las 22:00.
+
+Commit y push al menos una vez por hora de trabajo.
 
 Dependencias que pueden bloquear: que el backend implemente a tiempo padrón, contenidos y los DTOs público e interno de la adenda (mientras tanto el frontend avanza contra la API simulada); el padrón oficial para cerrar los campos del legajo; P-33 (padrón indexable) y PA-3.2 (fuente de cada norma) quedan con la opción conservadora.
+
+## 10. Base de seguridad: usuarios, roles y permisos, auditoría y borrado lógico
+
+Órdenes del 2026-12-09 (`ORDEN-USUARIOS-Y-ROLES`, `ORDEN-AUDITORIA`, `ORDEN-BORRADO-LOGICO`, `ORDEN-ROLES`). La mayor parte vive en el backend; acá va lo que le toca al frontend, con la prioridad más alta del entregable.
+
+### 10.1 Roles finales
+
+`presidencia`, `secretaria`, `tesoreria`, `administrador_institucion`, `profesional`, `paciente`, `administrador_plataforma` y público sin sesión. **El rol `comision` se eliminó** (decisión del responsable del 2026-12-09); «comisión por uso» de la etapa 6 es otra cosa y no cambia. Zona del panel: presidencia, secretaría, tesorería y administrador de la institución; zona del profesional: profesional. `paciente` y `administrador_plataforma` no tienen zona en estas etapas (sin permiso).
+
+### 10.2 Permisos en la sesión (B-2, lead)
+
+- `Sesion` suma `permisos: string[]` con códigos `recurso.accion` que devuelve `GET /v1/auth/me` (propuesto, a alinear con el catálogo `rol_permiso` del backend). Mientras el backend no los mande, `src/lib/auth/permisos.ts` deriva los permisos de los roles con la misma matriz de la spec (fallback explícito y testeado). «A definir» = denegar.
+- `tienePermiso(sesion, permiso)` y `requerirPermiso(permiso, volver?)` reemplazan a `requerirRoles` en páginas y actions nuevas; los menús de zona se filtran por permiso (la guardia de zona pasa la sesión a la navegación).
+- Códigos usados por el frontend en esta entrega: `profesionales.leer`, `profesionales.crear`, `profesionales.editar`, `profesionales.leer_datos_personales`, `documentos.leer`, `documentos.editar`, `credenciales.leer`, `credenciales.emitir`, `credenciales.revocar`, `contenidos.gestionar`, `contenidos.restaurar`, `usuarios.validar`, `roles.asignar`, `personal.designar`, `auditoria.leer`.
+
+### 10.3 Auditoría (frontend)
+
+- Hecho en B-1: cada llamada lleva `X-Request-Id` (UUID v4); el id que devuelve el backend (o el enviado) se muestra en los errores como «Código de consulta para soporte». Las llamadas del servidor de Next reenvían `X-Forwarded-For` y `User-Agent` del usuario para que la auditoría registre la IP real (el backend las acepta solo desde proxies confiables). El ingreso dev también las reenvía (login y login fallido).
+- **Pendiente de backend:** CORS debe permitir y exponer `X-Request-Id` para la verificación pública desde el navegador.
+- Pantalla de consulta de auditoría (`/panel/auditoria`, filtros por usuario, acción, fecha e IP, solo con `auditoria.leer`): **planificada para el próximo entregable** (W-19), salvo que sobre tiempo el sábado 12/12.
+
+### 10.4 Borrado lógico (frontend)
+
+- «Eliminar» siempre llama al `DELETE` lógico del backend y la confirmación (`AlertDialog`) dice que **se puede restaurar**: «El contenido deja de verse en el sitio. Presidencia o secretaría pueden restaurarlo.». Nunca se ofrece borrar legajos (RN-1.3).
+- Ver y restaurar eliminados: filtro «Ver eliminados» y acción «Restaurar» en el panel de contenidos para quien tenga `contenidos.restaurar` (W-16). En otras tablas, próximo entregable.
+
+### 10.5 Work items nuevos
+
+| ID   | Objetivo                                                                                                                               | Archivos que posee (exclusivo)                                                                                                                                                  | Depende de | Aceptación y tests                                                                                                                                                                    |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B-2  | Permisos en la sesión, fallback por rol, menú por permiso (lead)                                                                       | `src/lib/auth/permisos.ts` y su test, `src/lib/auth/sesion.ts`, `src/lib/api/tipos.ts`, `src/components/navegacion/**`, `src/components/auth/guardia-zona.tsx`, layouts de zona | B-1        | Sin `permisos` en `/me` se derivan de los roles; con `permisos`, mandan los de la API; menú sin secciones no permitidas.                                                              |
+| W-17 | Administración de usuarios: registros pendientes de validar, asignación y retiro de roles, designación de personal (`/panel/usuarios`) | `src/app/(panel)/panel/usuarios/**`, `src/components/usuarios/**`, `e2e/usuarios.spec.ts`; tipos y recursos los agrega B-2                                                      | B-2        | Solo `usuarios.validar` / `roles.asignar` / `personal.designar`; no permite asignarse roles a sí mismo ni dar un rol que quien asigna no puede dar (no escalamiento); confirmaciones. |
+| W-9  | (amplía) Matriz de rutas × roles finales en `docs/matriz-rutas-roles.md` y `e2e/permisos.spec.ts` dirigido por esa tabla               | los de §6 más `docs/matriz-rutas-roles.md`, `e2e/permisos.spec.ts`                                                                                                              | oleada 2   | Cada ruta privada con cada rol: permitido, sin permiso o redirección al ingreso; sin sesión siempre al ingreso.                                                                       |
+| W-19 | Consulta de auditoría (`/panel/auditoria`)                                                                                             | `src/app/(panel)/panel/auditoria/**`, `src/components/auditoria/**`                                                                                                             | backend    | Próximo entregable.                                                                                                                                                                   |
+
+### 10.6 Oleadas (reemplaza §9.4)
+
+- **Oleada 2 (ahora):** W-17 (base), W-11 (adenda legajo, etapa 1), W-13 (padrón), W-16 (panel de contenidos con borrado lógico), W-15 (cursos y eventos). El subagente de specs de historia clínica que ya estaba corriendo termina en su worktree y no se integra desde esta sesión.
+- **Oleada 3:** W-12, W-14, W-7, W-9, W-10 y W-8 (rodante, máximo 6).
