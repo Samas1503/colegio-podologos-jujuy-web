@@ -307,10 +307,7 @@ async function atender(req, res) {
 
   const sesion = sesionDe(req);
   if (!sesion) return problema(res, 401, "NO_AUTENTICADO");
-  if (ruta === "/v1/auth/me" && metodo === "GET") {
-    if (sesion.roles.includes("paciente")) return problema(res, 403, "SIN_PERMISO");
-    return enviar(res, 200, sesion);
-  }
+  if (ruta === "/v1/auth/me" && metodo === "GET") return enviar(res, 200, sesion);
 
   if (ruta === "/v1/profesionales/yo" || ruta === "/v1/profesionales/yo/credencial") {
     if (!sesion.roles.includes("profesional")) return problema(res, 403, "SIN_PERMISO");

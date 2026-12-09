@@ -15,6 +15,10 @@ export default defineConfig({
   use: {
     baseURL: URL_WEB,
     trace: "retain-on-failure",
+    // Opcional: usar un Chromium ya instalado si `npx playwright install` no puede descargar.
+    launchOptions: process.env.E2E_CHROMIUM_PATH
+      ? { executablePath: process.env.E2E_CHROMIUM_PATH }
+      : undefined,
   },
   webServer: [
     {

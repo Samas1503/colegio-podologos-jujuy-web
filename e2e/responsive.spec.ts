@@ -60,7 +60,8 @@ test.describe("responsive", () => {
           scroll.clientWidth + 1,
         );
 
-        const botones = page.getByRole("button");
+        // Se excluye el indicador de herramientas de Next en desarrollo (nextjs-portal).
+        const botones = page.locator("main, header, footer, aside").getByRole("button");
         const total = Math.min(await botones.count(), MAXIMO_BOTONES_MUESTREADOS);
         for (let i = 0; i < total; i += 1) {
           const boton = botones.nth(i);
