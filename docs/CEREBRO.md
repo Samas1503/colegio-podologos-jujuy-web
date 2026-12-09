@@ -94,3 +94,9 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 - Padrón, contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next con caché; solo verificación, disponibilidad y reserva salen del navegador (RN-0.37 del backend; riesgo de IP compartida en PA-0.11 del backend).
 - Corrección del responsable: las cuotas que pagan los asociados se siguen registrando en la etapa 5. Un commit anterior las había pasado por error a la etapa 6; se restauraron la sección Cuotas del panel de finanzas, H-5.5, H-5.8, H-5.9, CA-5.2, `CUOTA_EXISTENTE` y los textos de cuotas en `src/`.
 - Lo que sí queda para unos 12 meses después es la comisión que cobra el desarrollador por el uso del sistema. La etapa 6 queda como [etapa 6, comisión por uso](specs/etapa-6-comision-por-uso.md), solo planificada.
+
+### 2026-12-08 — Etapa 6: respuestas sobre la comisión por uso
+
+- PA-6.1 resuelta: «uso» es el cobro de una cuota por asociado para poder usar el sistema, una suscripción de plataforma por asociado activo, replicada a los asociados de otras instituciones (cada tenant). Conteo por tenant y por período, con un concepto de arancel configurable por tenant y sin valores en el repo.
+- PA-6.2 resuelta: el reporte lo consulta solo el responsable, como administrador de la plataforma. El frontend del tenant no muestra enlaces ni rutas hacia él. El backend propone `administrador_plataforma`.
+- Quedan abiertas P-45 (PA-6.3 a PA-6.8 del backend). Sigue siendo un plan: sin pantallas ni datos.

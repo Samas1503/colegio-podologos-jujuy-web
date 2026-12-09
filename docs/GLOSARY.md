@@ -32,7 +32,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 **Historia clínica.** Registro digital del paciente, con la ficha gráfica. Solo la abre el profesional autorizado. En la reunión se pidió identificar al paciente con foto y teléfono.
 
-**Cuota.** Aporte del matriculado al Colegio. En la etapa 5 se consulta su estado. Este repositorio no define montos.
+**Cuota.** Aporte del matriculado al Colegio (etapa 5). No confundir con la comisión por uso de la etapa 6. En la etapa 5 se consulta su estado. Este repositorio no define montos.
 
 **Geblix.** Programa de consultorio que hoy usan para agenda, recordatorios, chatbot e historia clínica. La etapa 2 lo reemplaza en la agenda. No se comunica con Google Calendar y por eso se superponen turnos.
 
@@ -59,3 +59,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 **Tiempo real.** En afecciones, SSE a través del proxy de stream de Next con eventos mínimos y sondeo de respaldo. En disponibilidad de turnos, sondeo y rechazo final 409. Supabase Realtime no aplica; Supabase queda solo para Auth.
 
 **ADR.** Architecture Decision Record. Decisión corta y fechada en `docs/adr/`.
+
+**Administrador de plataforma.** Rol propuesto por el backend (código `administrador_plataforma`), fuera de las membresías de tenant y de la RLS por tenant. Consulta el reporte de comisión por uso de la etapa 6. Hoy no existe.
+
+**Comisión por uso.** Etapa 6, planificada. Suscripción de plataforma por asociado activo, contada por tenant y por período. Es distinta de la cuota del Colegio (etapa 5). Sin valores en el repositorio.

@@ -56,6 +56,12 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 41. **Credencial vertical.** ¿Se imprime también desde el sistema? ¿Con qué medidas?
 42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend? **Resuelta el 2026-12-08:** el backend la acepta (PA-0.10 del backend): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel (RN-0.23 y RN-0.37 de la spec de etapa 0 del backend). **Ajustada el 2026-12-08 por decisión del responsable:** el padrón, los contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next, con caché; solo verificación, disponibilidad y reserva salen del navegador. El riesgo de la IP compartida del servidor de Next queda en PA-0.11 del backend.
 
+## Comisión por uso (etapa 6, planificada)
+
+- **P-43. Qué se entiende por uso.** **Resuelta el 2026-12-08:** es el cobro de una cuota por asociado para poder usar el sistema, una suscripción de plataforma por asociado activo, replicada a los asociados de otras instituciones (cada tenant). Equivale a PA-6.1 del backend.
+- **P-44. Quién consulta el reporte de comisión por uso.** **Resuelta el 2026-12-08:** solo el responsable, como administrador de la plataforma. Nunca los usuarios de un tenant. Equivale a PA-6.2 del backend.
+- **P-45. Preguntas nuevas de la etapa 6.** Asociado «activo», período de facturación, medio de cobro, identificación del administrador de plataforma, avisos al tenant y auditoría de plataforma: PA-6.3 a PA-6.8 del backend. Sin importes en este repositorio.
+
 Las specs de `docs/specs/` citan estas preguntas como P-nn.
 
 Cuando una de estas se cierre, se anota la fecha en el [cerebro](CEREBRO.md) y se actualiza la spec. No se borra la pregunta: se marca como resuelta.
