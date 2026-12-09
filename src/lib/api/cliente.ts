@@ -1,3 +1,7 @@
+import { ErrorApi, SIN_CONEXION, leerProblema } from "@/lib/api/errores";
+
+export { ErrorApi } from "@/lib/api/errores";
+
 export type OpcionesClienteApi = {
   baseUrl: string;
   tenantSlug: string;
@@ -5,48 +9,53 @@ export type OpcionesClienteApi = {
   fetchImpl?: typeof fetch;
 };
 
-export class ErrorApi extends Error {
-  readonly estado: number;
-  readonly ruta: string;
-
-  constructor(estado: number, ruta: string) {
-    super(`La API respondió ${estado} en ${ruta}`);
-    this.name = "ErrorApi";
-    this.estado = estado;
-    this.ruta = ruta;
-  }
-}
+export type OpcionesSolicitud = Omit<RequestInit, "body"> & {
+  /** Se serializa como JSON. */
+  cuerpo?: unknown;
+  /** Clave de idempotencia para POST que la declaran (por ejemplo, emitir credencial). */
+  idempotencia?: string;
+};
 
 export function crearClienteApi(opciones: OpcionesClienteApi) {
-  const base = opciones.baseUrl.replace(/\/$/, "");
+  const base = opciones.baseUrl.replace(/\/+$/, "");
 
-  async function solicitar<T>(ruta: string, init?: RequestInit): Promise<T> {
+  async function solicitar<T>(ruta: string, init: OpcionesSolicitud = {}): Promise<T> {
+    const { cuerpo, idempotencia, ...resto } = init;
     const url = new URL(ruta.replace(/^\//, ""), `${base}/`);
-    const headers = new Headers(init?.headers);
-    headers.set("Accept", "application/json");
+    const headers = new Headers(resto.headers);
+    headers.set("Accept", "application/json, application/problem+json");
     headers.set("X-Tenant-Slug", opciones.tenantSlug);
-
-    if (init?.body !== undefined && !headers.has("Content-Type")) {
+    if (cuerpo !== undefined && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
+    if (idempotencia) headers.set("Idempotency-Key", idempotencia);
 
     const token = opciones.obtenerToken ? await opciones.obtenerToken() : null;
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
+    if (token) headers.set("Authorization", `Bearer ${token}`);
 
-    const respuesta = await (opciones.fetchImpl ?? fetch)(url, { ...init, headers });
+    let respuesta: Response;
+    try {
+      respuesta = await (opciones.fetchImpl ?? fetch)(url, {
+        cache: "no-store",
+        ...resto,
+        headers,
+        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      });
+    } catch {
+      throw new ErrorApi(0, ruta, { codigo: SIN_CONEXION });
+    }
 
     if (!respuesta.ok) {
-      throw new ErrorApi(respuesta.status, ruta);
+      const cuerpoError = await respuesta.json().catch(() => null);
+      throw new ErrorApi(respuesta.status, ruta, leerProblema(cuerpoError, respuesta.status));
     }
 
-    if (respuesta.status === 204) {
-      return undefined as T;
-    }
-
-    return (await respuesta.json()) as T;
+    if (respuesta.status === 204) return undefined as T;
+    const texto = await respuesta.text();
+    return (texto ? JSON.parse(texto) : undefined) as T;
   }
 
   return { solicitar };
 }
+
+export type ClienteApi = ReturnType<typeof crearClienteApi>;

@@ -9,10 +9,8 @@ function leer(nombre: string, valorPorDefecto: string) {
 
 export function entornoPublico() {
   return {
-    urlApi: leer("NEXT_PUBLIC_API_BASE_URL", "http://localhost:3001"),
+    urlApi: leer("NEXT_PUBLIC_API_BASE_URL", "http://localhost:3001").replace(/\/+$/, ""),
     tenant: leer("NEXT_PUBLIC_TENANT_SLUG", "colegio-podologos-jujuy"),
     urlApp: leer("NEXT_PUBLIC_APP_URL", "http://localhost:3000"),
-    urlSupabase: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    claveAnonSupabase: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
   };
 }

@@ -45,6 +45,10 @@ export const enlacesPublicosSecundarios = [
   },
 ] as const satisfies readonly EnlaceNav[];
 
+/**
+ * Fase 1: solo las secciones de las etapas 0 y 1. Las rutas de etapas posteriores siguen
+ * existiendo con `PaginaPendiente` y se suman al menú cuando se implementen.
+ */
 export const enlacesPanel = [
   {
     href: "/panel",
@@ -66,26 +70,6 @@ export const enlacesPanel = [
     etiqueta: "Credenciales",
     descripcion: "Credencial con QR de verificación.",
   },
-  {
-    href: "/panel/agenda",
-    etiqueta: "Agenda",
-    descripcion: "Turnos del día, sin superposiciones.",
-  },
-  {
-    href: "/panel/cursos",
-    etiqueta: "Cursos y eventos",
-    descripcion: "Publicar capacitaciones.",
-  },
-  {
-    href: "/panel/historia-clinica",
-    etiqueta: "Historia clínica",
-    descripcion: "Acceso institucional. El uso diario es del profesional.",
-  },
-  {
-    href: "/panel/finanzas",
-    etiqueta: "Finanzas",
-    descripcion: "Fondos, ingresos, gastos y cuotas.",
-  },
 ] as const satisfies readonly EnlaceNav[];
 
 export const enlacesProfesional = [
@@ -104,14 +88,10 @@ export const enlacesProfesional = [
     etiqueta: "Mi credencial",
     descripcion: "Credencial y código QR.",
   },
-  {
-    href: "/profesional/mi-agenda",
-    etiqueta: "Mi agenda",
-    descripcion: "Quién reservó y para cuándo.",
-  },
-  {
-    href: "/profesional/mis-pacientes",
-    etiqueta: "Mis pacientes",
-    descripcion: "Historia clínica y ficha gráfica.",
-  },
 ] as const satisfies readonly EnlaceNav[];
+
+export const enlaceIngreso = {
+  href: "/ingresar",
+  etiqueta: "Ingresar al portal",
+  descripcion: "Acceso para el Colegio y los profesionales matriculados.",
+} as const satisfies EnlaceNav;

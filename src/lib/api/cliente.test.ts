@@ -18,11 +18,11 @@ describe("cliente de la API", () => {
       fetchImpl,
     });
 
-    await cliente.solicitar(rutasApi.verificacion("0000"));
+    await cliente.solicitar(rutasApi.verificacion("tok_en-0"));
 
     expect(fetchImpl).toHaveBeenCalledOnce();
     const [url, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
-    expect(url.toString()).toBe("http://localhost:3001/v1/verificacion/0000");
+    expect(url.toString()).toBe("http://localhost:3001/v1/verificacion/tok_en-0");
     const headers = new Headers(init.headers);
     expect(headers.get("X-Tenant-Slug")).toBe("colegio-podologos-jujuy");
     expect(headers.get("Authorization")).toBeNull();
@@ -43,6 +43,45 @@ describe("cliente de la API", () => {
     expect(headers.get("Authorization")).toBe("Bearer token-de-prueba");
   });
 
+  it("traduce un problem+json en ErrorApi con código y requestId", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        respuesta(409, { status: 409, codigo: "MATRICULA_DUPLICADA", requestId: "req-1" }),
+      );
+    const cliente = crearClienteApi({
+      baseUrl: "http://localhost:3001",
+      tenantSlug: "colegio-podologos-jujuy",
+      fetchImpl,
+    });
+
+    const error = await cliente
+      .solicitar(rutasApi.profesionales, { method: "POST", cuerpo: { matricula: "MP-0000" } })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ErrorApi);
+    expect(error).toMatchObject({ estado: 409, codigo: "MATRICULA_DUPLICADA", requestId: "req-1" });
+    const init = (fetchImpl.mock.calls[0] as [URL, RequestInit])[1];
+    expect(init.body).toBe(JSON.stringify({ matricula: "MP-0000" }));
+    expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
+  });
+
+  it("manda Idempotency-Key cuando se pide", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(respuesta(201, { id: "x" }));
+    const cliente = crearClienteApi({ baseUrl: "http://a", tenantSlug: "t", fetchImpl });
+    await cliente.solicitar("/v1/x", { method: "POST", idempotencia: "clave-1" });
+    const headers = new Headers((fetchImpl.mock.calls[0] as [URL, RequestInit])[1].headers);
+    expect(headers.get("Idempotency-Key")).toBe("clave-1");
+  });
+
+  it("convierte una falla de red en ErrorApi con estado 0", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    const cliente = crearClienteApi({ baseUrl: "http://a", tenantSlug: "t", fetchImpl });
+    await expect(cliente.solicitar("/v1/x")).rejects.toMatchObject({
+      estado: 0,
+      codigo: "SIN_CONEXION",
+    });
+  });
+
   it("traduce un error HTTP en ErrorApi", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(respuesta(404, { mensaje: "no" }));
     const cliente = crearClienteApi({
@@ -51,10 +90,10 @@ describe("cliente de la API", () => {
       fetchImpl,
     });
 
-    await expect(cliente.solicitar(rutasApi.padron)).rejects.toMatchObject({
+    await expect(cliente.solicitar(rutasApi.tenantActual)).rejects.toMatchObject({
       name: "ErrorApi",
       estado: 404,
-      ruta: rutasApi.padron,
+      ruta: rutasApi.tenantActual,
     } satisfies Partial<ErrorApi>);
   });
 });
