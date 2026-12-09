@@ -36,6 +36,14 @@ test.describe("mi legajo", () => {
       }
     }
 
+    // Datos personales propios y formación estructurada.
+    await expect(page.getByText("Mis datos personales")).toBeVisible();
+    await expect(page.getByText("00.000.001")).toBeVisible();
+    await expect(page.getByText("Alta en la matrícula")).toBeVisible();
+    await expect(page.getByText("Mi formación")).toBeVisible();
+    await expect(page.getByText("Instituto Ficticio de Podología")).toBeVisible();
+    await expect(page.getByText("2019").first()).toBeVisible();
+
     await expect(page.getByText(/avísele a secretaría/i)).toBeVisible();
     await expect(page.getByRole("link", { name: "Mi credencial" })).toBeVisible();
   });

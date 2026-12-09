@@ -30,6 +30,42 @@ test.describe("ficha de legajo", () => {
     // Sección credencial con acceso a la pantalla de credencial.
     await expect(page.getByRole("heading", { level: 2, name: "Credencial" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Ver credencial y QR" })).toBeVisible();
+
+    // Secretaría ve los datos personales con el aviso de uso interno.
+    await expect(page.getByRole("heading", { level: 2, name: "Datos personales" })).toBeVisible();
+    await expect(page.getByText("00.000.001")).toBeVisible();
+    await expect(
+      page.getByText("Datos personales: uso interno del Colegio. El acceso queda registrado."),
+    ).toBeVisible();
+
+    // Formación del legajo 1 en la línea de tiempo.
+    await expect(page.getByRole("heading", { level: 2, name: "Formación" })).toBeVisible();
+    await expect(page.getByText("Instituto Ficticio de Podología")).toBeVisible();
+    await expect(page.getByText("2019").first()).toBeVisible();
+  });
+
+  test("presidencia también ve los datos personales", async ({ page, context }) => {
+    await ingresarComo(context, "presidencia");
+    await page.goto(`/panel/legajos/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByRole("heading", { level: 2, name: "Datos personales" })).toBeVisible();
+    await expect(page.getByText("00.000.001")).toBeVisible();
+  });
+
+  test("tesorería no ve los datos personales ni sus valores en el HTML", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "tesoreria");
+    await page.goto(`/panel/legajos/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Ana Ejemplo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Datos personales" })).toHaveCount(0);
+    const html = await page.content();
+    expect(html).not.toContain("00.000.");
+    expect(html).not.toContain("persona@ejemplo.invalid");
   });
 
   test("ante un error del servidor muestra el estado de error con Reintentar", async ({

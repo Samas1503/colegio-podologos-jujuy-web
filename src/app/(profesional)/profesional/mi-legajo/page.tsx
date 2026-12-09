@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
 import { esErrorApi } from "@/lib/api/errores";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_PROFESIONAL } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
@@ -26,7 +25,7 @@ export default function Page() {
 }
 
 async function ContenidoMiLegajo() {
-  const acceso = await requerirRoles(ROLES_PROFESIONAL, "/profesional/mi-legajo");
+  const acceso = await requerirPermiso("legajo_propio.leer", "/profesional/mi-legajo");
   if (acceso.estado === "sin-permiso") return <EstadoSinPermiso />;
 
   let legajo;
