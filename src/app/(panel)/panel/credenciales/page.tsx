@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { IdCard } from "lucide-react";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_GESTION_LEGAJOS } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,7 +25,7 @@ export default function Page() {
  * central de credenciales en esta etapa. No consulta otra API que la sesión.
  */
 async function ContenidoCredenciales() {
-  const acceso = await requerirRoles(ROLES_GESTION_LEGAJOS, "/panel/credenciales");
+  const acceso = await requerirPermiso("credenciales.emitir", "/panel/credenciales");
   if (acceso.estado === "sin-permiso") return <EstadoSinPermiso />;
 
   return (

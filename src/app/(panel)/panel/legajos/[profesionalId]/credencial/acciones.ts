@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { apiServidor } from "@/lib/api/servidor";
 import { mensajeDeError } from "@/lib/api/errores";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_GESTION_LEGAJOS } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import { MENSAJE_SIN_PERMISO } from "@/components/estados/estado-sin-permiso";
 
 type ResultadoAccion = { ok: true } | { ok: false; mensaje: string };
@@ -23,7 +22,7 @@ export async function emitirCredencial(
   profesionalId: string,
   claveIdempotencia: string,
 ): Promise<ResultadoAccion> {
-  const acceso = await requerirRoles(ROLES_GESTION_LEGAJOS);
+  const acceso = await requerirPermiso("credenciales.emitir");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
   try {
     await apiServidor().issueCredencial(profesionalId, claveIdempotencia);
@@ -39,7 +38,7 @@ export async function emitirCredencial(
 
 /** Revoca la credencial vigente: el QR impreso deja de verificar. No se puede deshacer. */
 export async function revocarCredencial(profesionalId: string): Promise<ResultadoAccion> {
-  const acceso = await requerirRoles(ROLES_GESTION_LEGAJOS);
+  const acceso = await requerirPermiso("credenciales.revocar");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
   try {
     await apiServidor().revokeCredencial(profesionalId);

@@ -4,8 +4,7 @@ import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
 import { esErrorApi, mensajeDeError } from "@/lib/api/errores";
 import type { CredencialDetalle } from "@/lib/api/tipos";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_GESTION_LEGAJOS } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import { generarQrSvg } from "@/lib/credencial/qr";
 import { PiezaCredencial } from "@/components/credencial/pieza-credencial";
 import { BotonImprimirCredencial } from "@/components/credencial/boton-imprimir";
@@ -40,8 +39,8 @@ export default function Page(props: PageProps<"/panel/legajos/[profesionalId]/cr
 
 async function ContenidoCredencial({ params }: { params: Promise<{ profesionalId: string }> }) {
   const { profesionalId } = await params;
-  const acceso = await requerirRoles(
-    ROLES_GESTION_LEGAJOS,
+  const acceso = await requerirPermiso(
+    "credenciales.emitir",
     `/panel/legajos/${profesionalId}/credencial`,
   );
   if (acceso.estado === "sin-permiso") return <EstadoSinPermiso />;

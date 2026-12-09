@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
 import type { Pagina, Profesional } from "@/lib/api/tipos";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_LECTURA_LEGAJOS } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import {
   hrefConFiltros,
   leerFiltrosLegajos,
@@ -107,7 +106,7 @@ function FormularioFiltros({
 }
 
 async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) {
-  const acceso = await requerirRoles(ROLES_LECTURA_LEGAJOS, hrefConFiltros(filtros));
+  const acceso = await requerirPermiso("profesionales.leer", hrefConFiltros(filtros));
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   const hayFiltros = Boolean(filtros.q || filtros.estadoHabilitacion);

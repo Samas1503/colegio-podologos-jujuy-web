@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
 import { esErrorApi, mensajeDeError } from "@/lib/api/errores";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_PROFESIONAL } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import { generarQrSvg } from "@/lib/credencial/qr";
 import { PiezaCredencial } from "@/components/credencial/pieza-credencial";
 import { BotonImprimirCredencial } from "@/components/credencial/boton-imprimir";
@@ -28,7 +27,7 @@ export default function Page() {
 }
 
 async function ContenidoMiCredencial() {
-  const acceso = await requerirRoles(ROLES_PROFESIONAL, "/profesional/mi-credencial");
+  const acceso = await requerirPermiso("credencial_propia.leer", "/profesional/mi-credencial");
   if (acceso.estado === "sin-permiso") return <EstadoSinPermiso />;
 
   let credencial;

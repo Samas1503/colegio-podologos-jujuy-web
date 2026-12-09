@@ -21,8 +21,8 @@ export const enlacesPublicosPrincipales = [
   },
   {
     href: "/reservar",
-    etiqueta: "Reservar turno",
-    descripcion: "Pedir un turno con el DNI.",
+    etiqueta: "Reservar turno (próximamente)",
+    descripcion: "La reserva de turnos llega en el próximo entregable.",
   },
 ] as const satisfies readonly EnlaceNav[];
 

@@ -3,8 +3,7 @@
 import { apiServidor } from "@/lib/api/servidor";
 import { mensajeDeError } from "@/lib/api/errores";
 import type { Pagina, Profesional } from "@/lib/api/tipos";
-import { requerirRoles } from "@/lib/auth/sesion";
-import { ROLES_LECTURA_LEGAJOS } from "@/lib/auth/roles";
+import { requerirPermiso } from "@/lib/auth/sesion";
 import { esEstadoHabilitacion } from "@/lib/legajos/estado-habilitacion";
 import { MENSAJE_SIN_PERMISO } from "@/components/estados/estado-sin-permiso";
 
@@ -21,7 +20,7 @@ export async function cargarMasLegajos(entrada: {
   estadoHabilitacion?: string;
   cursor: string;
 }): Promise<ResultadoCargarMas> {
-  const acceso = await requerirRoles(ROLES_LECTURA_LEGAJOS, "/panel/legajos");
+  const acceso = await requerirPermiso("profesionales.leer", "/panel/legajos");
   if (acceso.estado !== "permitido") {
     return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
   }

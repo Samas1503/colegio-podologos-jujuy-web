@@ -324,7 +324,44 @@ export function crearEstado() {
     contenido(7, "curso", "Borrador sin publicar", { publicado: false }),
   ];
 
+  // Usuarios de la institución para validar registros y asignar roles (ficticios).
+  const usuario = (clave, nombreVisible, email, roles, profesionalId = null) => ({
+    id: USUARIOS[clave].userId,
+    nombreVisible,
+    email,
+    estadoRegistro: "validado",
+    roles,
+    profesionalId,
+    creadoEn: "2026-01-10T13:00:00.000Z",
+  });
+  const usuarios = [
+    usuario("presidencia", "Presidencia Ejemplo", "presidencia@ejemplo.invalid", ["presidencia"]),
+    usuario("secretaria", "Secretaría Ejemplo", "secretaria@ejemplo.invalid", ["secretaria"]),
+    usuario("tesoreria", "Tesorería Ejemplo", "tesoreria@ejemplo.invalid", ["tesoreria"]),
+    usuario("administrador-institucion", "Administración Ejemplo", "admin@ejemplo.invalid", [
+      "administrador_institucion",
+    ]),
+    usuario(
+      "profesional",
+      "Ana Ejemplo",
+      "persona@ejemplo.invalid",
+      ["profesional"],
+      ID_PROFESIONAL_VINCULADO,
+    ),
+    usuario("profesional-sin-legajo", "Bruno Ejemplo", "bruno@ejemplo.invalid", ["profesional"]),
+    ...[1, 2, 3].map((n) => ({
+      id: `21000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+      nombreVisible: `Registro Pendiente ${n}`,
+      email: `pendiente${n}@ejemplo.invalid`,
+      estadoRegistro: "pendiente",
+      roles: [],
+      profesionalId: null,
+      creadoEn: "2026-12-01T13:00:00.000Z",
+    })),
+  ];
+
   return {
+    usuarios,
     profesionales,
     documentos,
     credenciales,
