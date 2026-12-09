@@ -1,5 +1,7 @@
 # Plan de la fase 1 del frontend
 
+> **Replanificado el 2026-12-09 para el entregable del sábado 13/12/2026**: etapas 0, 1 (con la adenda de campos del legajo) y 3 (portal público). La etapa 2 (agenda de turnos) pasa al próximo entregable y no se implementa. Ver §9 (alcance, oleadas y camino crítico).
+
 Fase 1 = etapa 0 (fundación UX y sistema de diseño) + etapa 1 (legajos y credencial), más la landing pública y el portal de legajos que pidió el responsable. Rama `feat/fase-1`. Este plan no contiene datos personales, importes ni nada de la etapa 6.
 
 ## 1. Fuentes
@@ -31,7 +33,7 @@ Fase 1 = etapa 0 (fundación UX y sistema de diseño) + etapa 1 (legajos y crede
 
 ## 3. Fuera de esta fase
 
-Etapas 2 a 6, padrón público (etapa 3), importador de planillas (backend), cuentas y recuperación de contraseña con Supabase, edición del esquema de `datos`. Las rutas del esqueleto que no son de la fase siguen con `PaginaPendiente`.
+Etapas 2, 4, 5 y 6, importador de planillas (backend), cuentas y recuperación de contraseña con Supabase, edición del esquema de `datos`. Las rutas del esqueleto que no son de la fase siguen con `PaginaPendiente`.
 
 ## 4. Orden de trabajo
 
@@ -124,3 +126,56 @@ Los archivos de W-12 eran de W-4 y W-6 (oleada 1, ya terminados): pasan a W-12 d
 - `cacheComponents`: toda lectura de cookies, `params` o `searchParams` va dentro de `Suspense`, o el build falla.
 - La redirección de una guardia dentro de un layout ya en streaming: el proxy hace la redirección principal y el layout es la segunda barrera.
 - Los campos del legajo de §7 son provisionales hasta el padrón oficial (P-46); el backend todavía no publicó los DTOs público e interno. Si sus nombres difieren de §7.1, se ajustan `tipos.ts`, la API simulada y `perfil.ts`.
+
+## 9. Entregable del 13/12: etapas 0, 1 y 3
+
+### 9.1 Alcance
+
+| Etapa | Pantallas del frontend                                                                                                                                               | Estado                                                                                     |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 0     | Base, tokens, componentes, estados, sesión, guardias por rol, API simulada                                                                                           | Implementar                                                                                |
+| 1     | `/ingresar`, `/panel`, `/panel/legajos` y ficha, credencial, `/panel/documentacion`, `/verificar`, `/profesional/*`, campos del legajo (§7)                          | Implementar                                                                                |
+| 3     | `/` con próximas capacitaciones, `/padron`, `/autoridades`, `/legislacion`, `/cursos`, `/cursos/[id]`, `/eventos`, `/eventos/[id]`, `/panel/cursos`, `/panel/portal` | Implementar                                                                                |
+| 2     | `/reservar`, agendas                                                                                                                                                 | **No**: queda la página «próximamente» y el enlace de la portada se mantiene con ese aviso |
+
+Contrato de la etapa 3 (spec del backend §7): `GET /v1/publico/{tenantSlug}/padron` → `Pagina<PadronItem { nombreCompleto, matricula }>` sin `id`, `q` (prefijo, mínimo 2) o `matricula` exacta; `GET /v1/publico/{tenantSlug}/contenidos` con `tipo`, `abiertoOtrasProvincias`, `vigentes` → `Pagina<ContenidoPublico { id, tipo, titulo, cuerpo, inicio, fin, abiertoOtrasProvincias }>`; `GET .../contenidos/{contenidoId}` con 404 uniforme; `GET/POST /v1/contenidos` y `GET/PATCH/DELETE /v1/contenidos/{contenidoId}` (`Contenido` = público + `publicado`, `creadoEn`, `actualizadoEn`) solo para presidencia y secretaría; publicar o despublicar es `PATCH { publicado }`.
+
+Decisiones de la etapa 3:
+
+- Padrón y contenidos públicos se piden **desde el servidor de Next** sin cookies, con `use cache`, `cacheLife` (60 s padrón, 300 s contenidos) y `cacheTag` (`padron`, `contenidos:<tipo>`, `contenido:<id>`). Las actions del panel invalidan con `revalidateTag`/`updateTag` al publicar, despublicar, borrar o cambiar una habilitación.
+- Markdown con `react-markdown` 10.1.0 (MIT, publicado en marzo de 2025) con `skipHtml`, sin plugins de HTML crudo, enlaces externos con `rel="noopener noreferrer"` y sin `javascript:`. El mismo componente sirve para el portal y la vista previa del editor.
+- `/padron` con `noindex` hasta P-33; sin contacto ni acciones sobre personas.
+- SEO básico: `metadataBase`, Open Graph por página y JSON-LD `Event` en eventos con fecha.
+
+### 9.2 Base B-1 (lead, antes de la oleada 2)
+
+Tipos, rutas y recursos de la etapa 3 y de la adenda (§7.1) en `src/lib/api/`; cliente público de servidor cacheado `src/lib/api/publico-servidor.ts`; `src/components/contenido/markdown.tsx`; navegación del panel con «Cursos y eventos» y «Portal»; API simulada con padrón, contenidos (publicados y borradores) y formación; dependencia `react-markdown`. Commit y push antes de lanzar la oleada.
+
+### 9.3 Work items nuevos de la etapa 3
+
+| ID   | Objetivo                                                                                             | Archivos que posee (exclusivo)                                                                                                                                                      | Depende de | Aceptación y tests                                                                                                                                    |
+| ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| W-13 | Padrón público `/padron` (H-3.1, H-3.2, H-3.10)                                                      | `src/app/(publico)/padron/**`, `src/components/padron/**`, `src/lib/padron/**`, `e2e/padron.spec.ts`                                                                                | B-1        | Búsqueda en servidor por `q` o `matricula` en la URL, contador `aria-live`, sin `id` ni contacto, `noindex`, vacío y error.                           |
+| W-14 | Portal institucional: `/autoridades`, `/legislacion` y próximas capacitaciones en `/` (H-3.3, H-3.4) | `src/app/(publico)/autoridades/**`, `src/app/(publico)/legislacion/**`, `src/app/(publico)/page.tsx`, `src/components/portada/**`, `src/components/portal/**`, `e2e/portal.spec.ts` | B-1, W-1   | Contenido desde la API, Markdown seguro, fuente enlazada si viene en el cuerpo, vacío explicado; la portada sigue estática salvo el bloque cacheado.  |
+| W-15 | Cursos y eventos públicos con detalle (H-3.9)                                                        | `src/app/(publico)/cursos/**`, `src/app/(publico)/eventos/**`, `src/components/capacitaciones/**`, `e2e/capacitaciones.spec.ts`                                                     | B-1        | Filtros `abiertoOtrasProvincias` y `vigentes` en la URL, detalle con 404 uniforme, Open Graph y JSON-LD `Event`.                                      |
+| W-16 | Panel de contenidos: `/panel/cursos` y `/panel/portal` (H-3.5 a H-3.8, H-3.11)                       | `src/app/(panel)/panel/cursos/**`, `src/app/(panel)/panel/portal/**`, `src/components/panel-contenidos/**`, `src/lib/contenidos/**`, `e2e/panel-contenidos.spec.ts`                 | B-1        | Solo presidencia y secretaría; borrador, vista previa, publicar, despublicar con confirmación, baja con `AlertDialog`, invalidación de caché pública. |
+
+W-14 recibe `src/app/(publico)/page.tsx` y `src/components/portada/**` de W-1 después de integrar la oleada 1. W-9 suma una matriz de rutas por rol (`docs/matriz-rutas-roles.md` y `e2e/permisos.spec.ts`): cada ruta privada con cada rol, permitido, sin permiso o redirección al ingreso.
+
+### 9.4 Oleadas (tope 6 subagentes, uno reservado para las specs de historia clínica)
+
+| Oleada | Subagentes `swe-impl`                                    | Lead                                                                       |
+| ------ | -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1      | W-1 a W-6 (W-3 y W-5 terminando)                         | Integrar, lint, tipos, tests, build y e2e; un commit por item              |
+| 2      | W-11, W-13, W-14, W-15, W-16 (5) + 1 de specs de etapa 4 | B-1 antes de lanzar; integrar la oleada 1 en paralelo                      |
+| 3      | W-12, W-7, W-8, W-9, W-10 (5) + specs de etapa 4         | B-2 si el padrón oficial cambia campos; integración contra el backend real |
+
+### 9.5 Camino crítico
+
+1. **Miércoles 9/12**: integrar la oleada 1 (base de legajos, credencial, verificación e ingreso) y B-1; lanzar la oleada 2.
+2. **Jueves 10/12**: integrar la oleada 2 (etapa 3 completa contra la API simulada); con el padrón oficial, ajustar §7 (B-2) y lanzar la oleada 3.
+3. **Viernes 12/12 por la mañana y la tarde**: integrar la oleada 3; primera prueba de punta a punta contra el backend real (auth dev, legajos, credencial, verificación, padrón y contenidos); corregir diferencias de contrato.
+4. **Viernes 12/12 a la noche**: demo completa funcionando con front y back en local; todos los checks en verde; PR en borrador.
+5. **Sábado 13/12**: arreglos y reunión.
+
+Dependencias que pueden bloquear: que el backend implemente a tiempo padrón, contenidos y los DTOs público e interno de la adenda (mientras tanto el frontend avanza contra la API simulada); el padrón oficial para cerrar los campos del legajo; P-33 (padrón indexable) y PA-3.2 (fuente de cada norma) quedan con la opción conservadora.
