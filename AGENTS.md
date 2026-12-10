@@ -20,6 +20,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Antes de trabajar, leer [docs/AGENT.md](docs/AGENT.md), [docs/CEREBRO.md](docs/CEREBRO.md) y [docs/GLOSARY.md](docs/GLOSARY.md).
 
-Al inicio y al final de cada sesión, seguir la habilidad [`.cursor/skills/cerebro/SKILL.md`](.cursor/skills/cerebro/SKILL.md): actualizar el estado, el registro de decisiones y la bitácora. No escribir secretos, precios ni datos personales.
+Al inicio y al final de cada sesión, seguir la habilidad [`.devin/skills/cerebro/SKILL.md`](.devin/skills/cerebro/SKILL.md): actualizar el estado, el registro de decisiones y la bitácora. No escribir secretos, precios ni datos personales.
 
 El cerebro del backend está en [gestion-profesionales-api/docs/CEREBRO.md](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/CEREBRO.md).

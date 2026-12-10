@@ -1,6 +1,6 @@
 # Guía para agentes
 
-Leer esto junto con [`docs/CEREBRO.md`](CEREBRO.md) y [`docs/GLOSARY.md`](GLOSARY.md) antes de modificar el repo. Al cerrar la sesión, actualizar el cerebro como pide [`.cursor/skills/cerebro/SKILL.md`](../.cursor/skills/cerebro/SKILL.md).
+Leer esto junto con [`docs/CEREBRO.md`](CEREBRO.md) y [`docs/GLOSARY.md`](GLOSARY.md) antes de modificar el repo. Al cerrar la sesión, actualizar el cerebro como pide [`.devin/skills/cerebro/SKILL.md`](../.devin/skills/cerebro/SKILL.md).
 
 Next.js 16 no es la versión de la memoria del modelo. Antes de usar una API de framework, leer `node_modules/next/dist/docs/`. En particular: `params` es una promesa, la protección de rutas va en `src/proxy.ts` y no en `middleware.ts`, y `cacheComponents` está activo.
 

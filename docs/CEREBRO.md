@@ -18,15 +18,15 @@ Este frontend es un tenant (`colegio-podologos-jujuy`). No reimplementa reglas d
 
 ## Etapas
 
-| #   | Etapa                                                         | Estado                                                    | Spec detallada                                            |
-| --- | ------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| 0   | Fundación UX y sistema de diseño, transversal                 | Implementada en `feat/fase-1` (entregable del 13/12).     | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
-| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md)  | Implementada en `feat/fase-1`, más la adenda del legajo.  | [spec](specs/etapa-1-legajos-y-credencial.md)             |
-| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)             | Spec lista. Pasa al próximo entregable.                   | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
-| 3   | [Portal público](etapas/03-portal-publico.md)                 | Implementada en `feat/fase-1` (portal propio).            | [spec](specs/etapa-3-portal-publico.md)                   |
-| 4   | [Historia clínica](etapas/04-historia-clinica.md)             | Spec lista. Zonas del pie sin definir.                    | [spec](specs/etapa-4-historia-clinica.md)                 |
-| 5   | [Gestión económica](etapas/05-gestion-economica.md)           | Spec lista. Sin importes y sin conceptos cerrados.        | [spec](specs/etapa-5-gestion-economica.md)                |
-| 6   | [Comisión por uso del sistema](etapas/06-comision-por-uso.md) | Planificada (~1 año). No implementar hasta su aprobación. |
+| #   | Etapa                                                         | Estado                                                                                                                           | Spec detallada                                            |
+| --- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 0   | Fundación UX y sistema de diseño, transversal                 | Implementada en `dev` dentro del alcance de la fase 1. Pendiente la validación final contra el backend real.                     | [spec](specs/etapa-0-fundacion-ux-y-sistema-de-diseno.md) |
+| 1   | [Legajos y credencial QR](etapas/01-legajos-y-credencial.md)  | Implementada en `dev` dentro del alcance de la fase 1, con la adenda provisional del legajo. Pendiente P-46 y el contrato final. | [spec](specs/etapa-1-legajos-y-credencial.md)             |
+| 2   | [Agenda de turnos](etapas/02-agenda-de-turnos.md)             | Spec y UX listas. No implementada; próximo entregable funcional.                                                                 | [spec](specs/etapa-2-agenda-de-turnos.md)                 |
+| 3   | [Portal público](etapas/03-portal-publico.md)                 | Implementada en `dev` dentro del alcance de la fase 1. Pendientes indexación, fuentes y validación final del contrato.           | [spec](specs/etapa-3-portal-publico.md)                   |
+| 4   | [Historia clínica](etapas/04-historia-clinica.md)             | Spec avanzada. No implementada; zonas del pie, anatomía y contrato sin cerrar.                                                   | [spec](specs/etapa-4-historia-clinica.md)                 |
+| 5   | [Gestión económica](etapas/05-gestion-economica.md)           | Spec lista. No implementada; sin importes, moneda ni conceptos cerrados.                                                         | [spec](specs/etapa-5-gestion-economica.md)                |
+| 6   | [Comisión por uso del sistema](etapas/06-comision-por-uso.md) | Planificada (~1 año). No implementar hasta su aprobación.                                                                        |
 
 ## Decisiones
 
@@ -35,7 +35,9 @@ Este frontend es un tenant (`colegio-podologos-jujuy`). No reimplementa reglas d
 - 0001: App Router, grupos `(publico)`, `(panel)`, `(profesional)`, URLs `/panel` y `/profesional`.
 - 0002: Tokens de la credencial, Atkinson Hyperlegible, oro sin texto sobre claro, botones de 48px.
 - 0003: Cliente `/v1` borrador, encabezado `X-Tenant-Slug`, respuestas `unknown`.
-- 0004: Las guardias avisan y no autentican.
+- 0004: Guardias transitorias que avisaban y no autenticaban; reemplazada en parte por 0005.
+- 0005: Sesión y guardias por permiso desde `/v1/auth/me`.
+- 0006: Íconos del código interno de afecciones solo para profesionales.
 
 ## Convenciones
 
@@ -43,10 +45,11 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Estado del código
 
-Rama `feat/fase-1`: etapas 0, 1 y 3 contra la API real (`NEXT_PUBLIC_API_BASE_URL`), sesión en cookie httpOnly con el ingreso dev del backend, guardias por permiso, auditoría por `X-Request-Id`, borrado lógico en contenidos. Plan y work items en [plan-fase-1.md](plan-fase-1.md); matriz de rutas por rol en [matriz-rutas-roles.md](matriz-rutas-roles.md). Tests: Vitest y Playwright contra la API simulada de `e2e/api-simulada/` (datos ficticios); el CI corre también e2e. No hay despliegue productivo. Specs por etapa en `docs/specs/`.
+`dev` incorpora el merge de `feat/fase-1`: etapas 0, 1 y 3 implementadas en frontend dentro del alcance de la fase 1. La app consume `NEXT_PUBLIC_API_BASE_URL`; sesión en cookie httpOnly con el ingreso dev del backend, guardias por permiso, auditoría por `X-Request-Id` y borrado lógico en contenidos. Plan y work items en [plan-fase-1.md](plan-fase-1.md); matriz de rutas por rol en [matriz-rutas-roles.md](matriz-rutas-roles.md). Tests: Vitest y Playwright contra la API simulada de `e2e/api-simulada/` (datos ficticios); el CI corre también e2e. La validación de punta a punta contra el backend real sigue pendiente. No hay despliegue productivo. Specs por etapa en `docs/specs/`; estado consolidado por etapa en [roadmap.md](roadmap.md).
 
 ## Registro de decisiones
 
+- **2026-12-09.** La skill `cerebro` queda instalada en `.devin/skills/cerebro` como versión canónica para Devin; `.devin/config.json` desactiva la importación de Cursor para evitar que la copia legacy compita por `/cerebro`.
 - **2026-12-09.** Sesión y guardias por permiso desde `/v1/auth/me` ([ADR 0005](adr/0005-sesion-y-guardias-por-permiso.md)). Historia clínica configurable por plantillas ([anexo B](specs/etapa-4-historia-clinica-podologica.md)). Código interno de afecciones solo para profesionales; el paciente nunca lo ve ([ADR 0006](adr/0006-iconos-del-codigo-interno-de-afecciones.md)).
 - **2026-12-09.** Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
 - **2026-12-08.** Se funda el repo como frontend de un solo colegio sobre una API multi-tenant. Las cinco etapas se documentan y no se implementan. Ver ADR 0001 a 0004.
@@ -61,7 +64,7 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 - P-46: campos definitivos del legajo, pendientes del padrón oficial.
 - Contrato de la adenda, permisos en `/me`, usuarios y restauración: propuestos por el frontend, a alinear con el backend.
-- Si la primera entrega es solo la etapa 1.
+- Confirmar con el Colegio el alcance de la primera entrega, hoy implementado como etapas 0, 1 y 3.
 - Si el portal reemplaza a Google Sites.
 - Permisos del matriculado.
 - Contrato real de `/v1`, cuando el otro repo lo publique.
@@ -70,15 +73,23 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Próximos pasos
 
-1. E2E en verde y PR `feat/fase-1` → `dev` (nunca a `main`).
-2. Prueba de punta a punta contra el backend real y ajustes de contrato.
-3. Demo el sábado 12/12; congelamiento el domingo 13/12 a las 18:00.
+1. Prueba de punta a punta contra el backend real y ajustes de contrato.
+2. Demo el sábado 12/12; congelamiento el domingo 13/12 a las 18:00; reunión el domingo 13/12 a las 22:00.
+3. Después del entregable, planificar la etapa 2 (agenda de turnos), la consulta de auditoría `/panel/auditoria` y los pendientes de contrato `/v1`.
 
 ## Bitácora de sesiones
 
 ### 2026-12-09 — Suite e2e en verde en `feat/fase-1`
 
 Se corrigieron las diez fallas de Playwright: `await io()` antes de generar el `X-Request-Id` en el cliente de la API (error `blocking-prerender-crypto` de Next con `partialPrefetching`), indicador de devtools oculto en e2e porque tapaba botones en celular, y aislamiento de los conteos que dependían del alta de legajos de otros tests en paralelo. Pendiente: nada de esta tarea; sigue el alcance de la fase 1.
+
+### 2026-12-09 — Roadmap y estado de etapas actualizados
+
+Se corrigió [roadmap.md](roadmap.md) para reflejar el merge de `feat/fase-1` en `dev`: etapas 0, 1 y 3 implementadas en frontend dentro del alcance de la fase 1; etapa 2 como próximo entregable; etapas 4 y 5 sin implementación; etapa 6 diferida. Se actualizaron este cerebro, la tabla de etapas, el estado del código, el resumen de ADR, las preguntas que traban el próximo paso y los próximos pasos. Pendiente: validar de punta a punta contra el backend real y cerrar los contratos y preguntas abiertas.
+
+### 2026-12-09 — Skill cerebro para Devin
+
+Se instaló la versión canónica en `.devin/skills/cerebro` con contexto fijo del proyecto, lectura inicial de documentos, reglas innegociables y cierre de sesión. Las referencias de `AGENTS.md`, `docs/AGENT.md`, `README.md` y `CONTRIBUTING.md` apuntan a esa versión. Devin deja de importar la configuración de Cursor en este repo para que `/cerebro` resuelva solo la skill nativa; la copia histórica `.cursor/skills/cerebro` queda para compatibilidad fuera de Devin. Pendiente: mantener la skill cuando cambien contratos, roles o convenciones.
 
 ### 2026-12-09 — Specs de seguridad, historia clínica configurable y código de afecciones
 
