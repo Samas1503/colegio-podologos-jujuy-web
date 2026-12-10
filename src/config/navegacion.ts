@@ -78,8 +78,14 @@ export const enlacesPanel = [
     descripcion: "Credencial con QR de verificación.",
   },
   {
+    href: "/panel/archivos",
+    permiso: "archivos.leer",
+    etiqueta: "Archivos",
+    descripcion: "Imágenes y documentos subidos por contexto.",
+  },
+  {
     href: "/panel/usuarios",
-    permiso: "usuarios.validar",
+    permiso: "usuarios.leer",
     etiqueta: "Usuarios",
     descripcion: "Validar registros, asignar roles y designar personal.",
   },

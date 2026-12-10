@@ -8,6 +8,7 @@ import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { EsqueletoLegajoPropio } from "@/components/profesional/esqueleto-legajo-propio";
 import { VistaLegajoPropio } from "@/components/profesional/vista-legajo-propio";
+import { SubidorArchivos } from "@/components/archivos/subidor-archivos";
 
 export const metadata: Metadata = {
   title: "Mi legajo",
@@ -48,5 +49,23 @@ async function ContenidoMiLegajo() {
       />
     );
   }
-  return <VistaLegajoPropio legajo={legajo} />;
+  return (
+    <>
+      <VistaLegajoPropio legajo={legajo} />
+      <section aria-labelledby="subir-documentacion" className="flex flex-col gap-3">
+        <h2 id="subir-documentacion" className="text-2xl font-bold">
+          Subir documentación
+        </h2>
+        <p className="text-lg text-muted-foreground">
+          Puede adjuntar una imagen o documento de su legajo. Queda registrado con su ficha.
+        </p>
+        <SubidorArchivos
+          contextoInicial="documentos/legajo"
+          entidadTipo="profesional"
+          entidadId={legajo.id}
+          contextoFijo
+        />
+      </section>
+    </>
+  );
 }

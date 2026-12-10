@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
@@ -223,4 +224,71 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@keyframes entrada-suave {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--rotacion, 0deg));
+  }
+  50% {
+    transform: translateY(-12px) rotate(var(--rotacion, 0deg));
+  }
+}
+
+@keyframes huella-carga {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(5px) scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+}
+
+@utility animacion-entrada {
+  animation: entrada-suave 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility flotar {
+  animation: flotar 5.5s ease-in-out infinite;
+}
+
+@utility tarjeta-vidrio {
+  border: 1px solid rgb(255 255 255 / 0.58);
+  background: rgb(255 255 255 / 0.76);
+  box-shadow:
+    0 22px 70px rgb(0 48 25 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(18px);
+}
+
+@utility texto-degradado {
+  background: linear-gradient(100deg, var(--verde-950), var(--verde-600) 58%, var(--oro-600));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.huella-paso {
+  animation: huella-carga 1.15s ease-in-out infinite;
+}
+.huella-paso:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.huella-paso:nth-child(3) {
+  animation-delay: 0.32s;
 }

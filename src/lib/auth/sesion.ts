@@ -6,7 +6,7 @@ import { esErrorApi } from "@/lib/api/errores";
 import type { Sesion } from "@/lib/api/tipos";
 import { leerTokenSesion } from "@/lib/auth/cookie";
 import { esRol, tieneAlgunRol, type Rol } from "@/lib/auth/roles";
-import { tienePermiso, type Permiso } from "@/lib/auth/permisos";
+import { normalizarPermisosApi, tienePermiso, type Permiso } from "@/lib/auth/permisos";
 
 /**
  * Sesión actual según `GET /v1/auth/me`, una sola vez por request.
@@ -17,7 +17,11 @@ export const obtenerSesion = cache(async (): Promise<Sesion | null> => {
   if (!(await leerTokenSesion())) return null;
   try {
     const sesion = await apiServidor().getMe();
-    return { ...sesion, roles: (sesion.roles as unknown[]).filter(esRol) };
+    return {
+      ...sesion,
+      roles: (sesion.roles as unknown[]).filter(esRol),
+      permisos: normalizarPermisosApi(sesion.permisos),
+    };
   } catch (error) {
     if (esErrorApi(error) && error.estado === 401) return null;
     throw error;

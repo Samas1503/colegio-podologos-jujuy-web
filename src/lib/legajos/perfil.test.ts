@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Formacion, FormacionPublica, PerfilPublico } from "@/lib/api/tipos";
-import { aPerfilPublico, formacionUnificada } from "@/lib/legajos/perfil";
+import { aPerfilPublico, formacionInternaDe, formacionUnificada } from "@/lib/legajos/perfil";
 
 const FORMACION_INTERNA: Formacion = {
   titulos: [
@@ -149,6 +149,67 @@ describe("aPerfilPublico", () => {
     });
     expect(perfil?.especialidades).toEqual([]);
     expect(perfil?.formacion).toEqual({ titulos: [], certificaciones: [], cursos: [] });
+  });
+});
+
+describe("formacionInternaDe", () => {
+  it("agrupa la lista plana del backend por tipo sin perder fecha, horas ni respaldo", () => {
+    const formacion = formacionInternaDe([
+      {
+        id: "f1",
+        tipo: "titulo",
+        titulo: "Podólogo Universitario",
+        institucion: "Universidad Ejemplo",
+        fecha: null,
+        anio: 2017,
+        horas: null,
+        detalle: null,
+        documentoId: "doc-1",
+        tieneRespaldo: true,
+      },
+      {
+        id: "f2",
+        tipo: "curso",
+        titulo: "Curso de ortesis",
+        institucion: "Instituto Ejemplo",
+        fecha: "2024-05-20",
+        anio: null,
+        horas: 20,
+        detalle: null,
+        documentoId: null,
+        tieneRespaldo: false,
+      },
+      {
+        id: "f3",
+        tipo: "certificacion",
+        titulo: "Certificación en pie diabético",
+        institucion: "Asociación Ejemplo",
+        fecha: null,
+        anio: 2023,
+        horas: null,
+        detalle: "Detalle ficticio",
+        documentoId: "doc-2",
+        tieneRespaldo: true,
+      },
+    ]);
+
+    expect(formacion.titulos[0]).toMatchObject({
+      titulo: "Podólogo Universitario",
+      anio: 2017,
+      documentoId: "doc-1",
+    });
+    expect(formacion.cursos[0]).toMatchObject({
+      nombre: "Curso de ortesis",
+      fecha: "2024-05-20",
+      horas: 20,
+      documentoId: null,
+    });
+    expect(formacion.certificaciones[0]).toMatchObject({
+      nombre: "Certificación en pie diabético",
+      anio: 2023,
+      detalle: "Detalle ficticio",
+      documentoId: "doc-2",
+    });
   });
 });
 

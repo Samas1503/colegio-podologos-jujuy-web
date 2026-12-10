@@ -1,10 +1,13 @@
 import { conConsulta, rutasApi } from "@/lib/api/rutas";
 import type { ClienteApi } from "@/lib/api/cliente";
-import type { Rol } from "@/lib/auth/roles";
+import { esRol, type Rol } from "@/lib/auth/roles";
+import { formacionInternaDe } from "@/lib/legajos/perfil";
 import type {
   Contenido,
   ContenidoAlta,
   ContenidoCambios,
+  Archivo,
+  FiltrosArchivos,
   ContenidoPublico,
   CredencialDetalle,
   Documento,
@@ -17,7 +20,6 @@ import type {
   FiltrosPadron,
   FiltrosUsuarios,
   UsuarioInstitucion,
-  Formacion,
   FiltrosFaltantes,
   FiltrosProfesionales,
   LegajoPropio,
@@ -33,6 +35,36 @@ import type {
   Verificacion,
 } from "@/lib/api/tipos";
 
+type ConFormacionCruda<T> = Omit<T, "formacion"> & { formacion?: unknown };
+
+type UsuarioBackend = Record<string, unknown> & {
+  userId?: unknown;
+  id?: unknown;
+  estadoValidacion?: unknown;
+  estadoRegistro?: unknown;
+};
+
+function mapearUsuario(usuario: UsuarioBackend): UsuarioInstitucion {
+  const estado =
+    typeof usuario.estadoValidacion === "string"
+      ? usuario.estadoValidacion
+      : usuario.estadoRegistro;
+  return {
+    id: String(usuario.userId ?? usuario.id ?? ""),
+    nombreVisible: typeof usuario.nombreVisible === "string" ? usuario.nombreVisible : "",
+    email: typeof usuario.email === "string" ? usuario.email : "",
+    estadoRegistro: ["pendiente", "validado", "rechazado"].includes(String(estado))
+      ? (estado as UsuarioInstitucion["estadoRegistro"])
+      : "pendiente",
+    roles: Array.isArray(usuario.roles) ? usuario.roles.filter(esRol) : [],
+    profesionalId: typeof usuario.profesionalId === "string" ? usuario.profesionalId : null,
+  };
+}
+
+function mapearPaginaUsuarios(pagina: Pagina<UsuarioBackend>): Pagina<UsuarioInstitucion> {
+  return { ...pagina, datos: pagina.datos.map(mapearUsuario) };
+}
+
 /**
  * Operaciones tipadas de las etapas 0, 1 y 3. Una función por operationId del contrato.
  * `tenant` en las públicas es el slug de la ruta `/v1/publico/{tenantSlug}`.
@@ -44,8 +76,12 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
 
     listProfesionales: (filtros: FiltrosProfesionales = {}) =>
       s<Pagina<Profesional>>(conConsulta(rutasApi.profesionales, filtros)),
-    getProfesional: (profesionalId: string) =>
-      s<ProfesionalDetalle>(rutasApi.profesional(profesionalId)),
+    getProfesional: async (profesionalId: string) => {
+      const profesional = await s<ConFormacionCruda<ProfesionalDetalle>>(
+        rutasApi.profesional(profesionalId),
+      );
+      return { ...profesional, formacion: formacionInternaDe(profesional.formacion) };
+    },
     createProfesional: (alta: ProfesionalAlta) =>
       s<ProfesionalDetalle>(rutasApi.profesionales, { method: "POST", cuerpo: alta }),
     updateProfesional: (profesionalId: string, cambios: ProfesionalCambios) =>
@@ -53,7 +89,10 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
         method: "PATCH",
         cuerpo: cambios,
       }),
-    getMiLegajo: () => s<LegajoPropio>(rutasApi.miLegajo),
+    getMiLegajo: async () => {
+      const legajo = await s<ConFormacionCruda<LegajoPropio>>(rutasApi.miLegajo);
+      return { ...legajo, formacion: formacionInternaDe(legajo.formacion) };
+    },
 
     listTiposDocumento: (consulta: { limite?: number; cursor?: string } = {}) =>
       s<Pagina<TipoDocumento>>(conConsulta(rutasApi.tiposDocumento, consulta)),
@@ -66,6 +105,11 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
     listDocumentosFaltantes: (filtros: FiltrosFaltantes = {}) =>
       s<Pagina<FaltanteProfesional>>(conConsulta(rutasApi.documentosFaltantes, filtros)),
 
+    listArchivos: (filtros: FiltrosArchivos = {}) =>
+      s<{ datos: Archivo[] }>(conConsulta(rutasApi.archivos, filtros)),
+    uploadArchivo: (formData: FormData) =>
+      s<Archivo>(rutasApi.archivos, { method: "POST", formData }),
+
     getCredencial: (profesionalId: string) =>
       s<CredencialDetalle>(rutasApi.credencial(profesionalId)),
     issueCredencial: (profesionalId: string, idempotencia?: string) =>
@@ -74,21 +118,27 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
       s<void>(rutasApi.revocarCredencial(profesionalId), { method: "POST" }),
     getMiCredencial: () => s<CredencialDetalle>(rutasApi.miCredencial),
 
-    getFormacion: (profesionalId: string) => s<Formacion>(rutasApi.formacion(profesionalId)),
-
     verifyCredencial: (token: string) => s<Verificacion>(rutasApi.verificacion(token)),
 
-    listUsuarios: (filtros: FiltrosUsuarios = {}) =>
-      s<Pagina<UsuarioInstitucion>>(conConsulta(rutasApi.usuarios, filtros)),
+    listUsuarios: async (filtros: FiltrosUsuarios = {}) => {
+      const { estadoRegistro, ...resto } = filtros;
+      const pagina = await s<Pagina<UsuarioBackend>>(
+        conConsulta(rutasApi.usuarios, { ...resto, estadoValidacion: estadoRegistro }),
+      );
+      return mapearPaginaUsuarios(pagina);
+    },
     validarUsuario: (usuarioId: string) =>
-      s<UsuarioInstitucion>(rutasApi.validarUsuario(usuarioId), { method: "POST" }),
-    rechazarUsuario: (usuarioId: string, motivo?: string) =>
-      s<UsuarioInstitucion>(rutasApi.rechazarUsuario(usuarioId), {
+      s<void>(rutasApi.validarUsuario(usuarioId), {
         method: "POST",
-        cuerpo: motivo ? { motivo } : undefined,
+        cuerpo: { resultado: "validado" },
+      }),
+    rechazarUsuario: (usuarioId: string, motivo?: string) =>
+      s<void>(rutasApi.validarUsuario(usuarioId), {
+        method: "POST",
+        cuerpo: { resultado: "rechazado", ...(motivo ? { motivo } : {}) },
       }),
     asignarRol: (usuarioId: string, rol: Rol) =>
-      s<UsuarioInstitucion>(rutasApi.rolesUsuario(usuarioId), { method: "POST", cuerpo: { rol } }),
+      s<void>(rutasApi.rolesUsuario(usuarioId), { method: "POST", cuerpo: { rol } }),
     /** Retiro lógico del rol (borrado lógico de la asignación). */
     retirarRol: (usuarioId: string, rol: Rol) =>
       s<void>(rutasApi.rolUsuario(usuarioId, rol), { method: "DELETE" }),

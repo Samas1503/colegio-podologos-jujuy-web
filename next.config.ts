@@ -38,6 +38,12 @@ const cabecerasDeSeguridad = [
 const sinIndexar = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // La preview de Orca proxifía localhost con un puerto efímero en 127.0.0.1.
+      allowedOrigins: ["127.0.0.1:34493"],
+    },
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // Los e2e usan otro directorio para no chocar con `npm run dev` en el puerto 3000.

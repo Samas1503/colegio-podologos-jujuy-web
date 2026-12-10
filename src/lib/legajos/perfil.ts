@@ -47,7 +47,57 @@ function itemsDe(lista: unknown): Registro[] {
   return Array.isArray(lista) ? lista.filter(esRegistro) : [];
 }
 
+/** El backend runtime devuelve la formación como lista plana discriminada por `tipo`. */
+export function formacionInternaDe(valor: unknown): Formacion {
+  const formacion: Formacion = { cursos: [], titulos: [], certificaciones: [] };
+  for (const item of itemsDe(valor)) {
+    const base = {
+      id: textoOUndefined(item.id) ?? "",
+      institucion: textoOUndefined(item.institucion) ?? "",
+      documentoId: textoONulo(item.documentoId),
+    };
+    if (item.tipo === "titulo") {
+      formacion.titulos.push({
+        ...base,
+        titulo: textoOUndefined(item.titulo) ?? "",
+        anio: numeroONulo(item.anio),
+      });
+    } else if (item.tipo === "certificacion") {
+      formacion.certificaciones.push({
+        ...base,
+        nombre: textoOUndefined(item.titulo) ?? textoOUndefined(item.nombre) ?? "",
+        fecha: textoONulo(item.fecha),
+        anio: numeroONulo(item.anio),
+        detalle: textoONulo(item.detalle),
+      });
+    } else if (item.tipo === "curso") {
+      formacion.cursos.push({
+        ...base,
+        nombre: textoOUndefined(item.titulo) ?? textoOUndefined(item.nombre) ?? "",
+        fecha: textoONulo(item.fecha),
+        horas: numeroONulo(item.horas),
+      });
+    }
+  }
+  return formacion;
+}
+
+function formacionPublicaPlana(valor: unknown): FormacionPublica {
+  const interna = formacionInternaDe(valor);
+  const publicaItem = <T extends { documentoId: string | null }>(item: T) => {
+    const { documentoId, ...resto } = item;
+    void documentoId;
+    return { ...resto, respaldoDocumental: item.documentoId != null };
+  };
+  return {
+    titulos: interna.titulos.map(publicaItem),
+    certificaciones: interna.certificaciones.map(publicaItem),
+    cursos: interna.cursos.map(publicaItem),
+  };
+}
+
 function formacionPublicaDe(valor: unknown): FormacionPublica {
+  if (Array.isArray(valor)) return formacionPublicaPlana(valor);
   const origen = esRegistro(valor) ? valor : {};
   return {
     titulos: itemsDe(origen.titulos).map((t) => ({

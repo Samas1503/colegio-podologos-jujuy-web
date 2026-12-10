@@ -79,6 +79,18 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-10 — Barra lateral operativa y requisitos 2026
+
+La navegación de panel/profesional quedó concentrada en una barra lateral desplegable con accesos según permisos, tenant/rol de la sesión y botón de cerrar sesión; el encabezado interno duplicado se retiró. Se publicó el PDF de requisitos de matriculación 2026 en `/documentos/requisitos-matriculacion-2026.pdf` y se agregó en la ficha del legajo una lista de los 15 requisitos con estados `presentado`, `falta presentar` o `sin tipo documental configurado` según los tipos documentales actuales del backend. No se publicaron importes. Pendiente: configurar en backend los tipos documentales faltantes para que el checklist sea completo.
+
+### 2026-12-10 — Rediseño visual inicial de la portada
+
+Se incorporó HeroUI v3 con Tailwind 4 y se renovó la portada con una composición verde/blanco inspirada en tableros modernos: credencial flotante, tarjetas con vidrio, acentos oro, microinteracciones hover, entradas animadas y huella visual podológica. Se agregó un indicador de carga con pasos de pie para rutas públicas y utilidades globales de animación respetando `prefers-reduced-motion`. Pendiente: extender el mismo lenguaje visual al resto del portal, validar visualmente en navegador y completar e2e.
+
+### 2026-12-10 — OpenAPI runtime del backend revisado
+
+`/docs` y `/reference` del backend sirven el mismo OpenAPI runtime: 41 rutas y 50 operaciones. Están implementadas las operaciones de health, auth/tenant, legajos, credenciales, documentos, contenidos, portal público, usuarios, personal y auditoría; siguen como stubs 501 turnos, notificaciones, webhook de WhatsApp, historia clínica y finanzas. Se adaptó el frontend al contrato implementado: normaliza `permisos` de `{codigo, alcance}` a los permisos de pantalla, separa `usuarios.leer` de `usuarios.validar`, lee la formación embebida en la ficha como lista plana y la agrupa en el cliente, usa `POST /validar` con `{resultado:"rechazado"}` para el rechazo y traduce `userId`/`estadoValidacion` al modelo de usuarios del frontend. Smoke contra el backend real: `/panel/legajos`, `/panel/usuarios`, `/panel/cursos`, `/panel/documentacion`, `/panel/credenciales`, `/profesional/mi-legajo`, `/profesional/mi-credencial`, ficha privada y perfil público devuelven 200 con datos del seed. Verificación unitaria: 175/175. Pendiente: probar de punta a punta las mutaciones y completar e2e con navegador instalado.
+
 ### 2026-12-09 — Suite e2e en verde en `feat/fase-1`
 
 Se corrigieron las diez fallas de Playwright: `await io()` antes de generar el `X-Request-Id` en el cliente de la API (error `blocking-prerender-crypto` de Next con `partialPrefetching`), indicador de devtools oculto en e2e porque tapaba botones en celular, y aislamiento de los conteos que dependían del alta de legajos de otros tests en paralelo. Pendiente: nada de esta tarea; sigue el alcance de la fase 1.
@@ -86,6 +98,10 @@ Se corrigieron las diez fallas de Playwright: `await io()` antes de generar el `
 ### 2026-12-09 — Smoke local contra el backend real
 
 Se levantó la API local con PGlite, migraciones y seed ficticio, y el frontend en `next dev`. Respondieron `/health`, `/health/ready`, el ingreso dev de `secretaria` y `profesional`, `/v1/auth/me`, las páginas públicas principales y las rutas privadas `/panel/legajos` y `/profesional/mi-legajo`. Se corrigió el cliente API para hacer `await io()` antes de generar `X-Request-Id`; Next 16 excluye ese valor aleatorio del prerender con `cacheComponents`. Verificado: typecheck, lint del archivo, Prettier y 172/172 tests unitarios. Pendiente: validación punta a punta completa de contratos y flujos de negocio contra el backend real.
+
+### 2026-12-10 — Archivos subidos por contexto
+
+Se integró el contrato nuevo del backend para archivos: tipos y rutas `/v1/archivos`, cliente multipart sin fijar `Content-Type`, permisos de interfaz `archivos.leer`/`archivos.subir`, página `/panel/archivos`, componente reusable de subida y proxies BFF para subir/descargar sin exponer el token en el navegador. El binario queda autenticado detrás de `/api/archivos/[archivoId]/contenido`. Verificado contra backend real: `/panel/archivos` 200 con sesión de secretaría, subida por el proxy 201, descarga por proxy 200 con el mismo hash del archivo y 175/175 tests unitarios, lint y typecheck. También quedó integrado en `/profesional/mi-legajo` con contexto fijo `documentos/legajo` y entidad propia; se verificó una subida profesional real 201 por el proxy. Pendiente: vincularlo a cursos/eventos, usuarios e historia clínica cuando esos flujos lo requieran.
 
 ### 2026-12-09 — Roadmap y estado de etapas actualizados
 

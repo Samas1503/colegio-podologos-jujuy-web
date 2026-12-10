@@ -22,6 +22,7 @@ import { DocumentacionLegajo } from "@/components/legajos/ficha/documentacion-le
 import { CambioHabilitacion } from "@/components/legajos/ficha/cambio-habilitacion";
 import { InsigniasConfianza } from "@/components/formacion/insignias-confianza";
 import { LineaDeTiempoFormacion } from "@/components/formacion/linea-de-tiempo-formacion";
+import { RequisitosMatriculacion } from "@/components/legajos/requisitos-matriculacion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,12 +71,11 @@ async function ContenidoFicha({
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
   const { sesion } = acceso;
 
-  // La ficha, su documentación y su formación se piden en paralelo: si solo falla una
-  // sección, la ficha igual se muestra con el error acotado a esa sección.
-  const [resultadoProfesional, resultadoDocumentos, resultadoFormacion] = await Promise.allSettled([
+  // La formación ya viene embebida en la ficha; la documentación se pide en paralelo
+  // para que un error de esa sección no impida mostrar el legajo.
+  const [resultadoProfesional, resultadoDocumentos] = await Promise.allSettled([
     apiServidor().getProfesional(profesionalId),
     apiServidor().listDocumentos({ profesionalId, limite: 100 }),
-    apiServidor().getFormacion(profesionalId),
   ]);
 
   if (resultadoProfesional.status === "rejected") {
@@ -106,8 +106,7 @@ async function ContenidoFicha({
   const profesional = resultadoProfesional.value;
   const documentos: Documento[] | null =
     resultadoDocumentos.status === "fulfilled" ? resultadoDocumentos.value.datos : null;
-  const formacion: Formacion | null =
-    resultadoFormacion.status === "fulfilled" ? resultadoFormacion.value : null;
+  const formacion: Formacion | null = profesional.formacion ?? null;
   const puedeEditar = tienePermiso(sesion, "profesionales.editar");
   // Los datos personales se muestran solo si el rol tiene el permiso Y la API los devolvió.
   // Para tesorería (o si el backend no los manda) la sección no se renderiza.
@@ -126,7 +125,7 @@ async function ContenidoFicha({
         resultadoDocumentos.status === "rejected" ? resultadoDocumentos.reason : null
       }
       formacion={formacion}
-      errorFormacion={resultadoFormacion.status === "rejected" ? resultadoFormacion.reason : null}
+      errorFormacion={null}
       puedeEditar={puedeEditar}
       aviso={aviso}
       verDatosPersonales={verDatosPersonales}
@@ -306,7 +305,10 @@ function Ficha({
                 />
               )
             ) : (
-              <LineaDeTiempoFormacion items={itemsFormacion} />
+              <>
+                <LineaDeTiempoFormacion items={itemsFormacion} />
+                <RequisitosMatriculacion documentos={documentos ?? []} />
+              </>
             )}
           </section>
 

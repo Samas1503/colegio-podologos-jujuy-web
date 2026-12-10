@@ -24,6 +24,8 @@ export function nuevoRequestId() {
 export type OpcionesSolicitud = Omit<RequestInit, "body"> & {
   /** Se serializa como JSON. */
   cuerpo?: unknown;
+  /** Formulario multipart. No poner Content-Type: el navegador/fetch agrega el boundary. */
+  formData?: FormData;
   /** Clave de idempotencia para POST que la declaran (por ejemplo, emitir credencial). */
   idempotencia?: string;
 };
@@ -32,7 +34,7 @@ export function crearClienteApi(opciones: OpcionesClienteApi) {
   const base = opciones.baseUrl.replace(/\/+$/, "");
 
   async function solicitar<T>(ruta: string, init: OpcionesSolicitud = {}): Promise<T> {
-    const { cuerpo, idempotencia, ...resto } = init;
+    const { cuerpo, formData, idempotencia, ...resto } = init;
     const url = new URL(ruta.replace(/^\//, ""), `${base}/`);
     const headers = new Headers(resto.headers);
     headers.set("Accept", "application/json, application/problem+json");
@@ -64,7 +66,7 @@ export function crearClienteApi(opciones: OpcionesClienteApi) {
         cache: "no-store",
         ...resto,
         headers,
-        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+        body: formData ?? (cuerpo === undefined ? undefined : JSON.stringify(cuerpo)),
       });
     } catch {
       throw new ErrorApi(0, ruta, { codigo: SIN_CONEXION, requestId });

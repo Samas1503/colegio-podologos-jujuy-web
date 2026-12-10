@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FileStack, GraduationCap, ListChecks, QrCode } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@heroui/react";
 import { enlacesPublicosSecundarios } from "@/config/navegacion";
 
 const FUNCIONES = [
@@ -35,16 +35,16 @@ export function Funciones() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FUNCIONES.map((funcion) => (
             <li key={funcion.titulo}>
-              <Card className="h-full">
-                <CardHeader>
-                  <div className="flex size-12 items-center justify-center rounded-lg bg-verde-50">
-                    <funcion.icono className="size-6 text-primary" aria-hidden="true" />
+              <Card className="animacion-entrada h-full rounded-3xl border-verde-200 bg-white/85 shadow-lg shadow-verde-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-verde-950/10">
+                <Card.Header>
+                  <div className="mb-3 flex size-13 items-center justify-center rounded-2xl bg-linear-to-br from-verde-100 to-oro-100 text-primary">
+                    <funcion.icono className="size-6" aria-hidden="true" />
                   </div>
-                  <CardTitle className="text-xl">{funcion.titulo}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-base text-muted-foreground">{funcion.texto}</p>
-                </CardContent>
+                  <Card.Title className="text-xl">{funcion.titulo}</Card.Title>
+                  <Card.Description className="text-base text-muted-foreground">
+                    {funcion.texto}
+                  </Card.Description>
+                </Card.Header>
               </Card>
             </li>
           ))}

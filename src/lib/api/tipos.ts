@@ -32,8 +32,8 @@ export type Sesion = {
   /** Llega como string desde la API; `sesion.ts` descarta códigos desconocidos. */
   roles: Rol[];
   profesionalId: Uuid | null;
-  /** Códigos `recurso.accion` del catálogo del backend (propuesto). Ver src/lib/auth/permisos.ts. */
-  permisos?: string[];
+  /** Permisos del backend: strings del contrato anterior u objetos `{codigo, alcance}` del runtime. */
+  permisos?: (string | { codigo?: unknown; alcance?: unknown })[];
 };
 
 export const ESTADOS_HABILITACION = ["habilitado", "no_habilitado", "pendiente"] as const;
@@ -133,6 +133,7 @@ export type ProfesionalDetalle = Profesional &
     userId: Uuid | null;
     /** Credencial vigente resumida; el detalle completo sale de `getCredencial`. */
     credencial: { id: Uuid; emitidaEn: FechaHora } | null;
+    formacion?: Formacion;
     creadoEn: FechaHora;
     actualizadoEn: FechaHora;
     documentacion: { presentados: number; faltantes: number };
@@ -317,8 +318,8 @@ export type UsuarioInstitucion = {
   email: string;
   estadoRegistro: EstadoRegistro;
   roles: Rol[];
-  profesionalId: Uuid | null;
-  creadoEn: FechaHora;
+  profesionalId?: Uuid | null;
+  creadoEn?: FechaHora;
 };
 
 export type FiltrosUsuarios = {
@@ -327,4 +328,38 @@ export type FiltrosUsuarios = {
   q?: string;
   limite?: number;
   cursor?: string;
+};
+
+/** Archivos institucionales: metadata en base; el binario se descarga autenticado. */
+export const CONTEXTOS_ARCHIVO = [
+  "usuarios/foto",
+  "profesionales/foto",
+  "documentos/legajo",
+  "historias-clinicas/imagen",
+  "contenidos/curso",
+  "contenidos/evento",
+  "contenidos/general",
+] as const;
+export type ContextoArchivo = (typeof CONTEXTOS_ARCHIVO)[number];
+
+export type Archivo = {
+  id: Uuid;
+  contexto: ContextoArchivo;
+  entidadTipo: string | null;
+  entidadId: Uuid | null;
+  nombreOriginal: string;
+  mimeType: string;
+  extension: string;
+  tamanoBytes: number;
+  sha256: string;
+  urlContenido: string;
+  creadoEn: FechaHora;
+  actualizadoEn: FechaHora;
+};
+
+export type FiltrosArchivos = {
+  contexto?: ContextoArchivo;
+  entidadTipo?: string;
+  entidadId?: Uuid;
+  limite?: number;
 };

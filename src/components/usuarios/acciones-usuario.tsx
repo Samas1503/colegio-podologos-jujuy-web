@@ -37,7 +37,7 @@ type Dialogo =
 type Aviso = { texto: string; error: boolean } | null;
 
 /**
- * Acciones del registro y de roles de una cuenta. La página ya exigió `usuarios.validar`;
+ * Acciones del registro y de roles de una cuenta. La página ya exigió `usuarios.leer`;
  * las actions vuelven a validar permisos y el backend decide.
  */
 export function AccionesUsuario({

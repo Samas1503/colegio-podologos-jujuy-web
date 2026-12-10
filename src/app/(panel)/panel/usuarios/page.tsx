@@ -56,7 +56,7 @@ const VACIO: Record<EstadoRegistro, { titulo: string; descripcion: string }> = {
 
 async function ContenidoUsuarios({ estado }: { estado: EstadoRegistro }) {
   const volver = hrefUsuarios(estado);
-  const acceso = await requerirPermiso("usuarios.validar", volver);
+  const acceso = await requerirPermiso("usuarios.leer", volver);
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   let pagina: Pagina<UsuarioInstitucion> | null = null;
