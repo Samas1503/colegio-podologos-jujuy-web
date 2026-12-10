@@ -36,6 +36,8 @@ test.describe("ingreso local", () => {
     await page.goto("/panel");
     await page.waitForLoadState("networkidle");
 
+    const abrirMenu = page.getByRole("button", { name: "Abrir menú" });
+    if (await abrirMenu.isVisible()) await abrirMenu.click();
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/ingresar\?salida=1/);
     await expect(page.getByRole("status").filter({ hasText: "Cerró la sesión." })).toBeVisible();

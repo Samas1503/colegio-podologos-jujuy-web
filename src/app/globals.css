@@ -237,6 +237,17 @@
   }
 }
 
+@keyframes entrada-lateral {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes flotar {
   0%,
   100% {
@@ -261,6 +272,10 @@
 
 @utility animacion-entrada {
   animation: entrada-suave 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animacion-entrada-lateral {
+  animation: entrada-lateral 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @utility flotar {
@@ -291,4 +306,11 @@
 }
 .huella-paso:nth-child(3) {
   animation-delay: 0.32s;
+}
+
+/* Sobre superficies oscuras el anillo dorado de 3px gana al anillo azul de HeroUI. */
+.superficie-oscura :is(a, button, [tabindex]):is(:focus-visible, [data-focus-visible="true"]) {
+  outline: 3px solid var(--ring-inverse);
+  outline-offset: 3px;
+  box-shadow: none;
 }

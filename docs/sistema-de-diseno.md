@@ -38,7 +38,7 @@ Los tokens de shadcn (`--primary`, `--sidebar`, `--ring`) apuntan a esta paleta 
 - shadcn/ui sobre Radix, estilo `radix-nova`. Configuración en `components.json`.
 - `Button` tamaño `default`: alto mínimo 48px y texto de 18px. `lg` es todavía más grande. `xs` y `sm` no se usan en una acción principal.
 - `Badge` de la librería es chico. Si comunica un estado al usuario, se agranda con clases (`min-h-8`, `text-base`).
-- Enlaces de navegación: alto mínimo 48px, en `src/components/navegacion/lista-de-enlaces.tsx`.
+- Enlaces de navegación: alto mínimo 48px, en `src/components/navegacion/lista-de-enlaces.tsx`. La barra lateral de las zonas privadas vive en `src/components/navegacion/barra-lateral.tsx`.
 - Una página sin lógica usa `PaginaPendiente`: un `h1`, un párrafo y la lista de lo que falta.
 
 ## Accesibilidad
@@ -54,7 +54,7 @@ Objetivo: WCAG 2.2 AA.
 - Objetivos táctiles de al menos 48px en lo que la persona tiene que apretar.
 - Una decisión por paso en la reserva. El resumen queda fijo abajo.
 - El sitio sale en claro. El bloque `.dark` existe para no heredar el negro de la plantilla, y no se activa.
-- Respetar `prefers-reduced-motion` cuando haya animación. Hoy no hay.
+- Respetar `prefers-reduced-motion` cuando haya animación: `globals.css` la neutraliza para todo el sitio.
 - Formularios con `label` visible, no solo un placeholder.
 
 ## Credencial

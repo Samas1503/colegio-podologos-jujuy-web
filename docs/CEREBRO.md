@@ -1,6 +1,6 @@
 # Cerebro
 
-Última actualización: 2026-12-09.
+Última actualización: 2026-12-10.
 
 Contexto corto para retomar el trabajo. Las specs largas están enlazadas. No copiarlas acá.
 
@@ -49,6 +49,9 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Registro de decisiones
 
+- **2026-12-10.** Plan de rediseño en tres fases, a aplicar de a poco con subagentes en paralelo (máximo dos a la vez): 1) logos SVG redibujados del emblema del Colegio y usuarios de prueba solo de esta institución; 2) listado de legajos y sección de cursos/eventos; 3) perfil del profesional y credencial. Decisiones del usuario: la credencial adopta el diseño frente/dorso de su referencia pero mantiene RN-1.4 (sin DNI, vencimiento ni «Activo», con fecha de emisión); `/panel/credenciales` lista a los habilitados con emisión de faltantes e impresión en lote; el logo se redibuja como vector aproximado para validar; los datos de contacto del dorso son oficiales y van en `SITIO.contacto`.
+- **2026-12-10.** La barra lateral de panel y profesional queda acoplada al borde izquierdo a toda la altura, según la referencia «Side Panel Ui Design» elegida por el usuario: secciones «Menú» y «Otros», íconos de línea, riel contraíble a íconos con tooltip y `Drawer` de HeroUI en móvil. Detalle en la spec de la etapa 0 (navegación del panel).
+- **2026-12-10.** En desarrollo se acepta cualquier preview loopback con `127.0.0.*` en `serverActions.allowedOrigins`, porque Orca/Devin proxifía `localhost` con puertos efímeros y Next no ofrece comodín documentado de puerto. La excepción no aplica en producción; el dominio productivo debe declararse explícitamente cuando exista.
 - **2026-12-09.** La skill `cerebro` queda instalada en `.devin/skills/cerebro` como versión canónica para Devin; `.devin/config.json` desactiva la importación de Cursor para evitar que la copia legacy compita por `/cerebro`.
 - **2026-12-09.** Sesión y guardias por permiso desde `/v1/auth/me` ([ADR 0005](adr/0005-sesion-y-guardias-por-permiso.md)). Historia clínica configurable por plantillas ([anexo B](specs/etapa-4-historia-clinica-podologica.md)). Código interno de afecciones solo para profesionales; el paciente nunca lo ve ([ADR 0006](adr/0006-iconos-del-codigo-interno-de-afecciones.md)).
 - **2026-12-09.** Se elimina el rol `comision` por decisión del responsable. Roles finales: presidencia, secretaria, tesoreria, administrador_institucion, profesional, paciente, administrador_plataforma y público.
@@ -78,6 +81,14 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 3. Después del entregable, planificar la etapa 2 (agenda de turnos), la consulta de auditoría `/panel/auditoria` y los pendientes de contrato `/v1`.
 
 ## Bitácora de sesiones
+
+### 2026-12-10 — Barra lateral acoplada con riel contraíble
+
+Se rediseñó la navegación de las zonas privadas: barra verde oscuro pegada al borde izquierdo y fija al desplazar, marca con huella, secciones «Menú» y «Otros» (sitio público y verificar matrícula en el panel; sitio público y PDF de requisitos 2026 en el profesional), ítem activo en pastilla con marcador oro y `aria-current`, bloque de sesión con avatar e institución y salida legible. Se contrae a un riel de íconos con tooltips de HeroUI; en móvil, barra superior con botón «Menú» y `Drawer` a la izquierda. `usePathname` sigue dentro de Suspense y el contraído se resuelve por CSS para no generar desajustes de hidratación. Verificado: typecheck, lint, 175/175 unitarios, build, e2e de barra lateral, ingreso, responsive y accesibilidad en verde, y login real por localhost y por la preview. Pendiente: acción primaria en pastilla de la spec y el desajuste de fechas preexistente en `lista-contenidos.tsx` (`/panel/cursos`).
+
+### 2026-12-10 — Origen efímero de previews corregido
+
+Se corrigió el error `x-forwarded-host`/`origin` de Server Actions al ingresar desde la preview. La causa era que la preview cambia de puerto loopback y el valor exacto hardcodeado quedaba viejo. En desarrollo se permite `127.0.0.*`; se verificó login real como secretaría desde `http://127.0.0.1:33681/ingresar` hasta `/panel` sin errores JavaScript. `npm run typecheck` pasó. Pendiente: si aparece un dominio productivo o una preview no loopback, declararlo explícitamente; las demás Server Actions quedan cubiertas en desarrollo por la misma regla, pero conviene probar sus mutaciones de punta a punta.
 
 ### 2026-12-10 — Barra lateral operativa y requisitos 2026
 

@@ -40,8 +40,10 @@ const sinIndexar = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
-      // La preview de Orca proxifía localhost con un puerto efímero en 127.0.0.1.
-      allowedOrigins: ["127.0.0.1:34493"],
+      // Solo desarrollo: la preview proxifía localhost con un puerto efímero en 127.0.0.1.
+      // Next no documenta comodines de puerto; en IPv4 el puerto queda dentro del último
+      // segmento, así que `127.0.0.*` cubre cualquier preview loopback sin afectar producción.
+      allowedOrigins: esDesarrollo ? ["127.0.0.*"] : [],
     },
   },
   cacheComponents: true,
@@ -51,8 +53,9 @@ const nextConfig: NextConfig = {
   // Playwright abre 127.0.0.1 y el servidor de desarrollo anuncia localhost.
   allowedDevOrigins: ["127.0.0.1"],
   // En e2e el indicador de devtools queda oculto: su portal tapa botones del pie del
-  // formulario en viewport de celular e intercepta los clicks de Playwright.
-  devIndicators: process.env.NEXT_DIST_DIR === ".next-e2e" ? false : undefined,
+  // formulario en viewport de celular e intercepta los clicks de Playwright. En desarrollo va
+  // abajo a la derecha para no tapar el bloque de sesión de la barra lateral.
+  devIndicators: process.env.NEXT_DIST_DIR === ".next-e2e" ? false : { position: "bottom-right" },
   poweredByHeader: false,
   turbopack: {
     rules: {
