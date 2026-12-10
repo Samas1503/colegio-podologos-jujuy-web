@@ -15,8 +15,12 @@ test.describe("documentación pendiente", () => {
     ).toBeVisible();
 
     // Hay 60 legajos ficticios y el legajo 1 (Ana Ejemplo) presentó todo lo obligatorio:
-    // quedan 59 con documentación pendiente.
-    await expect(page.getByText("59 profesionales con documentación pendiente")).toBeVisible();
+    // quedan 59 con documentación pendiente. Los tests de alta que corren en paralelo contra
+    // la misma API simulada pueden sumar 1 o 2 legajos nuevos (todos con documentación
+    // pendiente), así que el conteo exacto depende del orden de ejecución.
+    await expect(
+      page.getByText(/^(59|60|61) profesionales con documentación pendiente$/),
+    ).toBeVisible();
     await expect(page.getByText("MP-0002").filter({ visible: true })).toBeVisible();
     await expect(
       page.getByText("Copia del título").filter({ visible: true }).first(),

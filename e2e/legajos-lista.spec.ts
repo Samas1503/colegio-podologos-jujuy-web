@@ -15,7 +15,9 @@ test.describe("lista de legajos", () => {
   }, testInfo) => {
     const esCelular = testInfo.project.name === "celular";
     await ingresarComo(context, "secretaria");
-    await page.goto("/panel/legajos");
+    // `q=MP-0` coincide por matrícula con los 60 legajos ficticios (MP-0001 a MP-0060) y
+    // excluye los que crean otros tests en paralelo (MP-9x): el conteo no depende de ellos.
+    await page.goto("/panel/legajos?q=MP-0");
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByRole("heading", { level: 1, name: "Legajos" })).toBeVisible();

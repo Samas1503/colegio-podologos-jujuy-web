@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Playwright abre 127.0.0.1 y el servidor de desarrollo anuncia localhost.
   allowedDevOrigins: ["127.0.0.1"],
+  // En e2e el indicador de devtools queda oculto: su portal tapa botones del pie del
+  // formulario en viewport de celular e intercepta los clicks de Playwright.
+  devIndicators: process.env.NEXT_DIST_DIR === ".next-e2e" ? false : undefined,
   poweredByHeader: false,
   turbopack: {
     rules: {
