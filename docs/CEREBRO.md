@@ -45,7 +45,7 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Estado del código
 
-`dev` incorpora el merge de `feat/fase-1`: etapas 0, 1 y 3 implementadas en frontend dentro del alcance de la fase 1. La app consume `NEXT_PUBLIC_API_BASE_URL`; sesión en cookie httpOnly con el ingreso dev del backend, guardias por permiso, auditoría por `X-Request-Id` y borrado lógico en contenidos. Plan y work items en [plan-fase-1.md](plan-fase-1.md); matriz de rutas por rol en [matriz-rutas-roles.md](matriz-rutas-roles.md). Tests: Vitest y Playwright contra la API simulada de `e2e/api-simulada/` (datos ficticios); el CI corre también e2e. La validación de punta a punta contra el backend real sigue pendiente. No hay despliegue productivo. Specs por etapa en `docs/specs/`; estado consolidado por etapa en [roadmap.md](roadmap.md).
+`dev` incorpora el merge de `feat/fase-1`: etapas 0, 1 y 3 implementadas en frontend dentro del alcance de la fase 1. La app consume `NEXT_PUBLIC_API_BASE_URL`; sesión en cookie httpOnly con el ingreso dev del backend, guardias por permiso, auditoría por `X-Request-Id` generado fuera del prerender con `await io()` y borrado lógico en contenidos. Plan y work items en [plan-fase-1.md](plan-fase-1.md); matriz de rutas por rol en [matriz-rutas-roles.md](matriz-rutas-roles.md). Tests: Vitest y Playwright contra la API simulada de `e2e/api-simulada/` (datos ficticios); el CI corre también e2e. La validación de punta a punta completa contra el backend real sigue pendiente. No hay despliegue productivo. Specs por etapa en `docs/specs/`; estado consolidado por etapa en [roadmap.md](roadmap.md).
 
 ## Registro de decisiones
 
@@ -78,6 +78,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 3. Después del entregable, planificar la etapa 2 (agenda de turnos), la consulta de auditoría `/panel/auditoria` y los pendientes de contrato `/v1`.
 
 ## Bitácora de sesiones
+
+### 2026-12-09 — Smoke local contra el backend real
+
+Se levantó la API local con PGlite, migraciones y seed ficticio, y el frontend en `next dev`. Respondieron `/health`, `/health/ready`, el ingreso dev de `secretaria` y `profesional`, `/v1/auth/me`, las páginas públicas principales y las rutas privadas `/panel/legajos` y `/profesional/mi-legajo`. Se corrigió el cliente API para hacer `await io()` antes de generar `X-Request-Id`; Next 16 excluye ese valor aleatorio del prerender con `cacheComponents`. Verificado: typecheck, lint del archivo, Prettier y 172/172 tests unitarios. Pendiente: validación punta a punta completa de contratos y flujos de negocio contra el backend real.
 
 ### 2026-12-09 — Roadmap y estado de etapas actualizados
 
