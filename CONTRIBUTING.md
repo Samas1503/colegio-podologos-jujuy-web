@@ -41,4 +41,4 @@ Un commit, un cambio. No mezclar formato masivo con una funcionalidad.
 
 ## Agentes
 
-Al empezar y al terminar una sesión, seguir [`.cursor/skills/cerebro/SKILL.md`](.cursor/skills/cerebro/SKILL.md).
+Al empezar y al terminar una sesión, seguir [`.devin/skills/cerebro/SKILL.md`](.devin/skills/cerebro/SKILL.md).

@@ -196,7 +196,8 @@ src/lib/legajos/            estado de habilitación, datos del legajo, filtros
 src/proxy.ts                marca las zonas privadas; no autentica
 e2e/                        specs de Playwright y API simulada con datos ficticios
 docs/                       specs, diseño, cerebro
-.cursor/skills/cerebro/     habilidad para retomar el contexto
+.devin/config.json          configuración de Devin; no importa la skill legacy de Cursor
+.devin/skills/cerebro/      habilidad para retomar el contexto
 ```
 
 Los grupos entre paréntesis no salen en la URL. El mapa con roles está en [docs/mapa-del-sitio.md](docs/mapa-del-sitio.md). Las rutas de las etapas que no entran en este entregable siguen con página pendiente.
@@ -241,7 +242,7 @@ Las ramas salen de `main` con la forma `feat/descripcion-corta`. Los commits sig
 
 Hay plantillas de issue (error, historia, pregunta) y de pull request en `.github/`.
 
-Un agente que retome el repo lee el cerebro al empezar y lo actualiza al terminar: [`.cursor/skills/cerebro/SKILL.md`](.cursor/skills/cerebro/SKILL.md).
+Un agente que retome el repo lee el cerebro al empezar y lo actualiza al terminar: [`.devin/skills/cerebro/SKILL.md`](.devin/skills/cerebro/SKILL.md).
 
 ## Estado
 
