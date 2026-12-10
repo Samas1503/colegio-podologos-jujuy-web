@@ -76,6 +76,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-09 — Suite e2e en verde en `feat/fase-1`
+
+Se corrigieron las diez fallas de Playwright: `await io()` antes de generar el `X-Request-Id` en el cliente de la API (error `blocking-prerender-crypto` de Next con `partialPrefetching`), indicador de devtools oculto en e2e porque tapaba botones en celular, y aislamiento de los conteos que dependían del alta de legajos de otros tests en paralelo. Pendiente: nada de esta tarea; sigue el alcance de la fase 1.
+
 ### 2026-12-09 — Specs de seguridad, historia clínica configurable y código de afecciones
 
 Rama `docs/specs-etapas`: se quitó el rol `comision`; anexo de seguridad de etapa 0; anexo B reorientado a plantillas; anexo C del código interno de afecciones. Pendiente: validación de los íconos por la autora de la plantilla y alinear las pantallas con el núcleo de etapa 4 del backend.
