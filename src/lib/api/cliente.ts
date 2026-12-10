@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { ErrorApi, SIN_CONEXION, leerProblema } from "@/lib/api/errores";
 
 export { ErrorApi } from "@/lib/api/errores";
@@ -50,8 +51,10 @@ export function crearClienteApi(opciones: OpcionesClienteApi) {
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
     // Correlation id: el mismo valor viaja en la auditoría del backend y en el error visible.
-    // Se genera después de leer cookies y cabeceras: Next no admite valores aleatorios antes
-    // de una lectura de la request durante el prerender.
+    // `await io()` lo excluye del prerender: con partialPrefetching ni cookies() ni headers()
+    // alcanzan para habilitar un valor aleatorio (ver blocking-prerender-crypto). En el
+    // navegador, en una request real y dentro de `use cache` io() resuelve enseguida.
+    await io();
     if (!headers.has("X-Request-Id")) headers.set("X-Request-Id", nuevoRequestId());
     const requestId = headers.get("X-Request-Id") as string;
 

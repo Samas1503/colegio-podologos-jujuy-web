@@ -79,6 +79,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-09 — Suite e2e en verde en `feat/fase-1`
+
+Se corrigieron las diez fallas de Playwright: `await io()` antes de generar el `X-Request-Id` en el cliente de la API (error `blocking-prerender-crypto` de Next con `partialPrefetching`), indicador de devtools oculto en e2e porque tapaba botones en celular, y aislamiento de los conteos que dependían del alta de legajos de otros tests en paralelo. Pendiente: nada de esta tarea; sigue el alcance de la fase 1.
+
 ### 2026-12-09 — Roadmap y estado de etapas actualizados
 
 Se corrigió [roadmap.md](roadmap.md) para reflejar el merge de `feat/fase-1` en `dev`: etapas 0, 1 y 3 implementadas en frontend dentro del alcance de la fase 1; etapa 2 como próximo entregable; etapas 4 y 5 sin implementación; etapa 6 diferida. Se actualizaron este cerebro, la tabla de etapas, el estado del código, el resumen de ADR, las preguntas que traban el próximo paso y los próximos pasos. Pendiente: validar de punta a punta contra el backend real y cerrar los contratos y preguntas abiertas.
