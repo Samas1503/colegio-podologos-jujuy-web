@@ -79,6 +79,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-09 — Suite e2e en verde en `feat/fase-1`
+
+Se corrigieron las diez fallas de Playwright: `await io()` antes de generar el `X-Request-Id` en el cliente de la API (error `blocking-prerender-crypto` de Next con `partialPrefetching`), indicador de devtools oculto en e2e porque tapaba botones en celular, y aislamiento de los conteos que dependían del alta de legajos de otros tests en paralelo. Pendiente: nada de esta tarea; sigue el alcance de la fase 1.
+
 ### 2026-12-09 — Smoke local contra el backend real
 
 Se levantó la API local con PGlite, migraciones y seed ficticio, y el frontend en `next dev`. Respondieron `/health`, `/health/ready`, el ingreso dev de `secretaria` y `profesional`, `/v1/auth/me`, las páginas públicas principales y las rutas privadas `/panel/legajos` y `/profesional/mi-legajo`. Se corrigió el cliente API para hacer `await io()` antes de generar `X-Request-Id`; Next 16 excluye ese valor aleatorio del prerender con `cacheComponents`. Verificado: typecheck, lint del archivo, Prettier y 172/172 tests unitarios. Pendiente: validación punta a punta completa de contratos y flujos de negocio contra el backend real.
