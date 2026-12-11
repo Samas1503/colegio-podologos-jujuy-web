@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 export type MarcaDia = "actividad" | "publicado" | "borrador";
 
 const CELDA =
-  "min-h-11 text-base data-[selected=true]:bg-primary " +
+  "min-h-11 text-base data-[today=true]:bg-verde-100 data-[today=true]:font-bold " +
+  "data-[today=true]:text-verde-900 data-[selected=true]:bg-primary " +
   "data-[selected=true]:text-primary-foreground";
 
 const NAV = "size-11 [&_svg]:size-5";

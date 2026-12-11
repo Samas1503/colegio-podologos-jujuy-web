@@ -60,13 +60,15 @@ test.describe("lista de legajos", () => {
     await page.goto("/panel/legajos");
     await page.waitForLoadState("networkidle");
 
-    await page.getByRole("tab", { name: "No habilitados" }).click();
+    const navEstado = page.getByRole("navigation", {
+      name: "Estado de habilitación",
+    });
+    await navEstado.getByRole("link", { name: /No habilitados/ }).click();
+    await expect(page).toHaveURL(/estadoHabilitacion=no_habilitado/);
     await page.waitForLoadState("networkidle");
-
-    expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
-    await expect(page.getByRole("tab", { name: "No habilitados" })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    await expect(navEstado.getByRole("link", { name: /No habilitados/ })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
     const filas = filasVisibles(page, esCelular);
     const total = await filas.count();

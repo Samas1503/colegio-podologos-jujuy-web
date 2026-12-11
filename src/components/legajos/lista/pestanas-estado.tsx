@@ -1,8 +1,4 @@
-"use client";
-
-import { Tabs } from "@heroui/react";
 import Link from "next/link";
-import type { ComponentProps } from "react";
 
 export type PestanaEstado = {
   id: string;
@@ -10,12 +6,11 @@ export type PestanaEstado = {
   href: string;
 };
 
-type PropiedadesEnlace = ComponentProps<typeof Link>;
-
 /**
- * Filtro de estado como pestañas-enlace: cada pestaña es un `Link` a la URL con sus
- * filtros (prop `render` de HeroUI/RAC sobre `Tabs.Tab`, como en el ejemplo «Render
- * Function» de la doc). Es cliente porque `render` no cruza la frontera servidor→cliente.
+ * Filtro de estado como control segmentado de enlaces: cada opción es un `Link`
+ * a la URL con sus filtros, así funciona sin JavaScript y se renderiza en el
+ * servidor. Bajo `md` no entran las 4 opciones en una línea: `flex-wrap` con
+ * `w-1/2` las apila de a dos.
  */
 export function PestanasEstado({
   seleccionada,
@@ -25,32 +20,27 @@ export function PestanasEstado({
   pestanas: PestanaEstado[];
 }) {
   return (
-    <Tabs selectedKey={seleccionada} className="w-full min-w-0 md:w-auto">
-      <Tabs.ListContainer>
-        {/* Bajo `md` no entran las 4 pestañas en una línea: `w-full`+`flex-wrap` las
-            apila de a dos y el ScrollShadow nunca desborda — los chevrones de
-            HeroUI (16×16, quedan `hidden` sin overflow) no aparecen a ningún ancho. */}
-        <Tabs.List
-          aria-label="Estado de habilitación"
-          className="w-full min-w-0 flex-wrap md:w-max md:min-w-full md:flex-nowrap"
-        >
-          {pestanas.map((pestana) => (
-            <Tabs.Tab
-              key={pestana.id}
-              id={pestana.id}
-              href={pestana.href}
-              /* `text-muted` de HeroUI apunta a nuestra superficie clara `--muted`: sin el
-                 override la etiqueta queda invisible. `:not([data-selected])` sube la
-                 especificidad sin `!important` y deja intacto el color del tab elegido. */
-              className="min-h-12 w-1/2 px-5 text-lg whitespace-nowrap md:w-full [&:not([data-selected])]:text-muted-foreground"
-              render={(props) => <Link {...(props as PropiedadesEnlace)} />}
-            >
-              {pestana.etiqueta}
-              <Tabs.Indicator />
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
-      </Tabs.ListContainer>
-    </Tabs>
+    <nav aria-label="Estado de habilitación" className="w-full min-w-0 md:w-auto">
+      <ul className="flex w-full min-w-0 flex-wrap rounded-lg bg-muted p-1 md:w-max md:flex-nowrap">
+        {pestanas.map((pestana) => {
+          const activa = pestana.id === seleccionada;
+          return (
+            <li key={pestana.id} className="flex w-1/2 md:w-auto">
+              <Link
+                href={pestana.href}
+                aria-current={activa ? "page" : undefined}
+                className={`flex min-h-12 w-full items-center justify-center rounded-md px-5 text-lg whitespace-nowrap ${
+                  activa
+                    ? "bg-background font-bold text-foreground shadow-sm"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {pestana.etiqueta}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
