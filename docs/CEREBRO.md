@@ -82,6 +82,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-10 — Fase 2: listado de legajos y cursos/eventos
+
+`/panel/legajos` tomó el estilo de la referencia: totales del registro, pestañas de estado con conteo, buscador, tabla con avatar y exportación CSV. Quedaron listos para la fase 3 `AvatarProfesional` y `fotosDeProfesionales`. Cursos y eventos públicos suman resumen, destacados en curso con portada ilustrada, próximos con fecha grande, calendario HeroUI con días marcados y filtro por día; el panel de cursos suma totales, calendario de publicados y borradores, y listado en tarjetas. Sin inscriptos ni asistentes: es del anexo de la etapa 3. `formatearFechaHora` pasó a «8 de diciembre de 2026, 10:30 h», igual en servidor y navegador, y eso cerró el desajuste de hidratación de `/panel/cursos`. Verificado: 217 unitarios, build y 303 e2e. Pendiente: fase 3 (perfil y credencial).
+
 ### 2026-12-10 — Fase 1: logos del Colegio y usuarios de prueba propios
 
 Se vectorizó el logo oficial del Colegio (huella con caduceo, gota con el mapa de Jujuy y leyenda condensada) y se armó el sistema de marca: isotipo, logo horizontal, vertical, insignia y sello en `public/marca/`, componente `LogoColegio`, `ImagenLogo` para el cromo con archivos cacheables, íconos de app y pestaña propios, y uso en encabezado, pie, barra lateral y verificación. Los trazados se aligeraron (JSON de 34 KB, logo horizontal de 17 KB) y no entran al bundle del cliente. El pie publica el contacto oficial desde `SITIO.contacto`. El selector de ingreso dejó de mostrar usuarios de otras instituciones; el backend los conserva para sus pruebas de aislamiento. Pendiente: Fase 2 (legajos y cursos/eventos).

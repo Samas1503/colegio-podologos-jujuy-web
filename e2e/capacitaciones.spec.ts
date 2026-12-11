@@ -14,10 +14,40 @@ test.describe("cursos públicos", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByRole("heading", { level: 1, name: "Cursos" })).toBeVisible();
+    // Tarjetas de resumen: próximos, en curso y abiertos a otras provincias.
+    await expect(page.getByText("Próximas")).toBeVisible();
+    await expect(page.getByText("En curso")).toBeVisible();
+    await expect(page.getByText("Abiertas a otras provincias")).toBeVisible();
     await expect(page.getByRole("link", { name: "Curso de pie diabético" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Taller de ortesis" })).toBeVisible();
     await expect(page.getByText("Curso terminado de prueba")).not.toBeVisible();
     await expect(page.getByText("Borrador sin publicar")).not.toBeVisible();
+  });
+
+  test("el calendario marca días con actividad y filtra el listado al elegir uno", async ({
+    page,
+  }) => {
+    await page.goto("/cursos");
+    await page.waitForLoadState("networkidle");
+
+    // El curso abierto inicia dentro de 10 días (dato ficticio de la API simulada).
+    const dia = new Intl.DateTimeFormat("en-CA", {
+      day: "numeric",
+      timeZone: "America/Argentina/Jujuy",
+    }).format(new Date(Date.now() + 10 * 86400000));
+
+    await page
+      .getByRole("gridcell")
+      .filter({ hasText: new RegExp(`^\\s*${dia}\\s*$`) })
+      .first()
+      .click();
+
+    await expect(page.getByText("Mostrando actividades del")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Curso de pie diabético" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Taller de ortesis" })).not.toBeVisible();
+
+    await page.getByRole("button", { name: "Ver todas" }).click();
+    await expect(page.getByRole("link", { name: "Taller de ortesis" })).toBeVisible();
   });
 
   test("«Incluir terminados» agrega el curso terminado y deja vigentes=false en la URL", async ({

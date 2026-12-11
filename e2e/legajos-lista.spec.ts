@@ -51,7 +51,7 @@ test.describe("lista de legajos", () => {
     await expect(page.getByText(/para "ana"/)).toBeVisible();
   });
 
-  test("el filtro de estado queda en la URL y todas las filas coinciden", async ({
+  test("la pestaña No habilitados queda en la URL y todas las filas coinciden", async ({
     page,
     context,
   }, testInfo) => {
@@ -60,11 +60,14 @@ test.describe("lista de legajos", () => {
     await page.goto("/panel/legajos");
     await page.waitForLoadState("networkidle");
 
-    await page.getByLabel("Estado de habilitación").selectOption("no_habilitado");
-    await page.getByRole("button", { name: "Buscar" }).click();
+    await page.getByRole("tab", { name: "No habilitados" }).click();
     await page.waitForLoadState("networkidle");
 
     expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
+    await expect(page.getByRole("tab", { name: "No habilitados" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     const filas = filasVisibles(page, esCelular);
     const total = await filas.count();
     expect(total).toBeGreaterThan(0);
@@ -75,6 +78,36 @@ test.describe("lista de legajos", () => {
     // Hay dos enlaces «Limpiar filtros» visibles (el de la barra de filtros y el del estado
     // vacío): cumplen la misma función, alcanza con que se vea el primero.
     await expect(page.getByRole("link", { name: "Limpiar filtros" }).first()).toBeVisible();
+  });
+
+  test("muestra las tarjetas de resumen del registro", async ({ page, context }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos");
+    await page.waitForLoadState("networkidle");
+
+    const resumen = page.getByRole("region", { name: "Resumen de legajos" });
+    await expect(resumen).toBeVisible();
+    await expect(resumen.getByText("Total")).toBeVisible();
+    await expect(resumen.getByText("Habilitados", { exact: true })).toBeVisible();
+    await expect(resumen.getByText("No habilitados", { exact: true })).toBeVisible();
+    await expect(resumen.getByText("Pendientes de revisión")).toBeVisible();
+  });
+
+  test("«Exportar CSV» es un enlace de descarga con los filtros actuales", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto("/panel/legajos?q=MP-0&estadoHabilitacion=habilitado");
+    await page.waitForLoadState("networkidle");
+
+    const exportar = page.getByRole("link", { name: "Exportar CSV" });
+    await expect(exportar).toBeVisible();
+    await expect(exportar).toHaveAttribute(
+      "href",
+      "/api/legajos/csv?q=MP-0&estadoHabilitacion=habilitado",
+    );
+    await expect(exportar).toHaveAttribute("download", "");
   });
 
   test("una búsqueda sin resultados muestra el estado vacío", async ({ page, context }) => {

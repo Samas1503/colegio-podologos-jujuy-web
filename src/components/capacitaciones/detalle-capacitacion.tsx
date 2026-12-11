@@ -8,8 +8,13 @@ import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { ContenidoMarkdown } from "@/components/contenido/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FechasCapacitacion } from "./tarjeta-capacitacion";
-import { InsigniaAbiertoOtrasProvincias } from "./insignia-abierto";
+import {
+  BloqueFecha,
+  FechasCapacitacion,
+  HorarioCapacitacion,
+  InsigniasCapacitacion,
+} from "./tarjeta-capacitacion";
+import { PortadaIlustrada } from "./portada-ilustrada";
 
 const ETIQUETA_SECCION = { cursos: "cursos", eventos: "eventos" } as const;
 
@@ -49,9 +54,9 @@ export function VacioCapacitacion({ seccion }: { seccion: "cursos" | "eventos" }
 export function EsqueletoDetalle() {
   return (
     <ZonaCargando etiqueta="Cargando capacitación…">
+      <Skeleton className="h-44 w-full" />
       <Skeleton className="h-9 w-2/3" />
       <Skeleton className="h-5 w-1/3" />
-      <Skeleton className="h-28 w-full" />
       <Skeleton className="h-28 w-full" />
     </ZonaCargando>
   );
@@ -61,6 +66,7 @@ export function EsqueletoDetalle() {
  * Detalle público de un curso o evento. Si la API devuelve 404 uniforme o el contenido
  * es de otro tipo (un evento bajo /cursos), se muestra el mismo vacío sin revelar nada.
  * Decisión: no se usa `notFound()` para que el vacío uniforme sea siempre visible.
+ * El bloque de inscripción de la etapa 3 (anexo) iría después del cuerpo Markdown.
  */
 export async function DetalleCapacitacion({
   id,
@@ -99,16 +105,22 @@ export async function DetalleCapacitacion({
           }}
         />
       ) : null}
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold leading-tight">{contenido.titulo}</h1>
-        <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
-        {contenido.abiertoOtrasProvincias ? (
-          <div>
-            <InsigniaAbiertoOtrasProvincias />
+      <header className="overflow-hidden rounded-xl border border-border bg-card">
+        <PortadaIlustrada tipo={contenido.tipo} semilla={contenido.id} className="h-40 sm:h-48" />
+        <div className="flex flex-col gap-3 p-5 sm:p-6">
+          <div className="flex items-start gap-4">
+            <BloqueFecha inicio={contenido.inicio} />
+            <div className="flex min-w-0 flex-col gap-2">
+              <h1 className="text-3xl font-bold leading-tight">{contenido.titulo}</h1>
+              <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
+              <HorarioCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
+            </div>
           </div>
-        ) : null}
+          <InsigniasCapacitacion contenido={contenido} />
+        </div>
       </header>
       <ContenidoMarkdown texto={contenido.cuerpo} />
+      {/* Espacio previsto para el bloque de inscripción (anexo de la etapa 3, post-demo). */}
       <p>
         <Link
           href={`/${seccion}`}

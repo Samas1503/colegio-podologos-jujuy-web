@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { CircleCheck, FileEdit, Globe, RotateCcw, Trash2 } from "lucide-react";
+import { Chip } from "@heroui/react";
 import type { Contenido } from "@/lib/api/tipos";
 import { formatearFechaHora } from "@/lib/formato";
+import { BloqueFecha } from "@/components/capacitaciones/tarjeta-capacitacion";
 import {
   cambiarPublicacion,
   eliminarContenido,
@@ -25,25 +27,25 @@ import {
 function InsigniaEstado({ contenido }: { contenido: Contenido }) {
   if (contenido.eliminadoEn) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-error-fondo px-3 py-1 text-base font-bold text-error">
-        <Trash2 aria-hidden="true" className="size-4" />
+      <Chip color="danger" variant="soft" className="min-h-8 text-base">
+        <Trash2 data-icon="inline-start" aria-hidden="true" className="size-4" />
         Eliminado
-      </span>
+      </Chip>
     );
   }
   if (contenido.publicado) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-exito-fondo px-3 py-1 text-base font-bold text-exito">
-        <Globe aria-hidden="true" className="size-4" />
+      <Chip color="success" variant="soft" className="min-h-8 text-base">
+        <Globe data-icon="inline-start" aria-hidden="true" className="size-4" />
         Publicado
-      </span>
+      </Chip>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-info-fondo px-3 py-1 text-base font-bold text-info">
-      <FileEdit aria-hidden="true" className="size-4" />
+    <Chip color="warning" variant="soft" className="min-h-8 text-base">
+      <FileEdit data-icon="inline-start" aria-hidden="true" className="size-4" />
       Borrador
-    </span>
+    </Chip>
   );
 }
 
@@ -122,71 +124,72 @@ export function ListaContenidos({
       {contenidos.length === 0 && vacio ? vacio : null}
       <ul className="flex flex-col gap-4">
         {contenidos.map((contenido) => (
-          <li
-            key={contenido.id}
-            className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl font-bold">{contenido.titulo}</h2>
-              <InsigniaEstado contenido={contenido} />
-            </div>
-            <p className="text-base text-muted-foreground">
-              {ETIQUETA_TIPO_CONTENIDO[contenido.tipo]}
-              {contenido.inicio ? (
-                <>
-                  {" "}
-                  · Inicia: {formatearFechaHora(contenido.inicio)}
-                  {contenido.fin ? <> · Termina: {formatearFechaHora(contenido.fin)}</> : null}
-                </>
-              ) : null}
-              {contenido.abiertoOtrasProvincias ? " · Abierto a otras provincias" : null}
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              {!contenido.eliminadoEn ? (
-                <>
-                  <Button asChild variant="outline">
-                    <Link href={`${rutaBase}/${contenido.id}`}>Editar</Link>
-                  </Button>
-                  {contenido.publicado ? (
+          <li key={contenido.id} className="flex gap-4 rounded-xl border border-border bg-card p-4">
+            <BloqueFecha inicio={contenido.inicio ?? null} />
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-xl font-bold">{contenido.titulo}</h2>
+                <Chip variant="soft" className="min-h-8 text-base">
+                  {ETIQUETA_TIPO_CONTENIDO[contenido.tipo]}
+                </Chip>
+                <InsigniaEstado contenido={contenido} />
+              </div>
+              <p className="text-base text-muted-foreground">
+                {contenido.inicio ? (
+                  <>
+                    Inicia: {formatearFechaHora(contenido.inicio)}
+                    {contenido.fin ? <> · Termina: {formatearFechaHora(contenido.fin)}</> : null}
+                  </>
+                ) : null}
+                {contenido.abiertoOtrasProvincias ? " · Abierto a otras provincias" : null}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                {!contenido.eliminadoEn ? (
+                  <>
+                    <Button asChild variant="outline">
+                      <Link href={`${rutaBase}/${contenido.id}`}>Editar</Link>
+                    </Button>
+                    {contenido.publicado ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={pendiente}
+                        onClick={() => setConfirmacion({ tipo: "despublicar", contenido })}
+                      >
+                        Despublicar
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        disabled={pendiente}
+                        onClick={() =>
+                          ejecutar(() => cambiarPublicacion(contenido.id, contenido.tipo, true))
+                        }
+                      >
+                        Publicar
+                      </Button>
+                    )}
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="destructive"
                       disabled={pendiente}
-                      onClick={() => setConfirmacion({ tipo: "despublicar", contenido })}
+                      onClick={() => setConfirmacion({ tipo: "eliminar", contenido })}
                     >
-                      Despublicar
+                      Eliminar
                     </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      disabled={pendiente}
-                      onClick={() =>
-                        ejecutar(() => cambiarPublicacion(contenido.id, contenido.tipo, true))
-                      }
-                    >
-                      Publicar
-                    </Button>
-                  )}
+                  </>
+                ) : puedeRestaurar ? (
                   <Button
                     type="button"
-                    variant="destructive"
+                    variant="outline"
                     disabled={pendiente}
-                    onClick={() => setConfirmacion({ tipo: "eliminar", contenido })}
+                    onClick={() => ejecutar(() => restaurarContenido(contenido.id, contenido.tipo))}
                   >
-                    Eliminar
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    Restaurar
                   </Button>
-                </>
-              ) : puedeRestaurar ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pendiente}
-                  onClick={() => ejecutar(() => restaurarContenido(contenido.id, contenido.tipo))}
-                >
-                  <RotateCcw aria-hidden="true" className="size-4" />
-                  Restaurar
-                </Button>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           </li>
         ))}

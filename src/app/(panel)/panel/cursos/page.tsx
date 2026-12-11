@@ -17,6 +17,7 @@ export default function Page(props: PageProps<"/panel/cursos">) {
           rutaBase="/panel/cursos"
           textoVacio="Todavía no hay cursos ni eventos cargados."
           textoError="No pudimos cargar los cursos y eventos del panel. Revise su conexión e intente de nuevo."
+          resumenCapacitaciones
           searchParams={props.searchParams}
         />
       </Suspense>

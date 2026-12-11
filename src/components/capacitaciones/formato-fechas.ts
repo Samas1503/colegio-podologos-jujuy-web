@@ -92,3 +92,86 @@ export function recortar(texto: string, largo = 180): string {
   const ultimoEspacio = corte.lastIndexOf(" ");
   return `${corte.slice(0, ultimoEspacio > 40 ? ultimoEspacio : largo).trimEnd()}…`;
 }
+
+const hora = new Intl.DateTimeFormat("es-AR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: ZONA_HORARIA,
+});
+
+const mesCorto = new Intl.DateTimeFormat("es-AR", {
+  month: "short",
+  timeZone: ZONA_HORARIA,
+});
+
+/**
+ * Clave de día civil «AAAA-MM-DD» en la zona del tenant, para cruzar contenidos
+ * con el calendario (`@internationalized/date` produce la misma cadena).
+ */
+export function claveDiaIso(valor: string | Date): string {
+  const { dia, mes, anio } = claveDia(new Date(valor));
+  return `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+/**
+ * Todas las claves de día entre `inicio` y `fin` (inclusive), en la zona del tenant.
+ * Sirve para marcar en el calendario cada día que cubre una actividad de varios días.
+ * Si falta `fin`, devuelve solo el día de inicio.
+ */
+export function clavesDias(inicioValor: string | null, finValor: string | null): string[] {
+  const inicio = aFecha(inicioValor);
+  const fin = aFecha(finValor);
+  if (!inicio && !fin) return [];
+  const claves: string[] = [claveDiaIso(inicio ?? fin!)];
+  if (!inicio || !fin) return claves;
+  // Avanza día a día (48 h de margen por si hay DST) hasta alcanzar la clave final.
+  const claveFin = claveDiaIso(fin);
+  const cursor = new Date(inicio.getTime());
+  for (let i = 0; i < 62; i += 1) {
+    cursor.setTime(cursor.getTime() + 24 * 60 * 60 * 1000);
+    const clave = claveDiaIso(cursor);
+    if (clave >= claveFin) {
+      if (clave === claveFin) claves.push(clave);
+      return claves;
+    }
+    if (!claves.includes(clave)) claves.push(clave);
+  }
+  return claves;
+}
+
+/** Día y mes corto para el bloque grande de fecha de las tarjetas: «19» y «DIC». */
+export function partesDiaMes(valor: string | Date) {
+  const d = aFecha(valor);
+  if (!d) return null;
+  return {
+    dia: String(claveDia(d).dia),
+    mes: mesCorto.format(d).replace(".", "").toUpperCase(),
+  };
+}
+
+/**
+ * Rango horario «10:15 – 12:30 h» (o «10:15 h» si solo hay inicio), hora de Jujuy.
+ * Devuelve null si no hay ninguna punta con hora válida.
+ */
+export function rangoHorario(
+  inicioValor: string | Date | null | undefined,
+  finValor: string | Date | null | undefined,
+): string | null {
+  const inicio = aFecha(inicioValor);
+  const fin = aFecha(finValor);
+  if (!inicio && !fin) return null;
+  if (inicio && fin) return `${hora.format(inicio)} – ${hora.format(fin)} h`;
+  return `${hora.format(inicio ?? fin!)} h`;
+}
+
+/** ¿La actividad abarca más de un día civil? (para el chip «Varios días»). */
+export function abarcaVariosDias(
+  inicioValor: string | Date | null | undefined,
+  finValor: string | Date | null | undefined,
+): boolean {
+  const inicio = aFecha(inicioValor);
+  const fin = aFecha(finValor);
+  if (!inicio || !fin) return false;
+  return claveDiaIso(inicio) !== claveDiaIso(fin);
+}

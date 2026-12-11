@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { apiServidor } from "@/lib/api/servidor";
 import type { Contenido, Pagina, TipoContenido } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
@@ -8,6 +9,7 @@ import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ListaContenidos } from "@/components/panel-contenidos/lista-contenidos";
+import { ResumenCapacitaciones } from "@/components/panel-contenidos/resumen-capacitaciones";
 import { FormularioContenido } from "@/components/panel-contenidos/formulario-contenido";
 import { Button } from "@/components/ui/button";
 
@@ -28,12 +30,15 @@ export async function ListadoContenidosSeccion({
   textoVacio,
   textoError,
   searchParams,
+  resumenCapacitaciones = false,
 }: {
   tipos: TipoContenido[];
   rutaBase: "/panel/cursos" | "/panel/portal";
   textoVacio: string;
   textoError: string;
   searchParams: SearchParams;
+  /** `/panel/cursos`: KPIs + calendario encima del listado, y un único CTA de alta. */
+  resumenCapacitaciones?: boolean;
 }) {
   const params = await searchParams;
   const acceso = await requerirPermiso("contenidos.gestionar", rutaBase);
@@ -66,14 +71,45 @@ export async function ListadoContenidosSeccion({
     return <EstadoPorError error={error} textoError={textoError} volver={rutaBase} />;
   }
 
+  // KPI «Eliminados»: solo con permiso de restaurar, que es quien puede verlos.
+  // Si está en la vista «Ver eliminados» la lista misma ya es el total.
+  let eliminados: number | null = null;
+  if (resumenCapacitaciones && puedeRestaurar) {
+    if (verEliminados) {
+      eliminados = contenidos.length;
+    } else {
+      try {
+        const paginasEliminados = await Promise.all(
+          tipos.map((tipo) => apiServidor().listContenidos({ tipo, incluirEliminados: true })),
+        );
+        eliminados = paginasEliminados
+          .flatMap((pagina) => pagina.datos)
+          .filter((contenido) => Boolean(contenido.eliminadoEn)).length;
+      } catch {
+        eliminados = null;
+      }
+    }
+  }
+
+  if (resumenCapacitaciones) await connection();
+
   return (
     <div className="flex flex-col gap-6">
+      {resumenCapacitaciones ? (
+        <ResumenCapacitaciones contenidos={contenidos} eliminados={eliminados} />
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        {tipos.map((tipo) => (
-          <Button key={tipo} asChild>
-            <Link href={`${rutaBase}/nuevo?tipo=${tipo}`}>{ETIQUETA_NUEVO_CONTENIDO[tipo]}</Link>
+        {resumenCapacitaciones ? (
+          <Button asChild size="lg">
+            <Link href={`${rutaBase}/nuevo`}>Nuevo curso o evento</Link>
           </Button>
-        ))}
+        ) : (
+          tipos.map((tipo) => (
+            <Button key={tipo} asChild>
+              <Link href={`${rutaBase}/nuevo?tipo=${tipo}`}>{ETIQUETA_NUEVO_CONTENIDO[tipo]}</Link>
+            </Button>
+          ))
+        )}
         {puedeRestaurar ? (
           <Link
             href={verEliminados ? rutaBase : `${rutaBase}?eliminados=1`}

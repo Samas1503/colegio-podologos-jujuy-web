@@ -26,7 +26,8 @@ test.describe("panel de contenidos", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("heading", { level: 1, name: "Cursos y eventos" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Nuevo curso" }).click();
+    await expect(page.getByText("Publicados")).toBeVisible();
+    await page.getByRole("link", { name: "Nuevo curso o evento" }).click();
     await page.waitForLoadState("networkidle");
 
     await page.getByLabel("Título").fill(titulo);

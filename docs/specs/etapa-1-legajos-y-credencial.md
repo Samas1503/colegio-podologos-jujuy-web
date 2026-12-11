@@ -310,6 +310,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
   - Éxito: cada fila muestra nombre, matrícula y «Habilitado», «No habilitado» o «Pendiente de revisión» en texto.
 - **Acciones y feedback:** Búsqueda en servidor con `q` en la URL y contador `aria-live`; filtro por estado; cada fila enlaza a la ficha.
 - **Responsive:** Mobile: buscador arriba y tarjetas; md: tabla con columnas esenciales; lg: tabla completa; xl: ancho de panel.
+- **Actualización 2026-12-10 (rediseño de la fase 2):** tarjetas con los totales del registro (total, habilitados, no habilitados, pendientes), pestañas de estado con conteo en lugar del desplegable, buscador HeroUI, fila con avatar (foto del contexto `profesionales/foto` o iniciales) y «Exportar CSV» del listado filtrado (`/api/legajos/csv`, separador `;`, protegido contra fórmulas).
 - **Caché:** Sin caché compartida; lectura privada con `no-store`.
 
 ### Alta de legajo

@@ -8,11 +8,19 @@ const fechaCorta = new Intl.DateTimeFormat("es-AR", {
   year: "numeric",
   timeZone: ZONA_HORARIA,
 });
-const fechaHora = new Intl.DateTimeFormat("es-AR", {
-  dateStyle: "long",
-  timeStyle: "short",
+// Fecha y hora por separado: un `dateStyle`+`timeStyle` combinado une con
+// «a las» en Node y con coma en Chrome, lo que rompe la hidratación.
+const hora = new Intl.DateTimeFormat("es-AR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
   timeZone: ZONA_HORARIA,
 });
+
+/** Instante actual en ms, para comparar rangos de vigencia en listados. */
+export function ahoraMs(): number {
+  return Date.now();
+}
 
 function aFecha(valor: string | Date | null | undefined) {
   if (!valor) return null;
@@ -32,8 +40,8 @@ export function formatearFechaCorta(valor: string | Date | null | undefined) {
   return d ? fechaCorta.format(d) : null;
 }
 
-/** «8 de diciembre de 2026, 10:30». */
+/** «8 de diciembre de 2026, 10:30 h». Determinista en Node y en Chrome. */
 export function formatearFechaHora(valor: string | Date | null | undefined) {
   const d = aFecha(valor);
-  return d ? fechaHora.format(d) : null;
+  return d ? `${fecha.format(d)}, ${hora.format(d)} h` : null;
 }

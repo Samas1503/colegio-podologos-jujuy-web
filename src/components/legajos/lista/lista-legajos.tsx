@@ -19,15 +19,19 @@ import {
  * Las filas iniciales vienen renderizadas del servidor dentro de este mismo componente
  * (los componentes cliente también se renderizan en el servidor en la primera carga) y las
  * agregadas usan las mismas piezas, así se ven idénticas.
+ * `fotos` mapea `profesionalId → URL del proxy` y llega completo del servidor: las filas
+ * que agrega «Cargar más» toman su foto del mismo mapa.
  */
 export function ListaLegajos({
   paginaInicial,
   q,
   estadoHabilitacion,
+  fotos = {},
 }: {
   paginaInicial: Pagina<Profesional>;
   q?: string;
   estadoHabilitacion?: EstadoHabilitacion;
+  fotos?: Record<string, string>;
 }) {
   const [legajos, setLegajos] = useState<Profesional[]>(paginaInicial.datos);
   const [cursor, setCursor] = useState<string | null>(paginaInicial.siguienteCursor);
@@ -67,20 +71,23 @@ export function ListaLegajos({
 
       <ul aria-label="Lista de legajos" className="flex flex-col gap-3 md:hidden">
         {legajos.map((profesional) => (
-          <TarjetaLegajo key={profesional.id} profesional={profesional} />
+          <TarjetaLegajo
+            key={profesional.id}
+            profesional={profesional}
+            fotoUrl={fotos[profesional.id]}
+          />
         ))}
       </ul>
 
-      <div className="hidden md:block">
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
         <Table>
           <TableCaption className="sr-only">
-            Legajos con nombre, matrícula y estado de habilitación.
+            Legajos con foto, nombre, matrícula y estado de habilitación.
           </TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Nombre</TableHead>
-              <TableHead scope="col">Matrícula</TableHead>
-              <TableHead scope="col">Estado de habilitación</TableHead>
+          <TableHeader className="bg-muted">
+            <TableRow className="hover:bg-muted">
+              <TableHead scope="col">Profesional</TableHead>
+              <TableHead scope="col">Estado</TableHead>
               <TableHead scope="col">
                 <span className="sr-only">Acciones</span>
               </TableHead>
@@ -88,7 +95,11 @@ export function ListaLegajos({
           </TableHeader>
           <TableBody>
             {legajos.map((profesional) => (
-              <FilaLegajoTabla key={profesional.id} profesional={profesional} />
+              <FilaLegajoTabla
+                key={profesional.id}
+                profesional={profesional}
+                fotoUrl={fotos[profesional.id]}
+              />
             ))}
           </TableBody>
         </Table>

@@ -45,11 +45,21 @@ export function leerFiltrosLegajos(parametros: ParametrosDeBusqueda): FiltrosLei
   return filtros;
 }
 
-/** Arma `/panel/legajos?...` sin claves vacías: para enlaces y para «Limpiar filtros». */
-export function hrefConFiltros(filtros: FiltrosLegajos): string {
+function consultaDeFiltros(filtros: FiltrosLegajos): string {
   const parametros = new URLSearchParams();
   if (filtros.q) parametros.set("q", filtros.q);
   if (filtros.estadoHabilitacion) parametros.set("estadoHabilitacion", filtros.estadoHabilitacion);
-  const consulta = parametros.toString();
+  return parametros.toString();
+}
+
+/** Arma `/panel/legajos?...` sin claves vacías: para enlaces y para «Limpiar filtros». */
+export function hrefConFiltros(filtros: FiltrosLegajos): string {
+  const consulta = consultaDeFiltros(filtros);
   return consulta ? `/panel/legajos?${consulta}` : "/panel/legajos";
+}
+
+/** Arma `/api/legajos/csv?...` con los mismos filtros de la lista para «Exportar CSV». */
+export function hrefCsvLegajos(filtros: FiltrosLegajos): string {
+  const consulta = consultaDeFiltros(filtros);
+  return consulta ? `/api/legajos/csv?${consulta}` : "/api/legajos/csv";
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hrefConFiltros, leerFiltrosLegajos } from "./filtros";
+import { hrefConFiltros, hrefCsvLegajos, leerFiltrosLegajos } from "./filtros";
 
 describe("leerFiltrosLegajos", () => {
   it("sin parámetros devuelve un objeto vacío", () => {
@@ -84,6 +84,18 @@ describe("hrefConFiltros", () => {
   it("omite claves vacías", () => {
     expect(hrefConFiltros({ q: undefined, estadoHabilitacion: "habilitado" })).toBe(
       "/panel/legajos?estadoHabilitacion=habilitado",
+    );
+  });
+});
+
+describe("hrefCsvLegajos", () => {
+  it("sin filtros apunta a la ruta limpia", () => {
+    expect(hrefCsvLegajos({})).toBe("/api/legajos/csv");
+  });
+
+  it("lleva los mismos filtros que la lista", () => {
+    expect(hrefCsvLegajos({ q: "MP-0", estadoHabilitacion: "no_habilitado" })).toBe(
+      "/api/legajos/csv?q=MP-0&estadoHabilitacion=no_habilitado",
     );
   });
 });
