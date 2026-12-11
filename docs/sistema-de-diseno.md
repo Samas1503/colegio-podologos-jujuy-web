@@ -25,6 +25,25 @@ Contraste aproximado, texto normal:
 
 Los tokens de shadcn (`--primary`, `--sidebar`, `--ring`) apuntan a esta paleta en `src/app/globals.css`.
 
+## Temas de color
+
+Verde y oro son la identidad: encabezado, pie, barra lateral, botones principales y la credencial no cambian. Sobre esa base, un sistema de temas cambia el fondo de página y cuatro acentos que se usan en tarjetas destacadas, gráficos, etiquetas, calendario y portadas. Lo pidió el responsable para poder elegir entre varias propuestas (2026-12-11).
+
+| Tema            | Inspiración                                               |
+| --------------- | --------------------------------------------------------- |
+| `quebrada`      | Tonos tierra del Cerro de los Siete Colores. Por defecto. |
+| `salinas`       | Pasteles de las Salinas Grandes y el cielo de la Puna.    |
+| `carnaval`      | Serpentinas y papel picado del Carnaval de Humahuaca.     |
+| `yungas`        | Selva de las yungas jujeñas y la flor del lapacho.        |
+| `atardecer`     | Cielo de la Puna al caer el sol: índigo, magenta, coral.  |
+| `institucional` | Sobria, en verde y oro, como la credencial.               |
+
+- **Fuente única:** `src/config/temas.ts`. El layout raíz genera el CSS de cada tema (`html[data-tema="…"]`) y un script en el `<head>` aplica el tema guardado antes de pintar, como indica la guía de Next 16 para evitar el destello. `<html>` lleva `suppressHydrationWarning` por ese motivo.
+- **Tokens:** `--acento-{1..4}` con sus variantes `-contraste` (texto sobre el acento), `-texto` (texto del acento sobre claro), `-suave`, `-borde` y `-degradado`; `--grafico-{1..6}` para series; `--fondo-decorado` para la capa del fondo. En Tailwind: `bg-acento-1`, `text-acento-1-texto`, `bg-acento-1-suave`, `border-acento-1-borde`, `fill-acento-1`, `bg-grafico-3`, y la utilidad `degradado-acento-1` (fondo degradado con su color de texto). Las clases completas por acento están en `src/lib/tema/acentos.ts`.
+- **Usos:** acento 1 para cursos e información, 2 para eventos, 3 para destacados y alertas suaves, 4 para avisos. Son decorativos: el significado va siempre en texto. Los estados (habilitado, pendiente, no habilitado, error) no cambian con el tema.
+- **Contraste:** `src/config/temas.test.ts` verifica en cada tema el texto sobre el fondo (7:1 y 4,5:1), cada acento en todos sus usos (4,5:1) y las series de gráfico sobre blanco (3:1). En el tema pastel el texto sobre los acentos es oscuro.
+- **Selector:** «Tema» en la barra lateral (panel y profesional) y en el pie público. Es un popover de HeroUI con radios nativos que muestran los colores reales de cada tema. El cambio se ve al instante y queda guardado en ese navegador (`localStorage`, clave `cp-tema`). Para fijar otro tema para todos, cambiar `TEMA_POR_DEFECTO`.
+
 ## Tipografía
 
 [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible), pesos 400 y 700, cargada con `next/font`. Está elegida porque los pacientes y muchos matriculados son adultos mayores.

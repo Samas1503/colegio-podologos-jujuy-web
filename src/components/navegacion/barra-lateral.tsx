@@ -6,6 +6,7 @@ import { ChevronsLeft, ChevronsRight, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ImagenLogo } from "@/components/marca/imagen-logo";
 import { SITIO } from "@/config/sitio";
+import { SelectorTema } from "@/components/tema/selector-tema";
 
 type ContextoBarra = {
   contraida: boolean;
@@ -97,7 +98,15 @@ export function BarraLateral({
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 py-5">
             {menu}
           </div>
-          <div className="border-t border-white/10 p-3">{usuario}</div>
+          <div className="flex flex-col gap-2 border-t border-white/10 p-3">
+            <div className="group-data-[contraida=true]/barra:hidden">
+              <SelectorTema variante="barra" ubicacion="right bottom" />
+            </div>
+            <div className="hidden justify-center group-data-[contraida=true]/barra:flex">
+              <SelectorTema variante="barra-compacta" ubicacion="right bottom" />
+            </div>
+            {usuario}
+          </div>
         </BarraLateralContexto.Provider>
       </aside>
 
@@ -140,7 +149,10 @@ export function BarraLateral({
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 py-5">
                   {menu}
                 </div>
-                <div className="border-t border-white/10 p-3">{usuario}</div>
+                <div className="flex flex-col gap-2 border-t border-white/10 p-3">
+                  <SelectorTema variante="barra" />
+                  {usuario}
+                </div>
               </div>
             </BarraLateralContexto.Provider>
           </Drawer.Dialog>

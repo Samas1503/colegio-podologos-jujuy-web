@@ -7,6 +7,7 @@ import {
 import { SITIO } from "@/config/sitio";
 import { MenuMovil } from "@/components/marca/menu-mobile";
 import { ImagenLogo } from "@/components/marca/imagen-logo";
+import { SelectorTema } from "@/components/tema/selector-tema";
 
 export function EncabezadoPublico() {
   return (
@@ -104,9 +105,12 @@ export function PiePublico() {
             </li>
           </ul>
         </div>
-        <p className="text-base text-verde-100">
-          {SITIO.nombre} · {SITIO.ley} · {SITIO.ubicacion}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-base text-verde-100">
+            {SITIO.nombre} · {SITIO.ley} · {SITIO.ubicacion}
+          </p>
+          <SelectorTema variante="pie" />
+        </div>
       </div>
     </footer>
   );

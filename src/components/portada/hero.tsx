@@ -21,7 +21,7 @@ function CredencialViva() {
       aria-hidden="true"
       className="relative mx-auto hidden h-104 w-full max-w-md select-none md:block"
     >
-      <div className="absolute inset-8 rounded-full bg-verde-300/35 blur-3xl" />
+      <div className="absolute inset-8 rounded-full bg-acento-1-borde/60 blur-3xl" />
       <div className="flotar absolute top-6 left-4 w-72 rounded-3xl border border-oro/70 bg-marca-oscura p-5 text-white shadow-2xl shadow-verde-950/25 [--rotacion:-5deg]">
         <div className="flex items-start justify-between">
           <div>
@@ -51,25 +51,25 @@ function CredencialViva() {
           </div>
         </div>
       </div>
-      <div className="animacion-entrada absolute bottom-4 left-8 flex items-center gap-3 rounded-full bg-verde-950 px-4 py-3 text-white shadow-xl [animation-delay:.38s]">
-        <ScanLine className="size-5 text-oro" />
+      <div className="animacion-entrada degradado-acento-2 absolute bottom-4 left-8 flex items-center gap-3 rounded-full px-4 py-3 shadow-xl [animation-delay:.38s]">
+        <ScanLine className="size-5" />
         <span className="text-base font-bold">Escaneá. Confirmá. Atendete.</span>
       </div>
-      <HuellaDecorativa className="absolute -top-2 right-8 size-20 rotate-12 text-oro/80" />
+      <HuellaDecorativa className="absolute -top-2 right-8 size-20 rotate-12 text-acento-3/75" />
     </div>
   );
 }
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-verde-50 via-white to-oro-100 px-5 py-14 shadow-inner md:px-10 md:py-20">
+    <section className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-acento-1-suave via-white to-acento-3-suave px-5 py-14 shadow-inner md:px-10 md:py-20">
       <div
         aria-hidden="true"
-        className="absolute -top-24 -right-24 size-72 rounded-full bg-oro-300/30 blur-3xl"
+        className="absolute -top-24 -right-24 size-72 rounded-full bg-acento-3-borde/50 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="absolute -bottom-28 -left-20 size-80 rounded-full bg-verde-300/35 blur-3xl"
+        className="absolute -bottom-28 -left-20 size-80 rounded-full bg-acento-1-borde/50 blur-3xl"
       />
       <div className="relative grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
         <div className="animacion-entrada flex max-w-2xl flex-col gap-6">

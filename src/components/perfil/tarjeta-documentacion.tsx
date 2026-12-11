@@ -50,7 +50,7 @@ export function TarjetaDocumentacion({
   return (
     <section
       aria-labelledby={idTitulo}
-      className="flex flex-col gap-4 rounded-2xl bg-linear-to-br from-verde-600 via-verde-700 to-verde-900 p-5 text-white shadow-md"
+      className="degradado-acento-1 flex flex-col gap-4 rounded-2xl p-5 shadow-md [&_:focus-visible]:outline-current"
     >
       <h2 id={idTitulo} className="text-2xl font-bold">
         Documentación
@@ -70,8 +70,8 @@ export function TarjetaDocumentacion({
             aria-label={`Documentación presentada: ${presentados} de ${totalResuelto}`}
             className="w-full"
           >
-            <ProgressBar.Track className="h-3 bg-white/25">
-              <ProgressBar.Fill className="bg-white" />
+            <ProgressBar.Track className="h-3 bg-current/25">
+              <ProgressBar.Fill className="bg-current" />
             </ProgressBar.Track>
           </ProgressBar>
         </div>
@@ -84,7 +84,7 @@ export function TarjetaDocumentacion({
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-base text-white/85">
+          <p className="text-base text-current/85">
             {cantidad === 1
               ? `Falta presentar 1 pieza${visibles.length > 0 ? ":" : "."}`
               : `Faltan ${cantidad} piezas${visibles.length > 0 ? ":" : "."}`}
@@ -100,7 +100,7 @@ export function TarjetaDocumentacion({
             </ul>
           ) : null}
           {restantes > 0 ? (
-            <p className="text-base text-white/85">
+            <p className="text-base text-current/85">
               {restantes === 1 ? "y 1 pieza más." : `y ${restantes} piezas más.`}
             </p>
           ) : null}
@@ -111,7 +111,7 @@ export function TarjetaDocumentacion({
         {hrefSeccion ? (
           <a
             href={hrefSeccion}
-            className="-my-1 inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4"
+            className="-my-1 inline-flex min-h-11 items-center font-bold text-current underline underline-offset-4"
           >
             {textoSeccion}
           </a>
@@ -120,7 +120,7 @@ export function TarjetaDocumentacion({
           href={URL_REQUISITOS_PDF}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/40 px-4 font-bold text-white transition-colors hover:bg-white/10"
+          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-current/40 px-4 font-bold text-current transition-colors hover:bg-current/10"
         >
           <FileText aria-hidden="true" className="size-5 shrink-0" />
           Requisitos 2026 (PDF)

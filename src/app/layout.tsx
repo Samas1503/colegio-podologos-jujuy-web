@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible } from "next/font/google";
 import { SITIO } from "@/config/sitio";
+import { TEMA_POR_DEFECTO, cssDeTemas, scriptTema } from "@/config/temas";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible({
@@ -20,7 +21,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" className={`${atkinson.variable} h-full antialiased`}>
+    // El script del <head> aplica el tema guardado antes de pintar y cambia `data-tema`:
+    // `suppressHydrationWarning` evita que React lo marque como desajuste (guía «Preventing flash»).
+    <html
+      lang="es-AR"
+      data-tema={TEMA_POR_DEFECTO}
+      suppressHydrationWarning
+      className={`${atkinson.variable} h-full antialiased`}
+    >
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: cssDeTemas() }} />
+        <script dangerouslySetInnerHTML={{ __html: scriptTema() }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#contenido"

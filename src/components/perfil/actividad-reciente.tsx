@@ -1,5 +1,7 @@
 import { FileCheck2, FileUp, IdCard, ImageIcon } from "lucide-react";
 import { fechaRelativa, type IconoActividad, type ItemActividad } from "@/lib/legajos/actividad";
+import { CLASES_ACENTO, type NumeroAcento } from "@/lib/tema/acentos";
+import { cn } from "@/lib/utils";
 
 /**
  * «Actividad reciente» del perfil: hasta 5 movimientos (documentos presentados,
@@ -12,6 +14,14 @@ const ICONOS: Record<IconoActividad, typeof FileCheck2> = {
   credencial: IdCard,
   foto: ImageIcon,
   archivo: FileUp,
+};
+
+/** Cada tipo de movimiento con un acento del tema (el tipo también va en el texto). */
+const ACENTO_POR_ICONO: Record<IconoActividad, NumeroAcento> = {
+  documento: 1,
+  credencial: 2,
+  foto: 3,
+  archivo: 4,
 };
 
 export function ActividadReciente({
@@ -43,7 +53,11 @@ export function ActividadReciente({
               <li key={item.clave} className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"
+                  className={cn(
+                    "flex size-10 shrink-0 items-center justify-center rounded-full",
+                    CLASES_ACENTO[ACENTO_POR_ICONO[item.icono]].suave,
+                    CLASES_ACENTO[ACENTO_POR_ICONO[item.icono]].texto,
+                  )}
                 >
                   <Icono className="size-5" />
                 </span>

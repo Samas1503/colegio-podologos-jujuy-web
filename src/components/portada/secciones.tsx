@@ -2,6 +2,8 @@ import Link from "next/link";
 import { FileStack, GraduationCap, ListChecks, QrCode } from "lucide-react";
 import { Card } from "@heroui/react";
 import { enlacesPublicosSecundarios } from "@/config/navegacion";
+import { CLASES_ACENTO, acentoPorIndice } from "@/lib/tema/acentos";
+import { cn } from "@/lib/utils";
 
 const FUNCIONES = [
   {
@@ -33,21 +35,39 @@ export function Funciones() {
         <h2 className="text-balance text-3xl font-bold tracking-tight">Qué hace el Colegio</h2>
         {/* TODO(contenido): texto institucional a confirmar por el Colegio */}
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FUNCIONES.map((funcion) => (
-            <li key={funcion.titulo}>
-              <Card className="animacion-entrada h-full rounded-3xl border-verde-200 bg-white/85 shadow-lg shadow-verde-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-verde-950/10">
-                <Card.Header>
-                  <div className="mb-3 flex size-13 items-center justify-center rounded-2xl bg-linear-to-br from-verde-100 to-oro-100 text-primary">
-                    <funcion.icono className="size-6" aria-hidden="true" />
-                  </div>
-                  <Card.Title className="text-xl">{funcion.titulo}</Card.Title>
-                  <Card.Description className="text-base text-muted-foreground">
-                    {funcion.texto}
-                  </Card.Description>
-                </Card.Header>
-              </Card>
-            </li>
-          ))}
+          {FUNCIONES.map((funcion, indice) => {
+            const acento = CLASES_ACENTO[acentoPorIndice(indice)];
+            return (
+              <li key={funcion.titulo}>
+                <Card
+                  className={cn(
+                    "animacion-entrada h-full overflow-hidden rounded-3xl bg-white/85 shadow-lg shadow-verde-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-verde-950/10",
+                    acento.borde,
+                  )}
+                >
+                  <div
+                    aria-hidden="true"
+                    className={cn("-mx-4 -mt-4 mb-2 h-1.5", acento.degradado)}
+                  />
+                  <Card.Header>
+                    <div
+                      className={cn(
+                        "mb-3 flex size-13 items-center justify-center rounded-2xl",
+                        acento.suave,
+                        acento.texto,
+                      )}
+                    >
+                      <funcion.icono className="size-6" aria-hidden="true" />
+                    </div>
+                    <Card.Title className="text-xl">{funcion.titulo}</Card.Title>
+                    <Card.Description className="text-base text-muted-foreground">
+                      {funcion.texto}
+                    </Card.Description>
+                  </Card.Header>
+                </Card>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -85,10 +105,19 @@ export function PasosVerificacion() {
         </div>
         <ol className="grid gap-4 md:grid-cols-3">
           {PASOS.map((paso, indice) => (
-            <li key={paso.titulo} className="flex flex-col gap-3 rounded-2xl bg-verde-50 p-6">
+            <li
+              key={paso.titulo}
+              className={cn(
+                "flex flex-col gap-3 rounded-2xl p-6",
+                CLASES_ACENTO[acentoPorIndice(indice)].suave,
+              )}
+            >
               <span
                 aria-hidden="true"
-                className="cifra flex size-12 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-foreground"
+                className={cn(
+                  "cifra flex size-12 items-center justify-center rounded-full text-xl font-bold shadow-md",
+                  CLASES_ACENTO[acentoPorIndice(indice)].degradado,
+                )}
               >
                 {indice + 1}
               </span>
@@ -108,11 +137,19 @@ export function AccesosRapidos() {
       <div className="flex flex-col gap-8">
         <h2 className="text-balance text-3xl font-bold tracking-tight">Más sobre el Colegio</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {enlacesPublicosSecundarios.map((enlace) => (
+          {enlacesPublicosSecundarios.map((enlace, indice) => (
             <li key={enlace.href}>
               <Link
                 href={enlace.href}
-                className="group flex h-full min-h-12 flex-col gap-2 rounded-2xl border border-border bg-card p-5"
+                className={cn(
+                  "group flex h-full min-h-12 flex-col gap-2 rounded-2xl border border-t-4 border-border bg-card p-5 transition-transform hover:-translate-y-0.5",
+                  [
+                    "border-t-acento-1",
+                    "border-t-acento-2",
+                    "border-t-acento-3",
+                    "border-t-acento-4",
+                  ][acentoPorIndice(indice) - 1],
+                )}
               >
                 <span className="text-xl font-bold text-primary underline-offset-4 group-hover:underline">
                   {enlace.etiqueta}
