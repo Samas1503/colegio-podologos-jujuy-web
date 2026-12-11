@@ -41,13 +41,13 @@ describe("leerFiltrosDocumentacion", () => {
 });
 
 describe("hrefConFiltrosDocumentacion", () => {
-  it("sin filtros va a la ruta limpia", () => {
-    expect(hrefConFiltrosDocumentacion({})).toBe("/panel/documentacion");
+  it("sin filtros va a la vista de documentación de legajos", () => {
+    expect(hrefConFiltrosDocumentacion({})).toBe("/panel/legajos?vista=documentacion");
   });
 
-  it("incluye solo las claves presentes", () => {
+  it("conserva la vista y las claves presentes", () => {
     expect(hrefConFiltrosDocumentacion({ anio: 2026, estadoHabilitacion: "no_habilitado" })).toBe(
-      "/panel/documentacion?anio=2026&estadoHabilitacion=no_habilitado",
+      "/panel/legajos?vista=documentacion&anio=2026&estadoHabilitacion=no_habilitado",
     );
   });
 });

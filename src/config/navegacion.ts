@@ -87,25 +87,11 @@ export const enlacesPanel = [
     icono: "legajos",
   },
   {
-    href: "/panel/documentacion",
-    permiso: "documentos.leer",
-    etiqueta: "Documentación pendiente",
-    descripcion: "Quién presentó y qué falta.",
-    icono: "documentacion",
-  },
-  {
     href: "/panel/credenciales",
     permiso: "credenciales.emitir",
     etiqueta: "Credenciales",
     descripcion: "Credencial con QR de verificación.",
     icono: "credenciales",
-  },
-  {
-    href: "/panel/archivos",
-    permiso: "archivos.leer",
-    etiqueta: "Archivos",
-    descripcion: "Imágenes y documentos subidos por contexto.",
-    icono: "archivos",
   },
   {
     href: "/panel/usuarios",
@@ -115,17 +101,10 @@ export const enlacesPanel = [
     icono: "usuarios",
   },
   {
-    href: "/panel/cursos",
+    href: "/panel/sitio-publico",
     permiso: "contenidos.gestionar",
-    etiqueta: "Cursos y eventos",
-    descripcion: "Publicar capacitaciones y actividades.",
-    icono: "cursos",
-  },
-  {
-    href: "/panel/portal",
-    permiso: "contenidos.gestionar",
-    etiqueta: "Portal",
-    descripcion: "Autoridades y legislación del sitio público.",
+    etiqueta: "Sitio público",
+    descripcion: "Cursos, eventos, autoridades y legislación del sitio.",
     icono: "portal",
   },
 ] as const satisfies readonly EnlaceNav[];
@@ -134,7 +113,7 @@ export const enlacesPanel = [
 export const enlacesOtrosPanel = [
   {
     href: "/",
-    etiqueta: "Sitio público",
+    etiqueta: "Ver sitio público",
     descripcion: "Portada pública del Colegio.",
     icono: "sitio",
   },

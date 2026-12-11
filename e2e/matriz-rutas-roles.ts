@@ -116,9 +116,15 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
     esperado: zonaPrivada(GESTION_LEGAJOS),
   },
   {
+    ruta: "/panel/legajos?vista=documentacion",
+    nombre: "Documentación pendiente (vista de legajos)",
+    // Guardia: requerirPermiso("documentos.leer") dentro de la vista.
+    esperado: zonaPrivada(LECTURA_LEGAJOS),
+  },
+  {
     ruta: "/panel/documentacion",
-    nombre: "Documentación pendiente",
-    // Guardia: requerirPermiso("documentos.leer").
+    nombre: "Documentación pendiente (dirección vieja)",
+    // Redirige a /panel/legajos?vista=documentacion y ahí se aplica documentos.leer.
     esperado: zonaPrivada(LECTURA_LEGAJOS),
   },
   {
@@ -128,16 +134,28 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
     esperado: zonaPrivada(GESTION_LEGAJOS),
   },
   {
-    ruta: "/panel/cursos",
-    nombre: "Cursos y eventos del panel",
+    ruta: "/panel/sitio-publico",
+    nombre: "Sitio público",
     // Guardia: requerirPermiso("contenidos.gestionar") dentro del listado.
     esperado: zonaPrivada(GESTION_LEGAJOS),
   },
   {
-    ruta: "/panel/portal",
-    nombre: "Portal institucional del panel",
-    // Guardia: requerirPermiso("contenidos.gestionar") dentro del listado.
+    ruta: "/panel/cursos",
+    nombre: "Cursos del panel (dirección vieja)",
+    // Redirige a /panel/sitio-publico?tipo=curso y ahí se aplica contenidos.gestionar.
     esperado: zonaPrivada(GESTION_LEGAJOS),
+  },
+  {
+    ruta: "/panel/portal",
+    nombre: "Portal del panel (dirección vieja)",
+    // Redirige a /panel/sitio-publico?tipo=autoridad y ahí se aplica contenidos.gestionar.
+    esperado: zonaPrivada(GESTION_LEGAJOS),
+  },
+  {
+    ruta: "/panel/archivos",
+    nombre: "Archivos (dirección vieja)",
+    // Redirige a /panel/legajos y ahí se aplica profesionales.leer.
+    esperado: zonaPrivada(LECTURA_LEGAJOS),
   },
   {
     ruta: "/panel/usuarios",

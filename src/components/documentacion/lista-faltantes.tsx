@@ -28,9 +28,14 @@ function ChipsFaltantes({ faltante }: { faltante: FaltanteProfesional }) {
   );
 }
 
+/** Ficha del legajo con el ancla a su sección «Documentación». */
+function hrefDocumentacionLegajo(profesionalId: string) {
+  return `/panel/legajos/${profesionalId}#documentacion`;
+}
+
 /**
  * Lista de profesionales con documentación pendiente: tarjetas en mobile, tabla desde md.
- * Solo lectura: el nombre enlaza a la ficha del legajo.
+ * Solo lectura: el nombre enlaza directo a la documentación del legajo.
  */
 export function ListaFaltantes({ faltantes }: { faltantes: FaltanteProfesional[] }) {
   const contador =
@@ -54,7 +59,7 @@ export function ListaFaltantes({ faltantes }: { faltantes: FaltanteProfesional[]
             className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4"
           >
             <Link
-              href={`/panel/legajos/${faltante.profesional.id}`}
+              href={hrefDocumentacionLegajo(faltante.profesional.id)}
               className={`${CLASE_ENLACE} text-xl`}
             >
               {faltante.profesional.nombreCompleto}
@@ -81,7 +86,10 @@ export function ListaFaltantes({ faltantes }: { faltantes: FaltanteProfesional[]
             {faltantes.map((faltante) => (
               <TableRow key={faltante.profesional.id}>
                 <TableCell>
-                  <Link href={`/panel/legajos/${faltante.profesional.id}`} className={CLASE_ENLACE}>
+                  <Link
+                    href={hrefDocumentacionLegajo(faltante.profesional.id)}
+                    className={CLASE_ENLACE}
+                  >
                     {faltante.profesional.nombreCompleto}
                   </Link>
                 </TableCell>

@@ -15,6 +15,9 @@ export const ID_PROFESIONAL_CON_ERROR = "30000000-0000-4000-8000-000000000500";
 /** El legajo 6 está no habilitado y tiene credencial vigente (TOKEN_NO_HABILITADO). */
 export const ID_PROFESIONAL_NO_HABILITADO = "30000000-0000-4000-8000-000000000006";
 export const ID_PROFESIONAL_SIN_CREDENCIAL = "30000000-0000-4000-8000-000000000002";
+/** Archivos del legajo de Ana Ejemplo (foto + documentos simulados). */
+export const ID_ARCHIVO_FOTO = "90000000-0000-4000-8000-000000000001";
+export const ID_ARCHIVO_TITULO = "90000000-0000-4000-8000-000000000002";
 /** Contenido publicado de cada tipo y un borrador (no visible en público). */
 export const ID_CONTENIDO_AUTORIDAD = "80000000-0000-4000-8000-000000000001";
 export const ID_CONTENIDO_LEGISLACION = "80000000-0000-4000-8000-000000000002";
@@ -314,6 +317,36 @@ export function crearEstado() {
     contenido(7, "curso", "Borrador sin publicar", { publicado: false }),
   ];
 
+  // Archivos vinculados a fichas (metadata simulada; el contenido lo genera el servidor).
+  const archivo = (n, contexto, nombreOriginal, mimeType, extra = {}) => ({
+    id: `90000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    contexto,
+    entidadTipo: "profesional",
+    entidadId: ID_PROFESIONAL_VINCULADO,
+    nombreOriginal,
+    mimeType,
+    extension: nombreOriginal.split(".").pop(),
+    tamanoBytes: 2048,
+    sha256: `${"a".repeat(63)}${n}`,
+    urlContenido: `/v1/archivos/90000000-0000-4000-8000-${String(n).padStart(12, "0")}/contenido`,
+    creadoEn: "2026-02-05T13:00:00.000Z",
+    actualizadoEn: "2026-02-05T13:00:00.000Z",
+    ...extra,
+  });
+  const archivos = [
+    archivo(1, "profesionales/foto", "foto-carnet.png", "image/png"),
+    archivo(2, "documentos/legajo", "titulo-podologia.pdf", "application/pdf", {
+      tamanoBytes: 1048576,
+      creadoEn: "2026-03-01T13:00:00.000Z",
+      actualizadoEn: "2026-03-01T13:00:00.000Z",
+    }),
+    archivo(3, "documentos/legajo", "nota-curso.txt", "text/plain", {
+      tamanoBytes: 512,
+      creadoEn: "2026-04-15T13:00:00.000Z",
+      actualizadoEn: "2026-04-15T13:00:00.000Z",
+    }),
+  ];
+
   // Usuarios de la institución para validar registros y asignar roles (ficticios).
   const usuario = (clave, nombreVisible, email, roles, profesionalId = null) => ({
     id: USUARIOS[clave].userId,
@@ -357,7 +390,9 @@ export function crearEstado() {
     credenciales,
     formacion,
     contenidos,
+    archivos,
     contadorCredenciales: 100,
     contadorContenidos: 100,
+    contadorArchivos: 100,
   };
 }

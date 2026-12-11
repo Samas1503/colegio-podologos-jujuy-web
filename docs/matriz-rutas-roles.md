@@ -46,17 +46,30 @@ Todo el mundo entra, con o sin sesión.
 Zona para presidencia, secretaría, tesorería y administración de la institución; cada página
 vuelve a validar su permiso específico.
 
-| Ruta                             | Guardia                | Sin sesión | Presidencia | Secretaría | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
-| -------------------------------- | ---------------------- | ---------- | ----------- | ---------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
-| `/panel`                         | roles de zona          | Ingreso    | Sí          | Sí         | Sí          | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos`                 | roles lectura legajos  | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos/<id>`            | `profesionales.leer`   | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos/<id>/credencial` | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/documentacion`           | `documentos.leer`      | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/credenciales`            | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/cursos`                  | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/portal`                  | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/usuarios`                | `usuarios.validar`     | Ingreso    | Sin permiso | Sí         | Sin permiso | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+| Ruta                                 | Guardia                | Sin sesión | Presidencia | Secretaría | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
+| ------------------------------------ | ---------------------- | ---------- | ----------- | ---------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
+| `/panel`                             | roles de zona          | Ingreso    | Sí          | Sí         | Sí          | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos`                     | roles lectura legajos  | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos/<id>`                | `profesionales.leer`   | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos/<id>/credencial`     | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos?vista=documentacion` | `documentos.leer`      | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/credenciales`                | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/sitio-publico`               | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/usuarios`                    | `usuarios.validar`     | Ingreso    | Sin permiso | Sí         | Sin permiso | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+
+Las direcciones viejas siguen funcionando como redirección permanente y después aplican la
+guardia de la ruta de destino (la tabla muestra la misma columna para cada una):
+
+| Dirección vieja        | Destino                               | Guardia que queda aplicada |
+| ---------------------- | ------------------------------------- | -------------------------- |
+| `/panel/documentacion` | `/panel/legajos?vista=documentacion`  | `documentos.leer`          |
+| `/panel/archivos`      | `/panel/legajos`                      | `profesionales.leer`       |
+| `/panel/cursos`        | `/panel/sitio-publico?tipo=curso`     | `contenidos.gestionar`     |
+| `/panel/cursos/nuevo`  | `/panel/sitio-publico/nuevo`          | `contenidos.gestionar`     |
+| `/panel/cursos/<id>`   | `/panel/sitio-publico/<id>`           | `contenidos.gestionar`     |
+| `/panel/portal`        | `/panel/sitio-publico?tipo=autoridad` | `contenidos.gestionar`     |
+| `/panel/portal/nuevo`  | `/panel/sitio-publico/nuevo`          | `contenidos.gestionar`     |
+| `/panel/portal/<id>`   | `/panel/sitio-publico/<id>`           | `contenidos.gestionar`     |
 
 Notas:
 
@@ -65,6 +78,10 @@ Notas:
   eso significa denegar). Si el backend asigna el permiso a presidencia en `/me`, manda la API.
 - Los roles de gestión de legajos son presidencia y secretaría; tesorería lee legajos y
   documentación pero no credenciales ni contenidos.
+- «Documentación pendiente» ya no es sección del menú: vive como vista de `/panel/legajos`
+  (`?vista=documentacion`) y los archivos sueltos como sección de cada ficha
+  (`/panel/legajos/<id>#archivos`). «Sitio público» unifica lo que era «Cursos y eventos» y
+  «Portal» con pestañas por `?tipo=` (`curso`, `evento`, `autoridad`, `legislacion`).
 
 ## Espacio del profesional
 

@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { hrefConFiltros, hrefCsvLegajos, leerFiltrosLegajos } from "./filtros";
+import { hrefConFiltros, hrefCsvLegajos, leerFiltrosLegajos, leerVistaLegajos } from "./filtros";
+
+describe("leerVistaLegajos", () => {
+  it("sin `vista` muestra la lista", () => {
+    expect(leerVistaLegajos({})).toBe("lista");
+  });
+
+  it("`vista=documentacion` muestra la documentación pendiente", () => {
+    expect(leerVistaLegajos({ vista: "documentacion" })).toBe("documentacion");
+  });
+
+  it("cualquier otro valor de `vista` cae en la lista", () => {
+    expect(leerVistaLegajos({ vista: "inventada" })).toBe("lista");
+    expect(leerVistaLegajos({ vista: "" })).toBe("lista");
+  });
+
+  it("usa el primer valor cuando `vista` viene repetida", () => {
+    expect(leerVistaLegajos({ vista: ["documentacion", "lista"] })).toBe("documentacion");
+  });
+});
 
 describe("leerFiltrosLegajos", () => {
   it("sin parámetros devuelve un objeto vacío", () => {

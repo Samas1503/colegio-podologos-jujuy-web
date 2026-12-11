@@ -163,9 +163,12 @@ test.describe("lista de legajos", () => {
     await page.goto("/panel/legajos");
     await page.waitForLoadState("networkidle");
 
-    // Ordenada por nombre, la primera fila es «Ana Ejemplo».
+    // Ordenada por nombre, la primera fila es «Ana Ejemplo». La ficha hace varias
+    // llamadas a la API y el dev server puede tardar en confirmar la navegación.
     await page.getByRole("link", { name: "Ana Ejemplo", exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/panel/legajos/${idLegajo(1)}`));
+    await expect(page).toHaveURL(new RegExp(`/panel/legajos/${idLegajo(1)}`), {
+      timeout: 20_000,
+    });
   });
 
   test("la lista no tiene violaciones de accesibilidad serias", async ({ page, context }) => {

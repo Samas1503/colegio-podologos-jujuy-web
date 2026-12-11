@@ -13,8 +13,19 @@ export type FiltrosLeidosLegajos = FiltrosLegajos & {
 
 type ParametrosDeBusqueda = Record<string, string | string[] | undefined>;
 
+/** Vistas de `/panel/legajos`: la lista (por defecto) y la documentación pendiente. */
+export type VistaLegajos = "lista" | "documentacion";
+
 function primero(valor: string | string[] | undefined): string | undefined {
   return Array.isArray(valor) ? valor[0] : valor;
+}
+
+/**
+ * Lee `?vista=` de la URL: solo `documentacion` es una vista válida; cualquier otro
+ * valor (o la ausencia) muestra la lista de legajos.
+ */
+export function leerVistaLegajos(parametros: ParametrosDeBusqueda): VistaLegajos {
+  return primero(parametros.vista) === "documentacion" ? "documentacion" : "lista";
 }
 
 /**

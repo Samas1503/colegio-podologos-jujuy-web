@@ -26,9 +26,16 @@ test.describe("matriz de rutas y roles", () => {
         if (esperado === "ingreso") {
           await expect(page).toHaveURL(/\/ingresar\?.*volver=/);
         } else if (esperado === "sin-permiso") {
-          await expect(page.getByText("Sin permiso").first()).toBeVisible();
+          // Igual que el h1: tras un redirect el aviso vive en un Suspense que tarda.
+          await expect(page.getByText("Sin permiso").first()).toBeVisible({
+            timeout: 20_000,
+          });
         } else {
-          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          // Las direcciones viejas suman un redirect y las páginas de destino cargan
+          // varios datos en Suspense: el h1 puede tardar más que los 5s por defecto.
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
+            timeout: 20_000,
+          });
           await expect(page.getByText("Sin permiso")).toHaveCount(0);
         }
       });

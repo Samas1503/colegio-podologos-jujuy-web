@@ -41,14 +41,18 @@ export function leerFiltrosDocumentacion(parametros: ParametrosDeBusqueda): Filt
   return filtros;
 }
 
-/** Arma `/panel/documentacion?...` sin claves vacías: para enlaces y para «Limpiar filtros». */
+/**
+ * Arma `/panel/legajos?vista=documentacion&...` sin claves vacías: para enlaces y para
+ * «Limpiar filtros». La documentación pendiente es una vista de Legajos (`?vista=`),
+ * no una ruta propia; `/panel/documentacion` redirige acá.
+ */
 export function hrefConFiltrosDocumentacion(filtros: FiltrosDocumentacion): string {
   const parametros = new URLSearchParams();
+  parametros.set("vista", "documentacion");
   if (filtros.anio) parametros.set("anio", String(filtros.anio));
   if (filtros.tipoDocumentoId) parametros.set("tipoDocumentoId", filtros.tipoDocumentoId);
   if (filtros.estadoHabilitacion) parametros.set("estadoHabilitacion", filtros.estadoHabilitacion);
-  const consulta = parametros.toString();
-  return consulta ? `/panel/documentacion?${consulta}` : "/panel/documentacion";
+  return `/panel/legajos?${parametros.toString()}`;
 }
 
 /** Año actual y los cinco anteriores, de más nuevo a más viejo. */

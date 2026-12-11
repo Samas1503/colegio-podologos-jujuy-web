@@ -15,7 +15,7 @@ const TARJETAS: TarjetaResumen[] = [
     clave: "total",
     etiqueta: "Total",
     icono: Users,
-    estiloIcono: "bg-secondary text-primary",
+    estiloIcono: "bg-acento-1-suave text-acento-1-texto",
   },
   {
     clave: "habilitado",

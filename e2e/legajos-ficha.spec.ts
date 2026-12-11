@@ -51,6 +51,51 @@ test.describe("ficha de legajo", () => {
     await expect(page.getByText("2019").first()).toBeVisible();
   });
 
+  test("la sección Archivos del legajo lista y permite subir con el contexto fijo", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto(`/panel/legajos/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    // Índice interno: las anclas saltan a cada sección de la ficha.
+    const indice = page.getByRole("navigation", { name: "Secciones de la ficha" });
+    await expect(indice.getByRole("link", { name: "Documentación" })).toBeVisible();
+    await expect(indice.getByRole("link", { name: "Archivos" })).toBeVisible();
+
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Archivos del legajo" }),
+    ).toBeVisible();
+    // Contexto en español, tamaño y fecha; «Ver archivo» abre el contenido en otra pestaña.
+    await expect(page.getByText("Foto del profesional")).toBeVisible();
+    await expect(page.getByText("Documentación del legajo").first()).toBeVisible();
+    // `exact`: la línea de actividad también menciona el archivo («Archivo subido: …»).
+    await expect(page.getByText("titulo-podologia.pdf", { exact: true })).toBeVisible();
+    const verArchivo = page.getByRole("link", { name: "Ver archivo" }).first();
+    await expect(verArchivo).toHaveAttribute("target", "_blank");
+    await expect(verArchivo).toHaveAttribute("href", /\/api\/archivos\/[^/]+\/contenido/);
+
+    // La subida va vinculada al legajo (contexto fijo, sin selector de ficha).
+    await expect(page.getByRole("button", { name: "Subir archivo al legajo" })).toBeVisible();
+    await expect(page.getByLabel("Contexto")).toHaveCount(0);
+  });
+
+  test("tesorería ve los archivos del legajo pero no el formulario de subida", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "tesoreria");
+    await page.goto(`/panel/legajos/${idLegajo(1)}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Archivos del legajo" }),
+    ).toBeVisible();
+    await expect(page.getByText("titulo-podologia.pdf", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Subir archivo al legajo" })).toHaveCount(0);
+  });
+
   test("presidencia también ve los datos personales", async ({ page, context }) => {
     await ingresarComo(context, "presidencia");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);

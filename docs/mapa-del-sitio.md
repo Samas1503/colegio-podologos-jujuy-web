@@ -24,11 +24,10 @@ flowchart TD
   panel --> legajos["/panel/legajos"]
   panel --> legajoNuevo["/panel/legajos/nuevo"]
   panel --> legajoDetalle["/panel/legajos/[profesionalId]"]
-  panel --> documentacion["/panel/documentacion"]
+  legajos --> documentacion["/panel/legajos?vista=documentacion"]
   panel --> credenciales["/panel/credenciales"]
   panel --> agenda["/panel/agenda"]
-  panel --> portal["/panel/portal"]
-  panel --> cursosPanel["/panel/cursos"]
+  panel --> sitioPublico["/panel/sitio-publico Cursos, eventos, autoridades y legislación"]
   panel --> historia["/panel/historia-clinica"]
   panel --> finanzas["/panel/finanzas"]
 

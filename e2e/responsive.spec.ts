@@ -25,7 +25,12 @@ const RUTAS: RutaResponsive[] = [
   { ruta: "/panel", nombre: "inicio del panel", usuario: "secretaria" },
   { ruta: "/panel/legajos", nombre: "legajos", usuario: "secretaria" },
   { ruta: `/panel/legajos/${idLegajo(1)}`, nombre: "ficha del legajo", usuario: "secretaria" },
-  { ruta: "/panel/documentacion", nombre: "documentación pendiente", usuario: "secretaria" },
+  {
+    ruta: "/panel/legajos?vista=documentacion",
+    nombre: "documentación pendiente",
+    usuario: "secretaria",
+  },
+  { ruta: "/panel/sitio-publico", nombre: "sitio público del panel", usuario: "secretaria" },
   { ruta: "/panel/credenciales", nombre: "credenciales", usuario: "secretaria" },
   { ruta: "/panel/usuarios", nombre: "usuarios", usuario: "secretaria" },
   { ruta: "/profesional", nombre: "inicio del profesional", usuario: "profesional" },

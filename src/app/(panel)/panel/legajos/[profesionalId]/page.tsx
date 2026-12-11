@@ -8,6 +8,7 @@ import type { Archivo, Documento, Formacion, ProfesionalDetalle } from "@/lib/ap
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { tienePermiso } from "@/lib/auth/permisos";
 import { formatearFechaHora } from "@/lib/formato";
+import { hrefConFiltrosDocumentacion } from "@/lib/documentacion/filtros";
 import { actividadDeLegajo } from "@/lib/legajos/actividad";
 import { entradasDeDatos } from "@/lib/legajos/datos";
 import { fotoEnArchivos } from "@/lib/legajos/fotos";
@@ -16,6 +17,7 @@ import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoError } from "@/components/estados/estado-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
+import { ArchivosLegajo } from "@/components/legajos/ficha/archivos-legajo";
 import { DatosPlanilla } from "@/components/legajos/ficha/datos-planilla";
 import { DocumentacionLegajo } from "@/components/legajos/ficha/documentacion-legajo";
 import { CambioHabilitacion } from "@/components/legajos/ficha/cambio-habilitacion";
@@ -79,7 +81,7 @@ async function ContenidoFicha({
   const [resultadoProfesional, resultadoDocumentos, resultadoArchivos] = await Promise.allSettled([
     apiServidor().getProfesional(profesionalId),
     apiServidor().listDocumentos({ profesionalId, limite: 100 }),
-    apiServidor().listArchivos({ entidadId: profesionalId, limite: 20 }),
+    apiServidor().listArchivos({ entidadId: profesionalId, limite: 50 }),
   ]);
 
   if (resultadoProfesional.status === "rejected") {
@@ -115,6 +117,8 @@ async function ContenidoFicha({
   const formacion: Formacion | null = profesional.formacion ?? null;
   const puedeEditar = tienePermiso(sesion, "profesionales.editar");
   const puedeSubirArchivos = tienePermiso(sesion, "archivos.subir");
+  const puedeVerArchivos = tienePermiso(sesion, "archivos.leer");
+  const puedeVerDocumentos = tienePermiso(sesion, "documentos.leer");
   // Los datos personales se muestran solo si el rol tiene el permiso Y la API los devolvió.
   // Para tesorería (o si el backend no los manda) el bloque no se renderiza.
   const verDatosPersonales =
@@ -142,11 +146,15 @@ async function ContenidoFicha({
       errorDocumentos={
         resultadoDocumentos.status === "rejected" ? resultadoDocumentos.reason : null
       }
+      archivos={resultadoArchivos.status === "fulfilled" ? archivos : null}
+      errorArchivos={resultadoArchivos.status === "rejected" ? resultadoArchivos.reason : null}
       formacion={formacion}
       actividad={actividad}
       ahora={ahora}
       puedeEditar={puedeEditar}
       puedeSubirArchivos={puedeSubirArchivos}
+      puedeVerArchivos={puedeVerArchivos}
+      puedeVerDocumentos={puedeVerDocumentos}
       aviso={aviso}
       verDatosPersonales={verDatosPersonales}
       verPlanilla={verPlanilla}
@@ -168,11 +176,15 @@ function Ficha({
   fotoUrl,
   documentos,
   errorDocumentos,
+  archivos,
+  errorArchivos,
   formacion,
   actividad,
   ahora,
   puedeEditar,
   puedeSubirArchivos,
+  puedeVerArchivos,
+  puedeVerDocumentos,
   aviso,
   verDatosPersonales,
   verPlanilla,
@@ -181,11 +193,15 @@ function Ficha({
   fotoUrl: string | null;
   documentos: Documento[] | null;
   errorDocumentos: unknown;
+  archivos: Archivo[] | null;
+  errorArchivos: unknown;
   formacion: Formacion | null;
   actividad: ReturnType<typeof actividadDeLegajo>;
   ahora: Date;
   puedeEditar: boolean;
   puedeSubirArchivos: boolean;
+  puedeVerArchivos: boolean;
+  puedeVerDocumentos: boolean;
   aviso: string | null;
   verDatosPersonales: boolean;
   verPlanilla: boolean;
@@ -208,6 +224,15 @@ function Ficha({
     profesional.documentacion.presentados + profesional.documentacion.faltantes;
   const cantidadFaltantesTarjeta =
     documentosFaltantes?.length ?? profesional.documentacion.faltantes;
+
+  // Índice interno: la ficha es larga y las anclas saltan a cada sección visible.
+  const seccionesFicha = [
+    { href: "#datos-legajo", etiqueta: "Datos del legajo" },
+    { href: "#formacion", etiqueta: "Formación" },
+    ...(verPlanilla ? [{ href: "#datos-planilla", etiqueta: "Datos de la planilla" }] : []),
+    { href: "#documentacion", etiqueta: "Documentación" },
+    ...(puedeVerArchivos ? [{ href: "#archivos", etiqueta: "Archivos" }] : []),
+  ];
 
   return (
     <div className="flex flex-col gap-8">
@@ -269,6 +294,23 @@ function Ficha({
           </>
         }
       />
+
+      {/* Enlaces a anclas de esta misma página: `<a>` común, no `Link` (no hay
+          navegación de ruta, solo desplazamiento a la sección). */}
+      <nav aria-label="Secciones de la ficha">
+        <ul className="flex flex-wrap gap-2">
+          {seccionesFicha.map((seccion) => (
+            <li key={seccion.href}>
+              <a
+                href={seccion.href}
+                className="inline-flex min-h-12 items-center rounded-full border border-border bg-card px-4 font-bold text-primary transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {seccion.etiqueta}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="flex min-w-0 flex-col gap-10">
@@ -351,15 +393,31 @@ function Ficha({
             ) : (
               <DocumentacionLegajo resumen={profesional.documentacion} documentos={documentos} />
             )}
-            <p>
-              <Link
-                href="/panel/documentacion"
-                className="-my-2 inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4"
-              >
-                Ir a la documentación del panel
-              </Link>
-            </p>
+            {puedeVerDocumentos ? (
+              <p>
+                <Link
+                  href={hrefConFiltrosDocumentacion({})}
+                  className="-my-2 inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4"
+                >
+                  Ver la documentación pendiente del panel
+                </Link>
+              </p>
+            ) : null}
           </section>
+
+          {puedeVerArchivos ? (
+            <section aria-labelledby="archivos" className="flex flex-col gap-4">
+              <h2 id="archivos" className="text-2xl font-bold">
+                Archivos del legajo
+              </h2>
+              <ArchivosLegajo
+                profesionalId={profesional.id}
+                archivos={archivos}
+                error={errorArchivos}
+                puedeSubir={puedeSubirArchivos}
+              />
+            </section>
+          ) : null}
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">

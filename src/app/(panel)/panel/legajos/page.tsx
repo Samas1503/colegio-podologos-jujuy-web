@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { Download } from "lucide-react";
+import { Download, FileWarning } from "lucide-react";
 import { Label, SearchField, buttonVariants } from "@heroui/react";
 import { apiServidor } from "@/lib/api/servidor";
 import { ESTADOS_HABILITACION, type EstadoHabilitacion } from "@/lib/api/tipos";
@@ -12,14 +13,22 @@ import {
   hrefConFiltros,
   hrefCsvLegajos,
   leerFiltrosLegajos,
+  leerVistaLegajos,
   type FiltrosLeidosLegajos,
 } from "@/lib/legajos/filtros";
 import type { ResumenLegajos } from "@/lib/legajos/resumen";
 import { resumenLegajos } from "@/lib/legajos/resumen";
+import {
+  resumenDocumentacionPendiente,
+  type ResumenDocumentacionPendiente,
+} from "@/lib/legajos/documentacion-pendiente";
 import { fotosDeProfesionales } from "@/lib/legajos/fotos";
+import { hrefConFiltrosDocumentacion, leerFiltrosDocumentacion } from "@/lib/documentacion/filtros";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
+import { ContenidoDocumentacion } from "@/components/documentacion/contenido-documentacion";
+import { EsqueletoDocumentacion } from "@/components/documentacion/esqueleto-documentacion";
 import { ListaLegajos } from "@/components/legajos/lista/lista-legajos";
 import { EsqueletoListaLegajos } from "@/components/legajos/lista/esqueleto-lista";
 import { PestanasEstado, type PestanaEstado } from "@/components/legajos/lista/pestanas-estado";
@@ -46,21 +55,62 @@ const ETIQUETA_PESTANA: Record<EstadoHabilitacion, string> = {
 export default function Page(props: PageProps<"/panel/legajos">) {
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">Legajos</h1>
-          <p className="max-w-2xl text-lg text-muted-foreground">
-            Matriculados del Colegio: datos, habilitación y documentación.
-          </p>
-        </div>
-        <Suspense fallback={<EsqueletoAcciones />}>
-          <AccionesLegajos searchParams={props.searchParams} />
-        </Suspense>
-      </header>
+      <Suspense fallback={<EsqueletoEncabezado />}>
+        <EncabezadoLegajos searchParams={props.searchParams} />
+      </Suspense>
       <Suspense fallback={<EsqueletoListaLegajos />}>
         <ZonaLegajos searchParams={props.searchParams} />
       </Suspense>
     </div>
+  );
+}
+
+/** Lugar del encabezado mientras se lee `?vista=` de la URL. */
+function EsqueletoEncabezado() {
+  return (
+    <div className="flex flex-col gap-2" aria-hidden="true">
+      <Skeleton className="h-9 w-56 rounded-lg" />
+      <Skeleton className="h-6 w-full max-w-2xl rounded-lg" />
+    </div>
+  );
+}
+
+/** Encabezado según la vista: la lista (con sus acciones) o la documentación pendiente. */
+async function EncabezadoLegajos({ searchParams }: { searchParams: SearchParams }) {
+  const vista = leerVistaLegajos(await searchParams);
+  if (vista === "documentacion") {
+    return (
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold">Documentación pendiente</h1>
+          <p className="max-w-2xl text-lg text-muted-foreground">
+            Qué documentación debe cada matriculado y acceso directo a su legajo.
+          </p>
+        </div>
+        <p>
+          <Link
+            href="/panel/legajos"
+            className="inline-flex min-h-12 items-center rounded-sm font-bold text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            ← Volver a legajos
+          </Link>
+        </p>
+      </header>
+    );
+  }
+
+  return (
+    <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold">Legajos</h1>
+        <p className="max-w-2xl text-lg text-muted-foreground">
+          Matriculados del Colegio: datos, habilitación y documentación.
+        </p>
+      </div>
+      <Suspense fallback={<EsqueletoAcciones />}>
+        <AccionesLegajos searchParams={searchParams} />
+      </Suspense>
+    </header>
   );
 }
 
@@ -101,8 +151,18 @@ async function AccionesLegajos({ searchParams }: { searchParams: SearchParams })
 }
 
 async function ZonaLegajos({ searchParams }: { searchParams: SearchParams }) {
-  const filtros = leerFiltrosLegajos(await searchParams);
-  // La clave reinicia el boundary al cambiar los filtros: se vuelve a ver el skeleton.
+  const params = await searchParams;
+  if (leerVistaLegajos(params) === "documentacion") {
+    const filtros = leerFiltrosDocumentacion(params);
+    // La clave reinicia el boundary al cambiar los filtros: se vuelve a ver el skeleton.
+    return (
+      <Suspense key={hrefConFiltrosDocumentacion(filtros)} fallback={<EsqueletoDocumentacion />}>
+        <ContenidoDocumentacion filtros={filtros} />
+      </Suspense>
+    );
+  }
+
+  const filtros = leerFiltrosLegajos(params);
   return (
     <Suspense key={hrefConFiltros(filtros)} fallback={<EsqueletoListaLegajos />}>
       <ContenidoLegajos filtros={filtros} />
@@ -168,6 +228,36 @@ function FormularioBusqueda({
 }
 
 /**
+ * Enlace a la vista «Documentación pendiente» junto a las pestañas de estado:
+ * muestra cuántos legajos deben documentación en el año en curso. Si el conteo
+ * no carga, el enlace queda igual y solo pierde el número.
+ */
+function EnlaceDocumentacionPendiente({
+  anio,
+  resumen,
+}: {
+  anio: number;
+  resumen: ResumenDocumentacionPendiente | null;
+}) {
+  return (
+    <Link
+      href={hrefConFiltrosDocumentacion({ anio })}
+      className="flex min-h-12 w-fit items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <FileWarning aria-hidden="true" className="size-6 shrink-0 text-primary" />
+      <span className="flex flex-col leading-snug">
+        <span className="font-bold">Documentación pendiente</span>
+        <span className="text-base text-muted-foreground">
+          {resumen
+            ? `${resumen.legajos}${resumen.completo ? "" : "+"} legajos en ${anio}`
+            : `Ver el detalle de ${anio}`}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/**
  * Pestañas de estado. El conteo entre paréntesis solo aparece sin búsqueda activa:
  * con `q` cada pestaña tendría un subtotal distinto que el resumen no conoce.
  */
@@ -199,23 +289,33 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   const hayFiltros = Boolean(filtros.q || filtros.estadoHabilitacion);
+  const puedeLeerDocumentos = tienePermiso(acceso.sesion, "documentos.leer");
 
-  // En paralelo: la página filtrada, los totales del registro y el mapa de fotos.
-  // El resumen y las fotos no bloquean la lista si fallan.
-  const [resultadoPagina, resultadoResumen, resultadoFotos] = await Promise.allSettled([
-    apiServidor().listProfesionales({
-      q: filtros.q,
-      estadoHabilitacion: filtros.estadoHabilitacion,
-      limite: 50,
-    }),
-    resumenLegajos(),
-    fotosDeProfesionales(),
-  ]);
+  // Año en curso para la tarjeta «Documentación pendiente»: `connection()` fija
+  // el instante al request (sin esto, el prerender de Next 16 rechaza leer el reloj).
+  await connection();
+  const anioActual = new Date().getFullYear();
+
+  // En paralelo: la página filtrada, los totales del registro, el mapa de fotos y
+  // el conteo de documentación pendiente (solo con `documentos.leer`). Todo menos
+  // la página degradada: un error secundario no impide mostrar la lista.
+  const [resultadoPagina, resultadoResumen, resultadoFotos, resultadoPendientes] =
+    await Promise.allSettled([
+      apiServidor().listProfesionales({
+        q: filtros.q,
+        estadoHabilitacion: filtros.estadoHabilitacion,
+        limite: 50,
+      }),
+      resumenLegajos(),
+      fotosDeProfesionales(),
+      puedeLeerDocumentos ? resumenDocumentacionPendiente(anioActual) : Promise.resolve(null),
+    ]);
 
   const pagina = resultadoPagina.status === "fulfilled" ? resultadoPagina.value : null;
   const error = resultadoPagina.status === "rejected" ? resultadoPagina.reason : null;
   const resumen = resultadoResumen.status === "fulfilled" ? resultadoResumen.value : null;
   const fotos = resultadoFotos.status === "fulfilled" ? resultadoFotos.value : {};
+  const pendientes = resultadoPendientes.status === "fulfilled" ? resultadoPendientes.value : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -227,6 +327,9 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
             seleccionada={filtros.estadoHabilitacion ?? PESTANA_TODOS}
             pestanas={pestanasDeEstado(filtros, resumen)}
           />
+          {puedeLeerDocumentos ? (
+            <EnlaceDocumentacionPendiente anio={anioActual} resumen={pendientes} />
+          ) : null}
           <FormularioBusqueda filtros={filtros} hayFiltros={hayFiltros} />
         </div>
         {error ? (

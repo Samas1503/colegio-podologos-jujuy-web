@@ -29,8 +29,7 @@ function invalidarContenido(tipo: TipoContenido, contenidoId?: string) {
   updateTag(ETIQUETAS_CACHE.contenidos(tipo));
   updateTag(ETIQUETAS_CACHE.contenidos("todos"));
   if (contenidoId) updateTag(ETIQUETAS_CACHE.contenido(contenidoId));
-  revalidatePath("/panel/cursos");
-  revalidatePath("/panel/portal");
+  revalidatePath("/panel/sitio-publico");
 }
 
 function leerBorrador(formData: FormData) {
@@ -61,12 +60,12 @@ function mensajeExito(tipo: TipoContenido, intencion: string, esNuevo: boolean) 
   return esNuevo ? "Borrador guardado." : "Cambios guardados.";
 }
 
-/** Alta de contenido desde `/panel/cursos/nuevo` o `/panel/portal/nuevo` (useActionState). */
+/** Alta de contenido desde `/panel/sitio-publico/nuevo` (useActionState). */
 export async function guardarNuevoContenido(
   _previo: EstadoFormularioContenido | null,
   formData: FormData,
 ): Promise<EstadoFormularioContenido> {
-  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/cursos");
+  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/sitio-publico");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
 
   const borrador = leerBorrador(formData);
@@ -101,7 +100,7 @@ export async function guardarCambiosContenido(
   _previo: EstadoFormularioContenido | null,
   formData: FormData,
 ): Promise<EstadoFormularioContenido> {
-  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/cursos");
+  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/sitio-publico");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
 
   const borrador = leerBorrador(formData);
@@ -135,7 +134,7 @@ export async function cambiarPublicacion(
   tipo: TipoContenido,
   publicado: boolean,
 ): Promise<ResultadoContenido> {
-  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/cursos");
+  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/sitio-publico");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
 
   try {
@@ -156,7 +155,7 @@ export async function eliminarContenido(
   contenidoId: string,
   tipo: TipoContenido,
 ): Promise<ResultadoContenido> {
-  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/cursos");
+  const acceso = await requerirPermiso("contenidos.gestionar", "/panel/sitio-publico");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
 
   try {
@@ -173,7 +172,7 @@ export async function restaurarContenido(
   contenidoId: string,
   tipo: TipoContenido,
 ): Promise<ResultadoContenido> {
-  const acceso = await requerirPermiso("contenidos.restaurar", "/panel/cursos");
+  const acceso = await requerirPermiso("contenidos.restaurar", "/panel/sitio-publico");
   if (acceso.estado !== "permitido") return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
 
   try {

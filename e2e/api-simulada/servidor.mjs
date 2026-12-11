@@ -76,6 +76,39 @@ async function leerCuerpo(req) {
   return texto ? JSON.parse(texto) : undefined;
 }
 
+/**
+ * `multipart/form-data` mínimo para `POST /v1/archivos`: campos de texto y un
+ * archivo por nombre. Suficiente para los e2e (cuerpos chicos, sin anidar).
+ */
+async function leerFormulario(req) {
+  const tipo = req.headers["content-type"] ?? "";
+  const m = /boundary=([^;]+)/.exec(tipo);
+  if (!m) return {};
+  const partes = [];
+  for await (const parte of req) partes.push(parte);
+  const cuerpo = Buffer.concat(partes).toString("latin1");
+  const campos = {};
+  for (const segmento of cuerpo.split(`--${m[1]}`)) {
+    const i = segmento.indexOf("\r\n\r\n");
+    if (i < 0) continue;
+    const cabeceras = segmento.slice(0, i);
+    const datos = segmento.slice(i + 4).replace(/\r\n$/, "");
+    const nombre = /name="([^"]+)"/.exec(cabeceras)?.[1];
+    if (!nombre) continue;
+    const archivo = /filename="([^"]*)"/.exec(cabeceras)?.[1];
+    if (archivo !== undefined) {
+      campos[nombre] = {
+        nombreOriginal: archivo,
+        mimeType: /Content-Type:\s*([^\r\n]+)/i.exec(cabeceras)?.[1]?.trim() ?? null,
+        datos: Buffer.from(datos, "latin1"),
+      };
+    } else {
+      campos[nombre] = datos;
+    }
+  }
+  return campos;
+}
+
 function sesionDe(req) {
   const auth = req.headers.authorization ?? "";
   const m = /^Bearer simulado\.([a-z-]+)$/.exec(auth);
@@ -201,6 +234,12 @@ const visiblePublico = (c) => c.publicado && !c.eliminadoEn;
 const HTML_PELIGROSO = /<script|<iframe|javascript:/i;
 
 const permitido = (sesion, roles) => sesion.roles.some((r) => roles.includes(r));
+
+/** PNG de 1×1 píxel para `GET /v1/archivos/{id}/contenido` de imágenes simuladas. */
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 async function atender(req, res) {
   const url = new URL(req.url, `http://127.0.0.1:${PUERTO}`);
@@ -578,6 +617,76 @@ async function atender(req, res) {
         (!f.anio || d.anio === Number(f.anio)),
     );
     return paginar(res, filas, url);
+  }
+
+  // Archivos: `archivos.leer` lo tienen todos los roles del panel y el profesional;
+  // `archivos.subir` no lo tiene tesorería.
+  const ROLES_ARCHIVOS_LEER = [...ROLES_LECTURA, "profesional", "administrador_institucion"];
+  const ROLES_ARCHIVOS_SUBIR = [
+    "presidencia",
+    "secretaria",
+    "profesional",
+    "administrador_institucion",
+  ];
+  const mArchivo = /^\/v1\/archivos(?:\/([^/]+)(\/contenido)?)?$/.exec(ruta);
+  if (mArchivo) {
+    const [, archivoId, contenido] = mArchivo;
+    if (!permitido(sesion, ROLES_ARCHIVOS_LEER)) return problema(res, 403, "SIN_PERMISO");
+    if (!archivoId && metodo === "GET") {
+      const f = Object.fromEntries(url.searchParams);
+      const filas = estado.archivos
+        .filter(
+          (a) =>
+            (!f.contexto || a.contexto === f.contexto) &&
+            (!f.entidadTipo || a.entidadTipo === f.entidadTipo) &&
+            (!f.entidadId || a.entidadId === f.entidadId),
+        )
+        .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
+      const limite = Math.min(100, Math.max(1, Number(f.limite ?? 50) || 50));
+      return enviar(res, 200, { datos: filas.slice(0, limite) });
+    }
+    if (!archivoId && metodo === "POST") {
+      if (!permitido(sesion, ROLES_ARCHIVOS_SUBIR)) return problema(res, 403, "SIN_PERMISO");
+      const campos = await leerFormulario(req).catch(() => ({}));
+      const archivoSubido = campos.archivo;
+      if (!campos.contexto || !archivoSubido?.nombreOriginal) {
+        return problema(res, 400, "SOLICITUD_INVALIDA");
+      }
+      estado.contadorArchivos += 1;
+      const id = `90000000-0000-4000-9000-${String(estado.contadorArchivos).padStart(12, "0")}`;
+      const ahoraIso = new Date().toISOString();
+      const a = {
+        id,
+        contexto: campos.contexto,
+        entidadTipo: campos.entidadTipo || null,
+        entidadId: campos.entidadId || null,
+        nombreOriginal: archivoSubido.nombreOriginal,
+        mimeType: archivoSubido.mimeType ?? "application/octet-stream",
+        extension: archivoSubido.nombreOriginal.split(".").pop() ?? "",
+        tamanoBytes: archivoSubido.datos.length,
+        sha256: `sha256simulado${id.slice(-12)}`.padEnd(64, "0"),
+        urlContenido: `/v1/archivos/${id}/contenido`,
+        creadoEn: ahoraIso,
+        actualizadoEn: ahoraIso,
+      };
+      estado.archivos.push(a);
+      return enviar(res, 201, a, { Location: `/v1/archivos/${a.id}` });
+    }
+    const a = estado.archivos.find((x) => x.id === archivoId);
+    if (!a) return problema(res, 404, "NO_ENCONTRADO");
+    if (contenido && metodo === "GET") {
+      const cuerpo = a.mimeType.startsWith("image/")
+        ? PNG_1PX
+        : Buffer.from(`Contenido simulado de ${a.nombreOriginal}`);
+      res.writeHead(200, {
+        "Content-Type": a.mimeType,
+        "Content-Length": cuerpo.length,
+        "Content-Disposition": `inline; filename="${a.nombreOriginal}"`,
+        "Cache-Control": "no-store",
+      });
+      return res.end(cuerpo);
+    }
+    if (metodo === "GET") return enviar(res, 200, a);
   }
 
   if (ruta === "/v1/documentos/faltantes" && metodo === "GET") {

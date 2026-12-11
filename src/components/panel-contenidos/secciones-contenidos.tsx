@@ -4,6 +4,11 @@ import { apiServidor } from "@/lib/api/servidor";
 import type { Contenido, Pagina, TipoContenido } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { tienePermiso } from "@/lib/auth/permisos";
+import {
+  hrefNuevoSitioPublico,
+  hrefSitioPublico,
+  RUTA_SITIO_PUBLICO,
+} from "@/lib/contenidos/sitio-publico";
 import { ETIQUETA_NUEVO_CONTENIDO } from "@/lib/contenidos/validacion";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
@@ -20,9 +25,14 @@ function primero(valor: string | string[] | undefined) {
 }
 
 /**
- * Listado del panel de contenidos (server component compartido por `/panel/cursos` y
- * `/panel/portal`): permiso `contenidos.gestionar`, filtro «Ver eliminados» solo con
- * `contenidos.restaurar`, alta por tipo y edición en `rutaBase/<id>`.
+ * Listado del panel de contenidos (server component compartido por `/panel/sitio-publico`
+ * y las rutas viejas `/panel/cursos` y `/panel/portal`, que hoy redirigen): permiso
+ * `contenidos.gestionar`, filtro «Ver eliminados» solo con `contenidos.restaurar`,
+ * alta por tipo y edición en `rutaBase/<id>`.
+ *
+ * Con `tipoActivo` (pestaña de `/panel/sitio-publico`) la lista muestra solo ese
+ * tipo y todos los enlaces generados conservan la pestaña (`?tipo=`): volver a la
+ * lista, «Ver eliminados», alta y estado vacío.
  */
 export async function ListadoContenidosSeccion({
   tipos,
@@ -31,17 +41,23 @@ export async function ListadoContenidosSeccion({
   textoError,
   searchParams,
   resumenCapacitaciones = false,
+  tipoActivo,
 }: {
   tipos: TipoContenido[];
-  rutaBase: "/panel/cursos" | "/panel/portal";
+  rutaBase: "/panel/cursos" | "/panel/portal" | typeof RUTA_SITIO_PUBLICO;
   textoVacio: string;
   textoError: string;
   searchParams: SearchParams;
   /** `/panel/cursos`: KPIs + calendario encima del listado, y un único CTA de alta. */
   resumenCapacitaciones?: boolean;
+  /** Pestaña elegida en `/panel/sitio-publico`: filtra la lista y viaja en sus hrefs. */
+  tipoActivo?: TipoContenido;
 }) {
   const params = await searchParams;
-  const acceso = await requerirPermiso("contenidos.gestionar", rutaBase);
+  // Pestaña activa: el listado y sus enlaces cuelgan de ella (`?tipo=`).
+  const tiposListado = tipoActivo && tipos.includes(tipoActivo) ? [tipoActivo] : tipos;
+  const hrefLista = tipoActivo ? hrefSitioPublico(tipoActivo) : rutaBase;
+  const acceso = await requerirPermiso("contenidos.gestionar", hrefLista);
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   const puedeRestaurar = tienePermiso(acceso.sesion, "contenidos.restaurar");
@@ -51,7 +67,7 @@ export async function ListadoContenidosSeccion({
   let error: unknown = null;
   try {
     const paginas: Pagina<Contenido>[] = await Promise.all(
-      tipos.map((tipo) =>
+      tiposListado.map((tipo) =>
         apiServidor().listContenidos({
           tipo,
           incluirEliminados: verEliminados || undefined,
@@ -68,7 +84,7 @@ export async function ListadoContenidosSeccion({
   }
 
   if (error) {
-    return <EstadoPorError error={error} textoError={textoError} volver={rutaBase} />;
+    return <EstadoPorError error={error} textoError={textoError} volver={hrefLista} />;
   }
 
   // KPI «Eliminados»: solo con permiso de restaurar, que es quien puede verlos.
@@ -80,7 +96,9 @@ export async function ListadoContenidosSeccion({
     } else {
       try {
         const paginasEliminados = await Promise.all(
-          tipos.map((tipo) => apiServidor().listContenidos({ tipo, incluirEliminados: true })),
+          tiposListado.map((tipo) =>
+            apiServidor().listContenidos({ tipo, incluirEliminados: true }),
+          ),
         );
         eliminados = paginasEliminados
           .flatMap((pagina) => pagina.datos)
@@ -99,7 +117,13 @@ export async function ListadoContenidosSeccion({
         <ResumenCapacitaciones contenidos={contenidos} eliminados={eliminados} />
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        {resumenCapacitaciones ? (
+        {tipoActivo ? (
+          <Button asChild>
+            <Link href={hrefNuevoSitioPublico(tipoActivo)}>
+              {ETIQUETA_NUEVO_CONTENIDO[tipoActivo]}
+            </Link>
+          </Button>
+        ) : resumenCapacitaciones ? (
           <Button asChild size="lg">
             <Link href={`${rutaBase}/nuevo`}>Nuevo curso o evento</Link>
           </Button>
@@ -112,7 +136,13 @@ export async function ListadoContenidosSeccion({
         )}
         {puedeRestaurar ? (
           <Link
-            href={verEliminados ? rutaBase : `${rutaBase}?eliminados=1`}
+            href={
+              verEliminados
+                ? hrefLista
+                : tipoActivo
+                  ? hrefSitioPublico(tipoActivo, { eliminados: true })
+                  : `${rutaBase}?eliminados=1`
+            }
             className="rounded-sm px-2 py-3 font-bold text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {verEliminados ? "Ver activos" : "Ver eliminados"}
@@ -138,8 +168,14 @@ export async function ListadoContenidosSeccion({
               descripcion={textoVacio}
               accion={
                 <Button asChild>
-                  <Link href={`${rutaBase}/nuevo?tipo=${tipos[0]}`}>
-                    {ETIQUETA_NUEVO_CONTENIDO[tipos[0]]}
+                  <Link
+                    href={
+                      tipoActivo
+                        ? hrefNuevoSitioPublico(tipoActivo)
+                        : `${rutaBase}/nuevo?tipo=${tipos[0]}`
+                    }
+                  >
+                    {ETIQUETA_NUEVO_CONTENIDO[tiposListado[0]]}
                   </Link>
                 </Button>
               }
@@ -158,7 +194,7 @@ export async function NuevoContenidoSeccion({
   searchParams,
 }: {
   tipos: TipoContenido[];
-  rutaBase: "/panel/cursos" | "/panel/portal";
+  rutaBase: "/panel/cursos" | "/panel/portal" | typeof RUTA_SITIO_PUBLICO;
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
@@ -173,7 +209,7 @@ export async function NuevoContenidoSeccion({
       modo="nuevo"
       tiposPermitidos={tipos}
       tipoInicial={tipoInicial}
-      rutaVolver={rutaBase}
+      rutaVolver={rutaBase === RUTA_SITIO_PUBLICO ? hrefSitioPublico(tipoInicial) : rutaBase}
     />
   );
 }
@@ -187,7 +223,7 @@ export async function EdicionContenidoSeccion({
 }: {
   contenidoId: string;
   tipos: TipoContenido[];
-  rutaBase: "/panel/cursos" | "/panel/portal";
+  rutaBase: "/panel/cursos" | "/panel/portal" | typeof RUTA_SITIO_PUBLICO;
   textoError: string;
 }) {
   const acceso = await requerirPermiso("contenidos.gestionar", rutaBase);
@@ -226,7 +262,7 @@ export async function EdicionContenidoSeccion({
       contenido={contenido}
       tiposPermitidos={tipos}
       tipoInicial={contenido.tipo}
-      rutaVolver={rutaBase}
+      rutaVolver={rutaBase === RUTA_SITIO_PUBLICO ? hrefSitioPublico(contenido.tipo) : rutaBase}
     />
   );
 }

@@ -350,7 +350,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 
 ### Documentación
 
-- **Ruta y grupo:** `/panel/documentacion`, grupo `(panel)`
+- **Ruta y grupo:** `/panel/legajos?vista=documentacion`, grupo `(panel)`. **Actualización 2026-12-11:** por pedido del usuario la documentación pendiente se abre desde Legajos (tarjeta «Documentación pendiente» con el conteo del año junto a las pestañas de estado) y deja de ser un ítem del menú; `/panel/documentacion` redirige conservando año, tipo y estado. La ficha del legajo suma un índice por anclas y la sección «Archivos del legajo» (ver y subir documentos del profesional con contexto fijo `documentos/legajo`), y `/panel/archivos` redirige a Legajos.
 - **Propósito:** ver faltantes por año, listar quienes no presentaron y registrar presentados.
 - **Quién:** `presidencia`, `secretaria`, `tesoreria`.
 - **Componentes:** `Select` de año, `ToggleGroup` presentado/faltante, `Table` desde md, tarjetas en mobile, `Alert`, `Button`.
