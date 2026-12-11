@@ -303,6 +303,54 @@
   }
 }
 
+@keyframes crecer-barra {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes crecer-ancho {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes dibujar-trazo {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aparecer-segmento {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Gráficos del tablero: barras que crecen, trazos que se dibujan y segmentos que aparecen.
+   Con movimiento reducido quedan en su estado final (regla global de arriba). */
+@utility animacion-barra {
+  transform-origin: bottom;
+  animation: crecer-barra 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animacion-ancho {
+  transform-origin: left;
+  animation: crecer-ancho 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animacion-trazo {
+  stroke-dasharray: 1;
+  animation: dibujar-trazo 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animacion-segmento {
+  animation: aparecer-segmento 0.6s ease-out both;
+}
+
 @utility animacion-entrada {
   animation: entrada-suave 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
