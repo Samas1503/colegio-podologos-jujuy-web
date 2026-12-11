@@ -1,12 +1,14 @@
-import { Award, BookOpen, FileCheck2, GraduationCap } from "lucide-react";
+import { Award, BookOpen, FileCheck2, FileX2, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ItemFormacion } from "@/lib/legajos/perfil";
 
 /**
- * Formación profesional como línea de tiempo vertical desde md y tarjetas apiladas
- * en mobile. Semántica de lista ordenada: cada antecedente es un paso en el tiempo.
+ * Formación profesional como línea de tiempo vertical: un riel continuo a la
+ * izquierda con un marcador circular por antecedente (ícono según el tipo) y
+ * tarjetas suaves con el contenido. Semántica de lista ordenada: cada
+ * antecedente es un paso en el tiempo.
+ * El chip de respaldo documental describe lo registrado, no una verificación.
  * Sin imports de servidor: también la usa la ficha interna del legajo.
- * La marca «Respaldo documental registrado» describe lo registrado, no una verificación.
  */
 
 const ICONO_TIPO = {
@@ -49,70 +51,64 @@ export function LineaDeTiempoFormacion({
   }
 
   return (
-    <ol className={cn("flex flex-col gap-4 md:gap-0", className)}>
+    <ol className={cn("relative flex flex-col gap-6", className)}>
+      {/* Riel vertical continuo, centrado en los marcadores (size-11 → centro 1.375rem). */}
+      <span
+        aria-hidden="true"
+        className="absolute top-[1.375rem] bottom-[1.375rem] left-[1.375rem] w-0.5 -translate-x-1/2 rounded-full bg-verde-300"
+      />
       {items.map((item, indice) => {
         const Icono = ICONO_TIPO[item.tipo];
         const fecha = fechaVisible(item);
         return (
           <li
             key={`${item.tipo}-${item.titulo}-${indice}`}
-            className={cn(
-              // En mobile, tarjeta apilada; desde md, fila de la línea de tiempo.
-              "rounded-xl border border-border bg-card p-4 shadow-none md:rounded-none md:border-0 md:bg-transparent md:p-0",
-              "md:grid md:grid-cols-[4.5rem_3rem_1fr] md:gap-x-3",
-            )}
+            className="relative flex items-start gap-4 sm:gap-5"
           >
-            {/* Año destacado. */}
-            <div className="md:pt-4 md:text-right">
-              {fecha ? (
-                <time
-                  dateTime={fecha.dateTime}
-                  className="cifra text-xl font-bold text-primary md:text-2xl"
-                >
-                  {fecha.texto}
-                </time>
-              ) : (
-                <span className="text-base text-muted-foreground">Sin fecha</span>
-              )}
-            </div>
-
-            {/* Nodo de la línea: ícono por tipo sobre la línea verde, con filete oro decorativo. */}
-            <div
+            {/* Marcador del riel: círculo de marca con ícono por tipo. */}
+            <span
               aria-hidden="true"
-              className="relative hidden md:block md:border-l-2 md:border-verde-300"
+              className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-oro bg-primary text-primary-foreground"
             >
-              <span className="absolute top-4 -left-5 flex size-10 items-center justify-center rounded-full border-2 border-oro bg-primary text-primary-foreground">
-                <Icono className="size-5" />
-              </span>
-            </div>
+              <Icono className="size-5" />
+            </span>
 
-            {/* Contenido del antecedente. */}
-            <div className="mt-3 flex flex-col gap-1.5 pb-1 md:mt-0 md:pt-3 md:pb-8">
-              <div className="flex items-center gap-2 md:hidden">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <Icono aria-hidden="true" className="size-4" />
-                </span>
-                <span className="text-base text-muted-foreground">{ETIQUETA_TIPO[item.tipo]}</span>
+            {/* Tarjeta suave del antecedente. */}
+            <div className="min-w-0 flex-1 rounded-xl border border-border bg-secondary/50 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
+                <span>{ETIQUETA_TIPO[item.tipo]}</span>
+                {fecha ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <time dateTime={fecha.dateTime} className="cifra font-bold text-foreground">
+                      {fecha.texto}
+                    </time>
+                  </>
+                ) : null}
               </div>
-              <p className="hidden text-base text-muted-foreground md:block">
-                {ETIQUETA_TIPO[item.tipo]}
-              </p>
-              <h3 className="text-xl font-bold text-pretty">{item.titulo}</h3>
+              <h3 className="mt-1 text-xl font-bold text-pretty">{item.titulo}</h3>
               <p className="text-lg">{item.institucion}</p>
               {item.horas ? (
-                <p className="text-base text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   <span className="cifra">{item.horas}</span> horas
                 </p>
               ) : null}
               {item.detalle ? (
-                <p className="text-base text-muted-foreground">{item.detalle}</p>
+                <p className="mt-1 text-base text-muted-foreground">{item.detalle}</p>
               ) : null}
-              {item.respaldoDocumental ? (
-                <p className="mt-1 inline-flex items-center gap-1.5 text-base font-bold text-exito">
-                  <FileCheck2 aria-hidden="true" className="size-4 shrink-0" />
-                  Respaldo documental registrado
-                </p>
-              ) : null}
+              <p className="mt-3">
+                {item.respaldoDocumental ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-exito/40 bg-exito-fondo px-3 py-1 text-base font-bold text-exito">
+                    <FileCheck2 aria-hidden="true" className="size-4 shrink-0" />
+                    Con respaldo documental
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-base text-muted-foreground">
+                    <FileX2 aria-hidden="true" className="size-4 shrink-0" />
+                    Sin respaldo documental
+                  </span>
+                )}
+              </p>
             </div>
           </li>
         );

@@ -15,7 +15,7 @@ test.describe("perfil público del profesional", () => {
 
     // Formación del legajo ficticio 1, con institución y año en cada ítem.
     await expect(page.getByRole("heading", { name: "Formación" })).toBeVisible();
-    await expect(page.getByText("Podóloga")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Podóloga" })).toBeVisible();
     await expect(page.getByText("Instituto Ficticio de Podología")).toBeVisible();
     await expect(page.getByText("2019")).toBeVisible();
     await expect(page.getByText("Curso de ortesis plantares")).toBeVisible();
@@ -23,10 +23,10 @@ test.describe("perfil público del profesional", () => {
       page.getByText("Colegio de Podólogos de la Provincia de Jujuy").first(),
     ).toBeVisible();
 
-    // La marca de respaldo aparece en los ítems con documento registrado (título y bioseguridad).
-    // La insignia de cantidad («N antecedentes con respaldo…») no es una marca: se exige el
-    // texto exacto de la marca que acompaña a cada antecedente.
-    const marcas = page.getByText("Respaldo documental registrado", { exact: true });
+    // El chip de respaldo aparece en los ítems con documento registrado (título y bioseguridad).
+    // La insignia de cantidad («N antecedentes con respaldo…») no es un chip: se exige el
+    // texto exacto del chip que acompaña a cada antecedente.
+    const marcas = page.getByText("Con respaldo documental", { exact: true });
     await expect(marcas.first()).toBeVisible();
     expect(await marcas.count()).toBe(2);
 

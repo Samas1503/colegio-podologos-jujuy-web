@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { perfilPublico } from "@/lib/api/publico-servidor";
 import { claseDeError } from "@/lib/api/errores";
-import { aPerfilPublico, formacionUnificada } from "@/lib/legajos/perfil";
+import { aPerfilPublico, formacionUnificada, tituloPrincipal } from "@/lib/legajos/perfil";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { InsigniasConfianza } from "@/components/formacion/insignias-confianza";
 import { LineaDeTiempoFormacion } from "@/components/formacion/linea-de-tiempo-formacion";
+import { CabeceraPerfil } from "@/components/perfil/cabecera-perfil";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -21,7 +22,9 @@ export const metadata: Metadata = {
 /**
  * Perfil público del profesional. Solo muestra los campos públicos elegidos campo por
  * campo en `aPerfilPublico`: nunca DNI, fecha de nacimiento ni contacto, aunque la API
- * los devolviera. Un profesional no habilitado no tiene perfil público (la API da 404).
+ * los devolviera. La foto solo aparece si el contrato público la devuelve (`fotoUrl`);
+ * no se consulta el proxy autenticado de archivos. Un profesional no habilitado no
+ * tiene perfil público (la API da 404).
  */
 export default function Page(props: PageProps<"/profesionales/[profesionalId]">) {
   return (
@@ -34,15 +37,24 @@ export default function Page(props: PageProps<"/profesionales/[profesionalId]">)
 function EsqueletoPerfil() {
   return (
     <ZonaCargando etiqueta="Cargando el perfil profesional…">
-      <div className="flex items-center gap-4 py-8">
-        <Skeleton className="size-20 rounded-full" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-8 w-64 max-w-full" />
-          <Skeleton className="h-5 w-32" />
+      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:gap-6 sm:p-6">
+        <Skeleton className="size-16 shrink-0 rounded-full sm:size-32" />
+        <div className="flex flex-1 flex-col gap-3">
+          <Skeleton className="h-9 w-64 max-w-full" />
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-44 rounded-full" />
+            <Skeleton className="h-8 w-24 rounded-full" />
+          </div>
+          <Skeleton className="h-5 w-48" />
         </div>
       </div>
-      <Skeleton className="h-6 w-48" />
-      <Skeleton className="h-40 w-full" />
+      <Skeleton className="h-8 w-56 rounded-full" />
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-7 w-40" />
+        {[0, 1].map((i) => (
+          <Skeleton key={i} className="h-20 w-full rounded-xl" />
+        ))}
+      </div>
     </ZonaCargando>
   );
 }
@@ -61,15 +73,6 @@ function NoEncontrado() {
       />
     </div>
   );
-}
-
-function iniciales(nombreCompleto: string): string {
-  return nombreCompleto
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase() ?? "")
-    .join("");
 }
 
 async function Contenido({
@@ -100,49 +103,20 @@ async function Contenido({
 
   return (
     <article className="flex flex-col gap-8 py-8">
-      <header className="flex flex-col gap-5">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          {perfil.fotoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- la URL la define el legajo; el ancho es fijo.
-            <img
-              src={perfil.fotoUrl}
-              alt={`Foto de ${perfil.nombreCompleto}`}
-              className="size-20 rounded-full border border-border object-cover"
-              width={80}
-              height={80}
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="flex size-20 shrink-0 items-center justify-center rounded-full border-2 border-oro bg-primary text-2xl font-bold text-primary-foreground"
-            >
-              {iniciales(perfil.nombreCompleto)}
-            </span>
-          )}
-          <div className="flex flex-col gap-1">
-            <h1 className="text-3xl font-bold text-balance">{perfil.nombreCompleto}</h1>
-            <p className="text-lg text-muted-foreground">
-              Matrícula <span className="cifra font-bold text-foreground">{perfil.matricula}</span>
-            </p>
-          </div>
-        </div>
-        <InsigniasConfianza
-          estadoHabilitacion={perfil.estadoHabilitacion}
-          cantidadConRespaldo={conRespaldo}
-        />
-        {perfil.especialidades.length > 0 ? (
-          <ul aria-label="Especialidades" className="flex flex-wrap gap-2">
-            {perfil.especialidades.map((especialidad) => (
-              <li
-                key={especialidad}
-                className="rounded-full border border-border bg-secondary px-3 py-1 text-base text-secondary-foreground"
-              >
-                {especialidad}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </header>
+      {/* Cabecera de perfil pública: sin datos privados, contacto ni acciones. */}
+      <CabeceraPerfil
+        nombreCompleto={perfil.nombreCompleto}
+        fotoUrl={perfil.fotoUrl}
+        estadoHabilitacion={perfil.estadoHabilitacion}
+        matricula={perfil.matricula}
+        tituloProfesional={tituloPrincipal(perfil.formacion)}
+        especialidades={perfil.especialidades}
+      />
+
+      <InsigniasConfianza
+        estadoHabilitacion={perfil.estadoHabilitacion}
+        cantidadConRespaldo={conRespaldo}
+      />
 
       <section aria-labelledby="titulo-formacion" className="flex flex-col gap-4">
         <h2 id="titulo-formacion" className="text-2xl font-bold">

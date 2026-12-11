@@ -1,29 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { IdCard, MapPin } from "lucide-react";
 import { apiServidor } from "@/lib/api/servidor";
 import { claseDeError } from "@/lib/api/errores";
-import type { Documento, Formacion, ProfesionalDetalle } from "@/lib/api/tipos";
+import type { Archivo, Documento, Formacion, ProfesionalDetalle } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { tienePermiso } from "@/lib/auth/permisos";
-import { formatearFecha, formatearFechaHora } from "@/lib/formato";
+import { formatearFechaHora } from "@/lib/formato";
+import { actividadDeLegajo } from "@/lib/legajos/actividad";
 import { entradasDeDatos } from "@/lib/legajos/datos";
-import { ETIQUETA_ESTADO_HABILITACION } from "@/lib/legajos/estado-habilitacion";
-import { formacionUnificada } from "@/lib/legajos/perfil";
+import { fotoEnArchivos } from "@/lib/legajos/fotos";
+import { formacionUnificada, tituloPrincipal } from "@/lib/legajos/perfil";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoError } from "@/components/estados/estado-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
-import { EstadoHabilitacionInsignia } from "@/components/legajos/estado-habilitacion";
 import { DatosPlanilla } from "@/components/legajos/ficha/datos-planilla";
-import { DatosPersonalesLegajo } from "@/components/legajos/ficha/datos-personales";
 import { DocumentacionLegajo } from "@/components/legajos/ficha/documentacion-legajo";
 import { CambioHabilitacion } from "@/components/legajos/ficha/cambio-habilitacion";
-import { InsigniasConfianza } from "@/components/formacion/insignias-confianza";
 import { LineaDeTiempoFormacion } from "@/components/formacion/linea-de-tiempo-formacion";
 import { RequisitosMatriculacion } from "@/components/legajos/requisitos-matriculacion";
-import { Badge } from "@/components/ui/badge";
+import { ActividadReciente } from "@/components/perfil/actividad-reciente";
+import { BloqueCambiarFoto } from "@/components/perfil/bloque-cambiar-foto";
+import { CabeceraPerfil } from "@/components/perfil/cabecera-perfil";
+import { TarjetaCredencialResumen } from "@/components/perfil/tarjeta-credencial-resumen";
+import { TarjetaDocumentacion } from "@/components/perfil/tarjeta-documentacion";
 import { Button } from "@/components/ui/button";
 import {
   Breadcrumb,
@@ -71,11 +73,13 @@ async function ContenidoFicha({
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
   const { sesion } = acceso;
 
-  // La formación ya viene embebida en la ficha; la documentación se pide en paralelo
-  // para que un error de esa sección no impida mostrar el legajo.
-  const [resultadoProfesional, resultadoDocumentos] = await Promise.allSettled([
+  // La formación ya viene embebida en la ficha; la documentación y los archivos
+  // (foto y actividad) se piden en paralelo para que un error de esas secciones
+  // no impida mostrar el legajo.
+  const [resultadoProfesional, resultadoDocumentos, resultadoArchivos] = await Promise.allSettled([
     apiServidor().getProfesional(profesionalId),
     apiServidor().listDocumentos({ profesionalId, limite: 100 }),
+    apiServidor().listArchivos({ entidadId: profesionalId, limite: 20 }),
   ]);
 
   if (resultadoProfesional.status === "rejected") {
@@ -106,10 +110,13 @@ async function ContenidoFicha({
   const profesional = resultadoProfesional.value;
   const documentos: Documento[] | null =
     resultadoDocumentos.status === "fulfilled" ? resultadoDocumentos.value.datos : null;
+  const archivos: Archivo[] =
+    resultadoArchivos.status === "fulfilled" ? resultadoArchivos.value.datos : [];
   const formacion: Formacion | null = profesional.formacion ?? null;
   const puedeEditar = tienePermiso(sesion, "profesionales.editar");
+  const puedeSubirArchivos = tienePermiso(sesion, "archivos.subir");
   // Los datos personales se muestran solo si el rol tiene el permiso Y la API los devolvió.
-  // Para tesorería (o si el backend no los manda) la sección no se renderiza.
+  // Para tesorería (o si el backend no los manda) el bloque no se renderiza.
   const verDatosPersonales =
     tienePermiso(sesion, "profesionales.leer_datos_personales") &&
     profesional.datosPersonales != null;
@@ -117,16 +124,29 @@ async function ContenidoFicha({
   // documento, domicilio): sin el permiso de datos personales tampoco se muestra.
   const verPlanilla = tienePermiso(sesion, "profesionales.leer_datos_personales");
 
+  // Fechas relativas de la actividad: `connection()` fija el instante al request
+  // (sin esto, el prerender de Next 16 rechaza leer el reloj).
+  await connection();
+  const ahora = new Date();
+  const actividad = actividadDeLegajo({
+    documentos,
+    emitidaEn: profesional.credencial?.emitidaEn ?? null,
+    archivos,
+  });
+
   return (
     <Ficha
       profesional={profesional}
+      fotoUrl={profesional.fotoUrl ?? fotoEnArchivos(archivos)}
       documentos={documentos}
       errorDocumentos={
         resultadoDocumentos.status === "rejected" ? resultadoDocumentos.reason : null
       }
       formacion={formacion}
-      errorFormacion={null}
+      actividad={actividad}
+      ahora={ahora}
       puedeEditar={puedeEditar}
+      puedeSubirArchivos={puedeSubirArchivos}
       aviso={aviso}
       verDatosPersonales={verDatosPersonales}
       verPlanilla={verPlanilla}
@@ -145,21 +165,27 @@ function Definicion({ termino, children }: { termino: string; children: React.Re
 
 function Ficha({
   profesional,
+  fotoUrl,
   documentos,
   errorDocumentos,
   formacion,
-  errorFormacion,
+  actividad,
+  ahora,
   puedeEditar,
+  puedeSubirArchivos,
   aviso,
   verDatosPersonales,
   verPlanilla,
 }: {
   profesional: ProfesionalDetalle;
+  fotoUrl: string | null;
   documentos: Documento[] | null;
   errorDocumentos: unknown;
   formacion: Formacion | null;
-  errorFormacion: unknown;
+  actividad: ReturnType<typeof actividadDeLegajo>;
+  ahora: Date;
   puedeEditar: boolean;
+  puedeSubirArchivos: boolean;
   aviso: string | null;
   verDatosPersonales: boolean;
   verPlanilla: boolean;
@@ -167,95 +193,90 @@ function Ficha({
   const entradas = entradasDeDatos(profesional.datos ?? {});
   const rutaCredencial = `/panel/legajos/${profesional.id}/credencial`;
   const itemsFormacion = formacion ? formacionUnificada(formacion) : [];
-  const cantidadConRespaldo = itemsFormacion.filter((item) => item.respaldoDocumental).length;
+
+  // Tarjeta de documentación: con la lista de documentos se cuenta pieza por
+  // pieza; si esa sección falló, se recurre al resumen embebido del legajo.
+  const documentosPresentados = documentos?.filter((doc) => doc.estado === "presentado");
+  const documentosFaltantes = documentos?.filter((doc) => doc.estado === "faltante");
+  const faltantesTarjeta = (documentosFaltantes ?? []).map((doc) => ({
+    clave: doc.id,
+    nombre: doc.tipoDocumento.nombre,
+  }));
+  const presentadosTarjeta = documentosPresentados?.length ?? profesional.documentacion.presentados;
+  const totalTarjeta =
+    documentos?.length ??
+    profesional.documentacion.presentados + profesional.documentacion.faltantes;
+  const cantidadFaltantesTarjeta =
+    documentosFaltantes?.length ?? profesional.documentacion.faltantes;
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/panel/legajos">Legajos</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{profesional.nombreCompleto}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/panel/legajos">Legajos</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{profesional.nombreCompleto}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {profesional.fotoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- la foto viene de la API con URL propia
-            <img
-              src={profesional.fotoUrl}
-              alt={`Foto de ${profesional.nombreCompleto}`}
-              className="size-16 rounded-full border border-border object-cover"
-            />
-          ) : null}
-          <h1 className="text-3xl font-bold">{profesional.nombreCompleto}</h1>
-          <EstadoHabilitacionInsignia estado={profesional.estadoHabilitacion} />
-          {puedeEditar ? (
+      {aviso ? (
+        <p
+          role="status"
+          className="rounded-xl border border-exito bg-exito-fondo px-4 py-3 font-bold text-exito"
+        >
+          {aviso}
+        </p>
+      ) : null}
+
+      <CabeceraPerfil
+        nombreCompleto={profesional.nombreCompleto}
+        fotoUrl={fotoUrl}
+        estadoHabilitacion={profesional.estadoHabilitacion}
+        matricula={profesional.matricula}
+        tituloProfesional={tituloPrincipal(formacion)}
+        fechaAltaMatricula={profesional.fechaAltaMatricula}
+        lugarAtencion={profesional.lugarAtencion}
+        especialidades={profesional.especialidades ?? []}
+        datosPrivados={
+          verDatosPersonales && profesional.datosPersonales
+            ? {
+                etiqueta: "Datos personales",
+                aviso: "Datos personales: uso interno del Colegio. El acceso queda registrado.",
+                contacto: true,
+                datos: profesional.datosPersonales,
+              }
+            : null
+        }
+        acciones={
+          <>
+            {puedeEditar ? (
+              <Button asChild variant="outline">
+                <Link href={`/panel/legajos/${profesional.id}/editar`}>Editar legajo</Link>
+              </Button>
+            ) : null}
             <Button asChild variant="outline">
-              <Link href={`/panel/legajos/${profesional.id}/editar`}>Editar legajo</Link>
+              <Link href={rutaCredencial}>Ver credencial</Link>
             </Button>
-          ) : null}
-        </div>
-        {aviso ? (
-          <p
-            role="status"
-            className="rounded-xl border border-exito bg-exito-fondo px-4 py-3 font-bold text-exito"
-          >
-            {aviso}
-          </p>
-        ) : null}
-        <p className="cifra text-2xl font-bold text-primary">{profesional.matricula}</p>
-
-        <InsigniasConfianza
-          estadoHabilitacion={profesional.estadoHabilitacion}
-          fechaAltaMatricula={profesional.fechaAltaMatricula}
-          cantidadConRespaldo={cantidadConRespaldo}
-        />
-
-        {profesional.especialidades && profesional.especialidades.length > 0 ? (
-          <ul className="flex flex-wrap gap-2" aria-label="Especialidades">
-            {profesional.especialidades.map((especialidad) => (
-              <li key={especialidad}>
-                <Badge variant="secondary" className="text-base">
-                  {especialidad}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {profesional.lugarAtencion ? (
-          <p className="flex items-center gap-2 text-lg text-muted-foreground">
-            <MapPin aria-hidden="true" className="size-5 shrink-0" />
-            <span>
-              <span className="font-bold text-foreground">Lugar de atención:</span>{" "}
-              {profesional.lugarAtencion}
-            </span>
-          </p>
-        ) : null}
-      </div>
+            {puedeSubirArchivos ? (
+              <BloqueCambiarFoto entidadId={profesional.id} nivelEncabezado={2} />
+            ) : null}
+          </>
+        }
+      />
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-10">
           <section aria-labelledby="datos-legajo" className="flex flex-col gap-4">
             <h2 id="datos-legajo" className="text-2xl font-bold">
               Datos del legajo
             </h2>
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-              <Definicion termino="Nombre completo">{profesional.nombreCompleto}</Definicion>
-              <Definicion termino="Matrícula">
-                <span className="cifra">{profesional.matricula}</span>
-              </Definicion>
-              <Definicion termino="Estado de habilitación">
-                {ETIQUETA_ESTADO_HABILITACION[profesional.estadoHabilitacion]}
-              </Definicion>
               <Definicion termino="Cuenta vinculada">
                 {profesional.userId ? (
                   <>
@@ -268,49 +289,30 @@ function Ficha({
                   "Sin cuenta vinculada"
                 )}
               </Definicion>
-              {profesional.fechaAltaMatricula ? (
-                <Definicion termino="Alta en la matrícula">
-                  {formatearFecha(profesional.fechaAltaMatricula)}
-                </Definicion>
-              ) : null}
-              <Definicion termino="Alta">{formatearFechaHora(profesional.creadoEn)}</Definicion>
+              <Definicion termino="Alta del registro">
+                {formatearFechaHora(profesional.creadoEn)}
+              </Definicion>
               <Definicion termino="Última modificación">
                 {formatearFechaHora(profesional.actualizadoEn)}
               </Definicion>
             </dl>
           </section>
 
-          {verDatosPersonales && profesional.datosPersonales ? (
-            <DatosPersonalesLegajo
-              nombre={profesional.nombre}
-              apellido={profesional.apellido}
-              datos={profesional.datosPersonales}
-            />
-          ) : null}
-
           <section aria-labelledby="formacion" className="flex flex-col gap-4">
             <h2 id="formacion" className="text-2xl font-bold">
               Formación
             </h2>
             {formacion === null ? (
-              errorFormacion ? (
-                <EstadoError
-                  mensaje="No pudimos cargar la formación de este legajo. Revise su conexión e intente de nuevo."
-                  requestId={requestIdDe(errorFormacion)}
-                />
-              ) : (
-                <EstadoVacio
-                  titulo="Sin formación registrada"
-                  descripcion="Todavía no hay formación registrada para este legajo."
-                />
-              )
+              <EstadoVacio
+                titulo="Sin formación registrada"
+                descripcion="Todavía no hay formación registrada para este legajo."
+              />
             ) : (
-              <>
-                <LineaDeTiempoFormacion items={itemsFormacion} />
-                <RequisitosMatriculacion documentos={documentos ?? []} />
-              </>
+              <LineaDeTiempoFormacion items={itemsFormacion} />
             )}
           </section>
+
+          {formacion !== null ? <RequisitosMatriculacion documentos={documentos ?? []} /> : null}
 
           {verPlanilla ? (
             <section aria-labelledby="datos-planilla" className="flex flex-col gap-4">
@@ -352,7 +354,7 @@ function Ficha({
             <p>
               <Link
                 href="/panel/documentacion"
-                className="font-bold text-primary underline underline-offset-4"
+                className="-my-2 inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4"
               >
                 Ir a la documentación del panel
               </Link>
@@ -360,46 +362,40 @@ function Ficha({
           </section>
         </div>
 
-        <aside className="flex flex-col gap-10">
-          <section aria-labelledby="credencial" className="flex flex-col gap-4">
-            <h2 id="credencial" className="text-2xl font-bold">
-              Credencial
-            </h2>
-            <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
-              <div className="flex items-start gap-3">
-                <IdCard aria-hidden="true" className="mt-1 size-6 text-primary" />
-                {profesional.credencial ? (
-                  <p className="text-lg">
-                    Credencial vigente emitida el {formatearFecha(profesional.credencial.emitidaEn)}
-                    .
-                  </p>
-                ) : (
-                  <p className="text-lg">Todavía no hay credencial vigente para este legajo.</p>
-                )}
-              </div>
-              <div>
-                <Button asChild>
-                  <Link href={rutaCredencial}>
-                    {profesional.credencial ? "Ver credencial y QR" : "Gestionar credencial"}
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </section>
+        <aside className="flex min-w-0 flex-col gap-6">
+          <TarjetaCredencialResumen
+            matricula={profesional.matricula}
+            emitidaEn={profesional.credencial?.emitidaEn ?? null}
+            href={rutaCredencial}
+            textoBoton={profesional.credencial ? "Ver credencial y QR" : "Gestionar credencial"}
+          />
+
+          <TarjetaDocumentacion
+            presentados={presentadosTarjeta}
+            total={totalTarjeta}
+            faltantes={faltantesTarjeta}
+            cantidadFaltantes={cantidadFaltantesTarjeta}
+            hrefSeccion="#documentacion"
+            textoSeccion="Ver la documentación del legajo"
+            idTitulo="documentacion-resumen"
+          />
 
           {puedeEditar ? (
-            <section aria-labelledby="habilitacion" className="flex flex-col gap-4">
+            <section
+              aria-labelledby="habilitacion"
+              className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
+            >
               <h2 id="habilitacion" className="text-2xl font-bold">
                 Habilitación
               </h2>
-              <div className="rounded-xl border border-border bg-card p-5">
-                <CambioHabilitacion
-                  profesionalId={profesional.id}
-                  estadoActual={profesional.estadoHabilitacion}
-                />
-              </div>
+              <CambioHabilitacion
+                profesionalId={profesional.id}
+                estadoActual={profesional.estadoHabilitacion}
+              />
             </section>
           ) : null}
+
+          <ActividadReciente items={actividad} ahora={ahora} />
         </aside>
       </div>
     </div>

@@ -26,11 +26,25 @@ export function SubidorArchivos({
   entidadTipo,
   entidadId,
   contextoFijo = false,
+  aceptar = ACEPTADOS,
+  ayuda = "Imágenes, PDF o documentos de texto. Tamaño máximo: 10 MB.",
+  textoBoton = "Subir archivo",
 }: {
   contextoInicial?: ContextoArchivo;
   entidadTipo?: string;
+  /**
+   * Ficha a la que queda vinculado el archivo. Cuando se pasa, la vinculación es
+   * fija (inputs ocultos) y no se muestra la sección editable «Vincular a una
+   * ficha»: así nadie puede retipear el UUID y adjuntar el archivo a otro legajo.
+   */
   entidadId?: string;
   contextoFijo?: boolean;
+  /** Atributo `accept` del input de archivo; por defecto ACEPTADOS. */
+  aceptar?: string;
+  /** Texto de ayuda bajo el input; ajustarlo si `aceptar` restringe formatos. */
+  ayuda?: string;
+  /** Rótulo del botón de envío; mientras sube siempre se muestra «Subiendo…». */
+  textoBoton?: string;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -89,30 +103,35 @@ export function SubidorArchivos({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="archivo-subir">Archivo</Label>
-        <Input id="archivo-subir" name="archivo" type="file" accept={ACEPTADOS} required />
-        <p className="text-sm text-muted-foreground">
-          Imágenes, PDF o documentos de texto. Tamaño máximo: 10 MB.
-        </p>
+        <Input id="archivo-subir" name="archivo" type="file" accept={aceptar} required />
+        <p className="text-sm text-muted-foreground">{ayuda}</p>
       </div>
 
-      <details className="rounded-lg border border-border bg-muted/30 p-3">
-        <summary className="cursor-pointer font-bold">Vincular a una ficha (opcional)</summary>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="entidad-tipo">Tipo de ficha</Label>
-            <Input
-              id="entidad-tipo"
-              name="entidadTipo"
-              defaultValue={entidadTipo}
-              placeholder="profesional, contenido…"
-            />
+      {entidadId ? (
+        <>
+          {entidadTipo ? <input type="hidden" name="entidadTipo" value={entidadTipo} /> : null}
+          <input type="hidden" name="entidadId" value={entidadId} />
+        </>
+      ) : (
+        <details className="rounded-lg border border-border bg-muted/30 p-3">
+          <summary className="cursor-pointer font-bold">Vincular a una ficha (opcional)</summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="entidad-tipo">Tipo de ficha</Label>
+              <Input
+                id="entidad-tipo"
+                name="entidadTipo"
+                defaultValue={entidadTipo}
+                placeholder="profesional, contenido…"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="entidad-id">ID de la ficha</Label>
+              <Input id="entidad-id" name="entidadId" placeholder="UUID" />
+            </div>
           </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="entidad-id">ID de la ficha</Label>
-            <Input id="entidad-id" name="entidadId" defaultValue={entidadId} placeholder="UUID" />
-          </div>
-        </div>
-      </details>
+        </details>
+      )}
 
       {error ? (
         <p
@@ -132,7 +151,7 @@ export function SubidorArchivos({
       ) : null}
 
       <Button type="submit" disabled={pendiente}>
-        {pendiente ? "Subiendo…" : "Subir archivo"}
+        {pendiente ? "Subiendo…" : textoBoton}
       </Button>
     </form>
   );

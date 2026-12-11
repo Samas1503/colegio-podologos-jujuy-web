@@ -142,6 +142,7 @@ function detalle(p, sesion) {
       faltantes: faltantesDe(p.id).length,
     },
     credencial: cred ? { id: cred.id, emitidaEn: cred.emitidaEn } : null,
+    formacion: formacionPlanaDe(p.id),
   };
 }
 
@@ -166,6 +167,15 @@ function nuevoToken() {
 
 const vacia = () => ({ titulos: [], certificaciones: [], cursos: [] });
 const formacionDe = (id) => estado.formacion.get(id) ?? vacia();
+// El backend entrega la formación interna como lista plana discriminada por `tipo`.
+const formacionPlanaDe = (id) => {
+  const f = formacionDe(id);
+  return [
+    ...f.titulos.map((t) => ({ ...t, tipo: "titulo" })),
+    ...f.certificaciones.map((c) => ({ ...c, tipo: "certificacion" })),
+    ...f.cursos.map((c) => ({ ...c, tipo: "curso" })),
+  ];
+};
 function formacionPublica(id) {
   const f = formacionDe(id);
   const limpiar = ({ documentoId, ...resto }) => ({
@@ -323,7 +333,7 @@ async function atender(req, res) {
       especialidades: p.especialidades,
       fechaAltaMatricula: p.fechaAltaMatricula,
       datosPersonales: p.datosPersonales,
-      formacion: formacionDe(p.id),
+      formacion: formacionPlanaDe(p.id),
       documentacionFaltante: faltantesDe(p.id).map(({ codigo, nombre }) => ({ codigo, nombre })),
     });
   }
@@ -387,7 +397,7 @@ async function atender(req, res) {
     if (!permitido(sesion, ROLES_LECTURA)) return problema(res, 403, "SIN_PERMISO");
     if (!estado.profesionales.some((p) => p.id === mFormacion[1]))
       return problema(res, 404, "NO_ENCONTRADO");
-    return enviar(res, 200, formacionDe(mFormacion[1]));
+    return enviar(res, 200, formacionPlanaDe(mFormacion[1]));
   }
 
   const mUsuario =

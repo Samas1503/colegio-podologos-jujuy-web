@@ -25,7 +25,10 @@ test.describe("ficha de legajo", () => {
     await expect(page.getByText("planilla-ficticia")).toHaveCount(0);
 
     // Documentación agrupada por año, con la pieza y su estado en texto.
-    await expect(page.getByRole("heading", { level: 2, name: "Documentación" })).toBeVisible();
+    // (El aside también tiene una tarjeta «Documentación»: se mira la primera.)
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Documentación" }).first(),
+    ).toBeVisible();
     await expect(
       page.getByText("Copia del título").filter({ visible: true }).first(),
     ).toBeVisible();
@@ -35,8 +38,8 @@ test.describe("ficha de legajo", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Credencial" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Ver credencial y QR" })).toBeVisible();
 
-    // Secretaría ve los datos personales con el aviso de uso interno.
-    await expect(page.getByRole("heading", { level: 2, name: "Datos personales" })).toBeVisible();
+    // Secretaría ve los datos personales en la cabecera, con el aviso de uso interno.
+    await expect(page.getByText("Datos personales", { exact: true })).toBeVisible();
     await expect(page.getByText("00.000.001")).toBeVisible();
     await expect(
       page.getByText("Datos personales: uso interno del Colegio. El acceso queda registrado."),
@@ -53,7 +56,7 @@ test.describe("ficha de legajo", () => {
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
     await page.waitForLoadState("networkidle");
 
-    await expect(page.getByRole("heading", { level: 2, name: "Datos personales" })).toBeVisible();
+    await expect(page.getByText("Datos personales", { exact: true })).toBeVisible();
     await expect(page.getByText("00.000.001")).toBeVisible();
   });
 
@@ -66,7 +69,7 @@ test.describe("ficha de legajo", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByRole("heading", { level: 1, name: "Ana Ejemplo" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Datos personales" })).toHaveCount(0);
+    await expect(page.getByText("Datos personales", { exact: true })).toHaveCount(0);
     const html = await page.content();
     expect(html).not.toContain("00.000.");
     expect(html).not.toContain("persona@ejemplo.invalid");

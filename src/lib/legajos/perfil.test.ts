@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Formacion, FormacionPublica, PerfilPublico } from "@/lib/api/tipos";
-import { aPerfilPublico, formacionInternaDe, formacionUnificada } from "@/lib/legajos/perfil";
+import {
+  aPerfilPublico,
+  formacionInternaDe,
+  formacionUnificada,
+  tituloPrincipal,
+} from "@/lib/legajos/perfil";
 
 const FORMACION_INTERNA: Formacion = {
   titulos: [
@@ -299,5 +304,34 @@ describe("formacionUnificada", () => {
       "Título sin año",
       "Certificación sin fecha",
     ]);
+  });
+});
+
+describe("tituloPrincipal", () => {
+  const titulo = (t: string, anio: number | null) => ({
+    id: t,
+    titulo: t,
+    institucion: "Institución",
+    anio,
+    documentoId: null,
+  });
+
+  it("elige el título de año más antiguo y deja al final los que no tienen año", () => {
+    expect(
+      tituloPrincipal({
+        cursos: [],
+        certificaciones: [],
+        titulos: [
+          titulo("Especialización", 2020),
+          titulo("Sin año", null),
+          titulo("Podólogo", 2012),
+        ],
+      }),
+    ).toBe("Podólogo");
+  });
+
+  it("sin títulos devuelve null", () => {
+    expect(tituloPrincipal({ cursos: [], certificaciones: [], titulos: [] })).toBeNull();
+    expect(tituloPrincipal(null)).toBeNull();
   });
 });

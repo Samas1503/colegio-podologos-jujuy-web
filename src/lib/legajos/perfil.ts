@@ -214,3 +214,18 @@ export function formacionUnificada(formacion: Formacion | FormacionPublica): Ite
     .sort((a, b) => claveDeFecha(b.item) - claveDeFecha(a.item) || a.indice - b.indice)
     .map(({ item }) => item);
 }
+
+/**
+ * Título de base del profesional para la cabecera del perfil y la credencial: el de
+ * año más antiguo (los títulos sin año van después); null si no hay títulos cargados.
+ */
+export function tituloPrincipal(
+  formacion: Formacion | FormacionPublica | null | undefined,
+): string | null {
+  const titulos = formacion?.titulos ?? [];
+  if (titulos.length === 0) return null;
+  const ordenados = [...titulos].sort(
+    (a, b) => (a.anio ?? Number.POSITIVE_INFINITY) - (b.anio ?? Number.POSITIVE_INFINITY),
+  );
+  return ordenados[0]?.titulo ?? null;
+}

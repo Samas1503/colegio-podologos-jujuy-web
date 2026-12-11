@@ -25,7 +25,7 @@ test.describe("mi legajo", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mi legajo");
     await expect(page.getByText("Ana Ejemplo")).toBeVisible();
-    await expect(page.getByText("MP-0001")).toBeVisible();
+    await expect(page.getByText("MP-0001").first()).toBeVisible();
     await expect(page.getByText("Habilitado", { exact: true })).toBeVisible();
 
     if (legajo.documentacionFaltante.length === 0) {
@@ -70,7 +70,7 @@ test.describe("mi legajo", () => {
     await ingresarComo(context, "profesional");
     await page.goto("/profesional/mi-legajo");
     await page.waitForLoadState("networkidle");
-    await expect(page.getByText("MP-0001")).toBeVisible();
+    await expect(page.getByText("MP-0001").first()).toBeVisible();
     await revisarAccesibilidad(page);
   });
 });
