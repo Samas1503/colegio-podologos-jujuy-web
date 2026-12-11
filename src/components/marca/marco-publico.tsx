@@ -6,18 +6,20 @@ import {
 } from "@/config/navegacion";
 import { SITIO } from "@/config/sitio";
 import { MenuMovil } from "@/components/marca/menu-mobile";
+import { ImagenLogo } from "@/components/marca/imagen-logo";
 
 export function EncabezadoPublico() {
   return (
     <header className="superficie-oscura bg-marca-oscura text-white">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-1">
-            <Link href="/" className="text-xl font-bold leading-tight md:text-2xl">
-              {SITIO.nombre}
-            </Link>
-            <p className="text-base font-semibold tracking-wide text-oro">{SITIO.ley}</p>
-          </div>
+          <Link href="/" className="flex items-center gap-3 self-start">
+            <ImagenLogo archivo="insignia" prioridad className="size-12 shrink-0 md:size-14" />
+            <span className="flex flex-col">
+              <span className="text-lg leading-tight font-bold md:text-xl">{SITIO.nombre}</span>
+              <span className="text-base font-semibold tracking-wide text-oro">{SITIO.ley}</span>
+            </span>
+          </Link>
           <nav aria-label="Navegación principal" className="hidden md:block">
             <ul className="flex flex-wrap items-center gap-1">
               {enlacesPublicosPrincipales.map((enlace) => (
@@ -55,7 +57,10 @@ export function PiePublico() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10">
         <div className="grid gap-8 md:grid-cols-2">
           <div className="flex flex-col gap-3">
-            <p className="text-xl font-bold leading-tight">{SITIO.nombreCorto}</p>
+            <ImagenLogo
+              archivo="logo-horizontal-blanco"
+              className="h-auto w-full max-w-xs self-start sm:h-24 sm:w-auto sm:max-w-none"
+            />
             <p className="text-base text-verde-100">
               Organismo de regulación del ejercicio de la podología en la provincia de Jujuy.
             </p>
@@ -75,12 +80,29 @@ export function PiePublico() {
             </ul>
           </nav>
         </div>
-        {/* TODO(contenido): datos de contacto oficiales a confirmar por el Colegio. */}
         <div className="flex flex-col gap-1 border-t border-verde-700 pt-6">
           <p className="text-lg font-bold">Contacto</p>
-          <p className="text-base text-verde-100">
-            Los datos de contacto se publicarán próximamente.
-          </p>
+          <ul className="flex flex-col">
+            <li>
+              <a
+                href={`tel:+54${SITIO.contacto.telefono.replaceAll(" ", "")}`}
+                className="flex min-h-12 items-center rounded-lg text-lg font-semibold underline-offset-4 hover:underline"
+              >
+                {SITIO.contacto.telefono}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${SITIO.contacto.email}`}
+                className="flex min-h-12 items-center break-all rounded-lg text-lg font-semibold underline-offset-4 hover:underline"
+              >
+                {SITIO.contacto.email}
+              </a>
+            </li>
+            <li className="flex min-h-12 items-center text-base text-verde-100">
+              {SITIO.contacto.direccion}
+            </li>
+          </ul>
         </div>
         <p className="text-base text-verde-100">
           {SITIO.nombre} · {SITIO.ley} · {SITIO.ubicacion}

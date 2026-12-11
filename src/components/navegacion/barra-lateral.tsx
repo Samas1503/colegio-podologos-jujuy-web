@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { Button, Drawer, Tooltip } from "@heroui/react";
 import { ChevronsLeft, ChevronsRight, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MarcaColegio } from "@/components/marca/marca-colegio";
+import { ImagenLogo } from "@/components/marca/imagen-logo";
 import { SITIO } from "@/config/sitio";
 
 type ContextoBarra = {
@@ -85,7 +85,7 @@ export function BarraLateral({
               <BotonContraer contraida={contraida} alAlternar={() => setContraida(false)} />
             ) : (
               <>
-                <MarcaColegio />
+                <ImagenLogo archivo="insignia" prioridad className="size-10" />
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-bold leading-tight">{SITIO.nombreCorto}</p>
                   <p className="text-sm font-semibold text-oro">{titulo}</p>
@@ -113,7 +113,7 @@ export function BarraLateral({
           <Menu aria-hidden="true" className="size-6" />
           Menú
         </Button>
-        <MarcaColegio className="size-9" />
+        <ImagenLogo archivo="insignia" prioridad className="size-9" />
         <p className="min-w-0 truncate text-lg font-bold">{titulo}</p>
       </header>
 
@@ -125,7 +125,7 @@ export function BarraLateral({
             >
               <div className="flex h-full flex-col">
                 <div className="flex min-h-20 items-center gap-3 border-b border-white/10 px-4 py-4">
-                  <MarcaColegio />
+                  <ImagenLogo archivo="insignia" prioridad className="size-10" />
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-bold leading-tight">{SITIO.nombreCorto}</p>
                     <Drawer.Heading className="text-sm font-semibold text-oro">

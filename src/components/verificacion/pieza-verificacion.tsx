@@ -2,6 +2,7 @@ import { CircleCheck, CircleX } from "lucide-react";
 import type { Verificacion } from "@/lib/api/tipos";
 import { formatearFechaHora } from "@/lib/formato";
 import { SITIO } from "@/config/sitio";
+import { ImagenLogo } from "@/components/marca/imagen-logo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,9 +19,12 @@ export function PiezaVerificacion({
 }) {
   return (
     <article className="mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-md">
-      <header className="superficie-oscura bg-marca-oscura px-5 pt-4 pb-3 text-primary-foreground">
-        <p className="text-base font-medium tracking-wide text-oro">{SITIO.ley}</p>
-        <p className="text-xl font-bold text-balance">Verificación de credencial</p>
+      <header className="superficie-oscura flex items-center gap-4 bg-marca-oscura px-5 pt-4 pb-3 text-primary-foreground">
+        <ImagenLogo archivo="insignia" className="size-12 shrink-0" />
+        <div>
+          <p className="text-base font-medium tracking-wide text-oro">{SITIO.ley}</p>
+          <p className="text-xl font-bold text-balance">Verificación de credencial</p>
+        </div>
       </header>
       <div className="h-1 bg-oro" aria-hidden="true" />
       <div className="flex flex-col gap-4 px-5 py-5">

@@ -49,7 +49,7 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Registro de decisiones
 
-- **2026-12-10.** Plan de rediseño en tres fases, a aplicar de a poco con subagentes en paralelo (máximo dos a la vez): 1) logos SVG redibujados del emblema del Colegio y usuarios de prueba solo de esta institución; 2) listado de legajos y sección de cursos/eventos; 3) perfil del profesional y credencial. Decisiones del usuario: la credencial adopta el diseño frente/dorso de su referencia pero mantiene RN-1.4 (sin DNI, vencimiento ni «Activo», con fecha de emisión); `/panel/credenciales` lista a los habilitados con emisión de faltantes e impresión en lote; el logo se redibuja como vector aproximado para validar; los datos de contacto del dorso son oficiales y van en `SITIO.contacto`.
+- **2026-12-10.** Plan de rediseño en tres fases, a aplicar de a poco con subagentes en paralelo (máximo dos a la vez): 1) logos SVG vectorizados del logo oficial del Colegio y usuarios de prueba solo de esta institución; 2) listado de legajos y sección de cursos/eventos; 3) perfil del profesional y credencial. Decisiones del usuario: la credencial adopta el diseño frente/dorso de su referencia pero mantiene RN-1.4 (sin DNI, vencimiento ni «Activo», con fecha de emisión); `/panel/credenciales` lista a los habilitados con emisión de faltantes e impresión en lote; el logo se vectoriza del archivo oficial que envió el usuario (la versión redibujada desde la credencial quedó descartada); los datos de contacto del dorso son oficiales y van en `SITIO.contacto`.
 - **2026-12-10.** La barra lateral de panel y profesional queda acoplada al borde izquierdo a toda la altura, según la referencia «Side Panel Ui Design» elegida por el usuario: secciones «Menú» y «Otros», íconos de línea, riel contraíble a íconos con tooltip y `Drawer` de HeroUI en móvil. Detalle en la spec de la etapa 0 (navegación del panel).
 - **2026-12-10.** En desarrollo se acepta cualquier preview loopback con `127.0.0.*` en `serverActions.allowedOrigins`, porque Orca/Devin proxifía `localhost` con puertos efímeros y Next no ofrece comodín documentado de puerto. La excepción no aplica en producción; el dominio productivo debe declararse explícitamente cuando exista.
 - **2026-12-09.** La skill `cerebro` queda instalada en `.devin/skills/cerebro` como versión canónica para Devin; `.devin/config.json` desactiva la importación de Cursor para evitar que la copia legacy compita por `/cerebro`.
@@ -81,6 +81,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 3. Después del entregable, planificar la etapa 2 (agenda de turnos), la consulta de auditoría `/panel/auditoria` y los pendientes de contrato `/v1`.
 
 ## Bitácora de sesiones
+
+### 2026-12-10 — Fase 1: logos del Colegio y usuarios de prueba propios
+
+Se vectorizó el logo oficial del Colegio (huella con caduceo, gota con el mapa de Jujuy y leyenda condensada) y se armó el sistema de marca: isotipo, logo horizontal, vertical, insignia y sello en `public/marca/`, componente `LogoColegio`, `ImagenLogo` para el cromo con archivos cacheables, íconos de app y pestaña propios, y uso en encabezado, pie, barra lateral y verificación. Los trazados se aligeraron (JSON de 34 KB, logo horizontal de 17 KB) y no entran al bundle del cliente. El pie publica el contacto oficial desde `SITIO.contacto`. El selector de ingreso dejó de mostrar usuarios de otras instituciones; el backend los conserva para sus pruebas de aislamiento. Pendiente: Fase 2 (legajos y cursos/eventos).
 
 ### 2026-12-10 — Barra lateral acoplada con riel contraíble
 

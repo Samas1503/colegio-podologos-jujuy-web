@@ -3,4 +3,10 @@ export const SITIO = {
   nombreCorto: "Colegio de Podólogos de Jujuy",
   ley: "Ley 5784/13",
   ubicacion: "San Salvador de Jujuy",
+  /** Datos de contacto oficiales publicados por el Colegio. */
+  contacto: {
+    telefono: "388 3145450",
+    email: "colegiodepodologosjujuy@gmail.com",
+    direccion: "Saavedra N.º 9 – B° San Pedrito, San Salvador de Jujuy",
+  },
 } as const;
