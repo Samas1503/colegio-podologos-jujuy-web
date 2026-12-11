@@ -61,19 +61,9 @@ export const USUARIOS = {
     roles: ["paciente"],
     profesionalId: null,
   },
-  "multi-tenant": {
-    userId: "20000000-0000-4000-8000-000000000008",
-    roles: ["secretaria"],
-    profesionalId: null,
-  },
   "administrador-institucion": {
     userId: "20000000-0000-4000-8000-000000000010",
     roles: ["administrador_institucion"],
-    profesionalId: null,
-  },
-  "secretaria-b": {
-    userId: "20000000-0000-4000-8000-000000000009",
-    roles: ["secretaria"],
     profesionalId: null,
   },
 };

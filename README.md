@@ -109,8 +109,8 @@ En desarrollo, `/ingresar` muestra un **selector de usuario de prueba** (sin cor
 | `profesional`               | Su zona: mi legajo y mi credencial.                                                     |
 | `profesional-sin-legajo`    | Rol profesional sin legajo vinculado: ve el aviso de cuenta no vinculada.               |
 | `paciente`                  | Sin zona privada: el paciente no inicia sesión; sirve para probar accesos denegados.    |
-| `multi-tenant`              | Secretaría en los dos tenants demo: el selector de tenant cambia qué legajos ve.        |
-| `secretaria-b`              | Secretaría solo del segundo tenant (`colegio-demo-b`): no ve nada del Colegio de Jujuy. |
+
+El selector solo muestra usuarios de esta institución: los de otras instituciones existen en el backend para sus pruebas de aislamiento entre tenants.
 
 No existe el rol `comision`: los roles finales son presidencia, secretaria, tesoreria, administrador de la institución, profesional, paciente, administrador de la plataforma y público.
 

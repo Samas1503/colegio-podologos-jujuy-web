@@ -239,9 +239,7 @@ export const USUARIOS_DEV = [
   "profesional",
   "profesional-sin-legajo",
   "paciente",
-  "multi-tenant",
   "administrador-institucion",
-  "secretaria-b",
 ] as const;
 export type UsuarioDev = (typeof USUARIOS_DEV)[number];
 

@@ -15,19 +15,24 @@ describe("formulario de ingreso (modo desarrollo)", () => {
   it("ofrece un radio por cada usuario de prueba con su etiqueta humana", () => {
     render(<FormularioIngreso volver="/panel/legajos" />);
 
-    expect(screen.getByRole("group", { name: "Usuario de prueba" })).toBeInTheDocument();
-    for (const etiqueta of [
+    const etiquetasEsperadas = [
       "Presidencia",
       "Secretaría",
       "Tesorería",
       "Profesional matriculado",
       "Profesional sin legajo vinculado",
       "Paciente (sin acceso al portal)",
-      "Usuario con dos instituciones",
-      "Secretaría de otra institución",
-    ]) {
+      "Administración de la institución",
+    ];
+
+    expect(screen.getByRole("group", { name: "Usuario de prueba" })).toBeInTheDocument();
+    for (const etiqueta of etiquetasEsperadas) {
       expect(screen.getByRole("radio", { name: etiqueta })).toBeInTheDocument();
     }
+    // Las etiquetas renderizadas son exactamente las esperadas: solo usuarios de esta institución.
+    expect(
+      screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent),
+    ).toEqual(etiquetasEsperadas);
     expect(screen.getAllByRole("radio")).toHaveLength(USUARIOS_DEV.length);
   });
 
