@@ -6,7 +6,9 @@ import { esErrorApi, mensajeDeError } from "@/lib/api/errores";
 import type { CredencialDetalle } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { generarQrSvg } from "@/lib/credencial/qr";
-import { PiezaCredencial } from "@/components/credencial/pieza-credencial";
+import { fotoDeProfesional } from "@/lib/legajos/fotos";
+import { tituloPrincipal } from "@/lib/legajos/perfil";
+import { CredencialProfesional } from "@/components/credencial/pieza-credencial";
 import { BotonImprimirCredencial } from "@/components/credencial/boton-imprimir";
 import { EsqueletoCredencial } from "@/components/credencial/esqueleto-credencial";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
@@ -98,14 +100,23 @@ async function ContenidoCredencial({ params }: { params: Promise<{ profesionalId
   }
 
   const credencial = credencialResultado.datos as CredencialDetalle;
-  const qrSvg = await generarQrSvg(credencial.urlVerificacion);
+  const [qrSvg, fotoUrl] = await Promise.all([
+    generarQrSvg(credencial.urlVerificacion),
+    fotoDeProfesional(profesionalId),
+  ]);
+  const titulo = tituloPrincipal(profesionalResultado.datos?.formacion);
 
   return (
     <MarcoCredencial
       profesionalId={profesionalId}
       titulo={nombre ? `Credencial de ${nombre}` : "Credencial"}
     >
-      <PiezaCredencial credencial={credencial} qrSvg={qrSvg} />
+      <CredencialProfesional
+        credencial={credencial}
+        qrSvg={qrSvg}
+        fotoUrl={fotoUrl}
+        titulo={titulo}
+      />
       <div className="print:hidden">
         <BotonImprimirCredencial />
       </div>

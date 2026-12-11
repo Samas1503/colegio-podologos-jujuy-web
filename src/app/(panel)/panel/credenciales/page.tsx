@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { IdCard } from "lucide-react";
+import { Printer } from "lucide-react";
 import { requerirPermiso } from "@/lib/auth/sesion";
+import { habilitadosConCredencial } from "@/lib/credencial/habilitados";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
+import { EstadoVacio } from "@/components/estados/estado-vacio";
+import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  ListaCredenciales,
+  ResumenCredenciales,
+  type FilaCredencial,
+} from "@/app/(panel)/panel/credenciales/lista-credenciales";
+import { EmisionLote } from "@/app/(panel)/panel/credenciales/emision-lote";
 
 export const metadata: Metadata = {
   title: "Credenciales",
@@ -20,29 +28,62 @@ export default function Page() {
   );
 }
 
-/**
- * Orientación: la credencial se gestiona desde la ficha de cada legajo, no hay un listado
- * central de credenciales en esta etapa. No consulta otra API que la sesión.
- */
 async function ContenidoCredenciales() {
   const acceso = await requerirPermiso("credenciales.emitir", "/panel/credenciales");
   if (acceso.estado === "sin-permiso") return <EstadoSinPermiso />;
 
+  let filas: FilaCredencial[];
+  let fotos: Record<string, string>;
+  try {
+    const habilitados = await habilitadosConCredencial();
+    filas = habilitados.map(({ id, nombreCompleto, matricula, emitidaEn }) => ({
+      id,
+      nombreCompleto,
+      matricula,
+      emitidaEn,
+    }));
+    fotos = Object.fromEntries(
+      habilitados.flatMap(({ id, fotoUrl }) => (fotoUrl ? [[id, fotoUrl]] : [])),
+    );
+  } catch (error) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="font-heading text-3xl font-bold text-balance">Credenciales</h1>
+        <EstadoPorError
+          error={error}
+          textoError="No pudimos cargar las credenciales. Revise su conexión e intente de nuevo."
+          volver="/panel/credenciales"
+        />
+      </div>
+    );
+  }
+
+  const faltantes = filas.filter((fila) => fila.emitidaEn === null).length;
+  const conCredencial = filas.length - faltantes;
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-heading text-3xl font-bold text-balance">Credenciales</h1>
-      <Card className="max-w-prose">
-        <CardContent className="flex flex-col items-start gap-4 pt-6">
-          <IdCard aria-hidden="true" className="size-10 text-primary" />
-          <p className="text-lg">
-            La credencial se emite, se imprime y se revoca desde la ficha de cada legajo. Busque a
-            la persona en el listado de legajos y abra su ficha para gestionarla.
-          </p>
-          <Button asChild>
-            <Link href="/panel/legajos">Ir a legajos</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <ResumenCredenciales filas={filas} />
+      {filas.length === 0 ? (
+        <EstadoVacio
+          titulo="No hay profesionales habilitados."
+          descripcion="Las credenciales se emiten para profesionales habilitados; revise el listado de legajos."
+        />
+      ) : (
+        <>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <EmisionLote cantidadFaltantes={faltantes} />
+            <Button asChild variant="outline" disabled={conCredencial === 0}>
+              <Link href="/panel/credenciales/imprimir" aria-disabled={conCredencial === 0}>
+                <Printer aria-hidden="true" />
+                Imprimir en lote
+              </Link>
+            </Button>
+          </div>
+          <ListaCredenciales filas={filas} fotos={fotos} />
+        </>
+      )}
     </div>
   );
 }

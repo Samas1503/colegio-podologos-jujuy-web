@@ -82,6 +82,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-10 — Fase 3: perfil del profesional y credencial
+
+Perfil con la referencia del usuario en la ficha interna, «Mi legajo» y el perfil público (este sin datos privados ni foto privada): cabecera con foto, formación en línea de tiempo, tarjetas de credencial y documentación y actividad reciente; la foto se sube al contexto `profesionales/foto`. Credencial de frente y dorso con el logo oficial y RN-1.4 intacta; impresión de 85 × 55 mm por cara con páginas nombradas. `/panel/credenciales` lista a los habilitados, emite las faltantes en lote e imprime en A4 a doble faz. Las pestañas-enlace y el cambio de cara usan enlaces y botones nativos: las pestañas de React Aria perdían el clic en pantallas táctiles emuladas. Se agregó Suspense en `/panel/archivos`. En el backend local quedó una foto ilustrativa para el legajo ficticio MP-0027.
+
 ### 2026-12-10 — Fase 2: listado de legajos y cursos/eventos
 
 `/panel/legajos` tomó el estilo de la referencia: totales del registro, pestañas de estado con conteo, buscador, tabla con avatar y exportación CSV. Quedaron listos para la fase 3 `AvatarProfesional` y `fotosDeProfesionales`. Cursos y eventos públicos suman resumen, destacados en curso con portada ilustrada, próximos con fecha grande, calendario HeroUI con días marcados y filtro por día; el panel de cursos suma totales, calendario de publicados y borradores, y listado en tarjetas. Sin inscriptos ni asistentes: es del anexo de la etapa 3. `formatearFechaHora` pasó a «8 de diciembre de 2026, 10:30 h», igual en servidor y navegador, y eso cerró el desajuste de hidratación de `/panel/cursos`. Verificado: 217 unitarios, build y 303 e2e. Pendiente: fase 3 (perfil y credencial).

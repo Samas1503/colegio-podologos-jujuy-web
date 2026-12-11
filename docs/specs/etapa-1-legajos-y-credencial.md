@@ -346,6 +346,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 - **Acciones y feedback:** Cambiar habilitación solo aparece para presidencia y secretaría; exige confirmación y explica el efecto en padrón y QR. El feedback es «Habilitación actualizada».
 - **Responsive:** Mobile: secciones apiladas; md: datos principales arriba y documentación debajo; lg: dos columnas con credencial al costado; xl: mismo patrón con más aire.
 - **Caché:** Sin caché; los parámetros son promesas y su lectura va dentro de `Suspense`.
+- **Actualización 2026-12-10 (fase 3):** cabecera de perfil con foto (contexto `profesionales/foto`, subida desde «Cambiar foto»), título principal, datos con íconos y datos personales solo con permiso; formación como línea de tiempo; columna con tarjeta de credencial, tarjeta destacada de documentación con avance, habilitación y actividad reciente (documentos, credencial y archivos).
 
 ### Documentación
 
@@ -380,6 +381,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 - **Acciones y feedback:** «Imprimir credencial» abre la hoja de impresión. Emitir usa confirmación y `Idempotency-Key` opcional; revocar es destructiva y exige `AlertDialog` que avisa que el QR impreso deja de verificar.
 - **Responsive:** Mobile: frente y dorso apilados; md: vista previa centrada; lg: frente y dorso lado a lado; la impresión usa una página por cara.
 - **Caché:** Sin caché. El QR es SVG generado en servidor.
+- **Actualización 2026-12-10 (fase 3):** lista de habilitados con totales (habilitados, con credencial, sin credencial), estado de cada credencial, emisión en lote de las faltantes con confirmación y resultado accesible, e impresión en lote en A4 (10 por hoja, marcas de corte, dorsos espejados para doble faz por el borde largo) en `/panel/credenciales/imprimir`.
 
 ### Mi legajo
 
@@ -397,6 +399,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 - **Acciones y feedback:** Sin edición en esta etapa. Presentar documentación propia queda detrás de [P-26](../preguntas-abiertas.md).
 - **Responsive:** Mobile: bloques apilados; md: tabla de documentación; lg: dos columnas.
 - **Caché:** Sin caché; `private, no-store`.
+- **Actualización 2026-12-10 (fase 3):** misma cabecera de perfil con sus propios datos y «Cambiar mi foto», formación en línea de tiempo, tarjeta de documentación pendiente, tarjeta de credencial y actividad reciente.
 
 ### Mi credencial
 
@@ -414,6 +417,7 @@ Trazabilidad: CA-1.4. Pantalla o pieza: /panel/credenciales.
 - **Acciones y feedback:** «Imprimir credencial» usa los datos de la API; [P-23](../preguntas-abiertas.md) solo queda para título profesional y generador offline.
 - **Responsive:** Mobile: credencial proporcional al ancho; md y lg: vista previa centrada; impresión igual que panel.
 - **Caché:** Sin caché.
+- **Actualización 2026-12-10 (fase 3):** pieza de frente y dorso con el logo oficial (RN-1.4 y RN-1.5 sin cambios: sin DNI, vencimiento ni «Activo»; con emisión, matrícula destacada, tres afirmaciones, QR, firma de la presidencia y contacto oficial). En pantalla chica se elige la cara con dos botones; al imprimir sale una página de 85 × 55 mm por cara.
 
 ### Verificar sin token
 

@@ -4,7 +4,9 @@ import { apiServidor } from "@/lib/api/servidor";
 import { esErrorApi, mensajeDeError } from "@/lib/api/errores";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { generarQrSvg } from "@/lib/credencial/qr";
-import { PiezaCredencial } from "@/components/credencial/pieza-credencial";
+import { fotoDeProfesional } from "@/lib/legajos/fotos";
+import { tituloPrincipal } from "@/lib/legajos/perfil";
+import { CredencialProfesional } from "@/components/credencial/pieza-credencial";
 import { BotonImprimirCredencial } from "@/components/credencial/boton-imprimir";
 import { EsqueletoCredencial } from "@/components/credencial/esqueleto-credencial";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
@@ -77,11 +79,24 @@ async function ContenidoMiCredencial() {
     );
   }
 
-  const qrSvg = await generarQrSvg(credencial.urlVerificacion);
+  // El legajo propio aporta la formación (título de la credencial) y el id para la foto.
+  const legajo = await apiServidor()
+    .getMiLegajo()
+    .catch(() => null);
+  const [qrSvg, fotoUrl] = await Promise.all([
+    generarQrSvg(credencial.urlVerificacion),
+    legajo ? fotoDeProfesional(legajo.id) : Promise.resolve(null),
+  ]);
+  const titulo = tituloPrincipal(legajo?.formacion);
 
   return (
     <MarcoMiCredencial>
-      <PiezaCredencial credencial={credencial} qrSvg={qrSvg} />
+      <CredencialProfesional
+        credencial={credencial}
+        qrSvg={qrSvg}
+        fotoUrl={fotoUrl}
+        titulo={titulo}
+      />
       <div className="print:hidden">
         <BotonImprimirCredencial />
       </div>

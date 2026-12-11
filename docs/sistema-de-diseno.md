@@ -74,6 +74,7 @@ El diseño existente de la credencial se conserva como referencia visual. La pie
 - frente: matrícula destacada en la barra verde, nombre, título y foto;
 - frente: fecha de emisión;
 - dorso: tres afirmaciones de la acreditación, QR, «Verificación de matrícula» y la línea de la presidencia;
+- encabezado de ambas caras con la insignia del logo oficial, y franja inferior del dorso con el contacto institucional de `SITIO.contacto`;
 - sin DNI, sin vencimiento y sin estado impreso ni palabra equivalente. El QR abre `/verificar/[token]` y el estado vigente se consulta ahí;
 - referencia visual separada: la pantalla de verificación, que no es parte de la pieza impresa;
 - versión vertical para llevar como identificación, con los mismos datos en otro orden; si se imprime desde el sistema y con qué medidas es la [pregunta 41](preguntas-abiertas.md).

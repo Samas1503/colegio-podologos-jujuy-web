@@ -314,3 +314,43 @@
   outline-offset: 3px;
   box-shadow: none;
 }
+
+/* Impresión de credenciales: cada cara sale en su propia hoja de 85 × 55 mm
+   (`page: credencial` en la pieza) y los lotes en A4 (`page: lote` en cada hoja). */
+@page credencial {
+  size: 85mm 55mm;
+  margin: 0;
+}
+
+@page lote {
+  size: A4;
+  margin: 0;
+}
+
+/* El nombre de página se fija en <body> (vía data-impresion-pagina en <html>) porque
+   `page` se toma del ancestro más cercano: sin esto, la hoja saldría con una página
+   en blanco del tamaño por defecto antes de cada cara. */
+@media print {
+  html[data-impresion-pagina="credencial"] {
+    page: credencial;
+  }
+  html[data-impresion-pagina="lote"] {
+    page: lote;
+  }
+
+  /* El enlace «Saltar al contenido» ocupa 1px y genera una página en blanco
+     antes de las caras/hojas. */
+  html[data-impresion-pagina] a[href="#contenido"] {
+    display: none;
+  }
+
+  /* Márgenes, rellenos y min-height de los contenedores generan fragmentos
+     (páginas en blanco) entre las caras y las hojas. */
+  html[data-impresion-pagina] body,
+  html[data-impresion-pagina] main,
+  html[data-impresion-pagina] main > div {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+  }
+}
