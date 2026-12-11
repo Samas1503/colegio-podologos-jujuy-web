@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
 import type { Archivo } from "@/lib/api/tipos";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
@@ -8,6 +9,7 @@ import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { SubidorArchivos } from "@/components/archivos/subidor-archivos";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requerirPermiso } from "@/lib/auth/sesion";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Archivos",
@@ -26,7 +28,16 @@ function fechaLegible(valor: string) {
   );
 }
 
-export default async function Page() {
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+      <ContenidoArchivos />
+    </Suspense>
+  );
+}
+
+/** La sesión y el listado se leen dentro de Suspense (Next 16, `cacheComponents`). */
+async function ContenidoArchivos() {
   const acceso = await requerirPermiso("archivos.leer");
   if (acceso.estado === "sin-permiso") return <EstadoSinPermiso />;
 
