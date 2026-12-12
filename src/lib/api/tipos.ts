@@ -267,9 +267,16 @@ export type ContenidoPublico = {
   inicio: FechaHora | null;
   fin: FechaHora | null;
   abiertoOtrasProvincias: boolean;
+  /**
+   * Ruta relativa del backend con la portada pública (curso o evento publicado con imagen),
+   * o null. En el sitio se usa a través del proxy `/api/publico/contenidos/[id]/portada`.
+   */
+  portadaUrl?: string | null;
 };
 
 export type Contenido = ContenidoPublico & {
+  /** Portada en administración (también en borradores): se ve por el proxy autenticado. */
+  portada?: { archivoId: Uuid; urlContenido: string } | null;
   publicado: boolean;
   creadoEn: FechaHora;
   actualizadoEn: FechaHora;
@@ -360,4 +367,56 @@ export type FiltrosArchivos = {
   entidadTipo?: string;
   entidadId?: Uuid;
   limite?: number;
+};
+
+/** Agregados del tenant (`GET /v1/estadisticas`). Cada bloque es null si falta su permiso de base. */
+export type Estadisticas = {
+  generadoEn: FechaHora;
+  anio: number;
+  legajos: {
+    total: number;
+    porEstado: { habilitado: number; noHabilitado: number; pendiente: number };
+    /** Por año de alta de matrícula, ascendente; solo años con datos. */
+    altasPorAnio: { anio: number; cantidad: number }[];
+    porLocalidad: { localidad: string; cantidad: number }[];
+    especialidades: { especialidad: string; cantidad: number }[];
+    sinFechaAlta: number;
+  } | null;
+  credenciales: {
+    habilitados: number;
+    conCredencialVigente: number;
+    sinCredencialVigente: number;
+    /** Doce meses continuos hasta el actual (`AAAA-MM`). */
+    emitidasPorMes: { mes: string; cantidad: number }[];
+  } | null;
+  documentacion: {
+    anio: number;
+    legajosConFaltantes: number;
+    legajosCompletos: number;
+    faltantesPorTipo: { tipoDocumentoId: Uuid; codigo: string; nombre: string; cantidad: number }[];
+  } | null;
+  contenidos: {
+    porTipo: Record<TipoContenido, { publicados: number; borradores: number }>;
+    proximos: number;
+    /** Doce meses continuos desde el actual (`AAAA-MM`). */
+    actividadesPorMes: { mes: string; cursos: number; eventos: number }[];
+  } | null;
+  usuarios: {
+    total: number;
+    porEstado: Partial<Record<EstadoRegistro, number>>;
+    porRol: Partial<Record<Rol, number>>;
+  } | null;
+  actividad: {
+    /** Treinta días continuos hasta hoy en Jujuy (`AAAA-MM-DD`). */
+    porDia: { dia: string; cantidad: number }[];
+    /** Últimas escrituras exitosas, sin diff ni datos personales. */
+    recientes: {
+      id: Uuid;
+      ocurridoEn: FechaHora;
+      accion: string;
+      recursoTipo: string | null;
+      recursoId: Uuid | null;
+      actorRoles: string[];
+    }[];
+  } | null;
 };

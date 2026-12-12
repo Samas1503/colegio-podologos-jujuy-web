@@ -13,6 +13,7 @@ import type {
   Documento,
   DocumentoAlta,
   DocumentoCambios,
+  Estadisticas,
   FaltanteProfesional,
   FiltrosContenidos,
   FiltrosContenidosPublicos,
@@ -167,6 +168,10 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
       s<ContenidoPublico>(rutasApi.contenidoPublico(tenant, contenidoId)),
     getPerfilPublico: (profesionalId: string) =>
       s<PerfilPublico>(rutasApi.perfilPublico(tenant, profesionalId)),
+
+    /** Tablero del panel: cada bloque llega en null si el rol no tiene su permiso de base. */
+    getEstadisticas: (consulta: { anio?: number } = {}) =>
+      s<Estadisticas>(conConsulta(rutasApi.estadisticas, consulta)),
   };
 }
 

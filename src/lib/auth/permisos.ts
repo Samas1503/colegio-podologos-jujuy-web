@@ -27,6 +27,7 @@ export const PERMISOS = [
   "roles.asignar",
   "personal.designar",
   "auditoria.leer",
+  "estadisticas.leer",
 ] as const;
 
 export type Permiso = (typeof PERMISOS)[number];
@@ -52,9 +53,15 @@ const GESTION_LEGAJOS: Permiso[] = [
  * «A definir» = sin permiso). `paciente` y `administrador_plataforma` no tienen permisos acá.
  */
 export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
-  presidencia: [...GESTION_LEGAJOS, "auditoria.leer", "usuarios.leer", "roles.asignar"],
-  secretaria: [...GESTION_LEGAJOS, "usuarios.leer", "usuarios.validar"],
-  tesoreria: ["profesionales.leer", "documentos.leer", "archivos.leer"],
+  presidencia: [
+    ...GESTION_LEGAJOS,
+    "auditoria.leer",
+    "usuarios.leer",
+    "roles.asignar",
+    "estadisticas.leer",
+  ],
+  secretaria: [...GESTION_LEGAJOS, "usuarios.leer", "usuarios.validar", "estadisticas.leer"],
+  tesoreria: ["profesionales.leer", "documentos.leer", "archivos.leer", "estadisticas.leer"],
   administrador_institucion: [
     "usuarios.leer",
     "usuarios.validar",
@@ -62,6 +69,7 @@ export const PERMISOS_POR_ROL: Record<Rol, readonly Permiso[]> = {
     "personal.designar",
     "archivos.leer",
     "archivos.subir",
+    "estadisticas.leer",
   ],
   profesional: ["legajo_propio.leer", "credencial_propia.leer", "archivos.leer", "archivos.subir"],
   paciente: [],
@@ -95,6 +103,7 @@ function permisosBackend(codigo: string, alcance: string): Permiso[] {
     "auditoria.leer": ["auditoria.leer"],
     "archivo.leer": ["archivos.leer"],
     "archivo.crear": ["archivos.subir"],
+    "estadistica.leer": ["estadisticas.leer"],
   };
   if (codigo === "profesional.leer") return [si ? "profesionales.leer" : "legajo_propio.leer"];
   if (codigo === "credencial.leer") return [si ? "credenciales.leer" : "credencial_propia.leer"];

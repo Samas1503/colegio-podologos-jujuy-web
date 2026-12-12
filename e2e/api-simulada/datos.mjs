@@ -287,6 +287,8 @@ export function crearEstado() {
     fin: null,
     abiertoOtrasProvincias: false,
     publicado: true,
+    // Portada (imagen más reciente vinculada al contenido): solo cursos y eventos.
+    portada: null,
     creadoEn: "2026-11-01T12:00:00.000Z",
     actualizadoEn: "2026-11-01T12:00:00.000Z",
     eliminadoEn: null,
@@ -305,6 +307,10 @@ export function crearEstado() {
       inicio: dias(10),
       fin: dias(12),
       abiertoOtrasProvincias: true,
+      portada: {
+        archivoId: "90000000-0000-4000-8000-000000000103",
+        urlContenido: "/v1/archivos/90000000-0000-4000-8000-000000000103/contenido",
+      },
     }),
     contenido(4, "curso", "Taller de ortesis", { inicio: dias(30), fin: dias(30) }),
     contenido(5, "curso", "Curso terminado de prueba", { inicio: dias(-60), fin: dias(-58) }),
@@ -313,6 +319,10 @@ export function crearEstado() {
       inicio: dias(20),
       fin: dias(20),
       abiertoOtrasProvincias: true,
+      portada: {
+        archivoId: "90000000-0000-4000-8000-000000000106",
+        urlContenido: "/v1/archivos/90000000-0000-4000-8000-000000000106/contenido",
+      },
     }),
     contenido(7, "curso", "Borrador sin publicar", { publicado: false }),
   ];
@@ -344,6 +354,15 @@ export function crearEstado() {
       tamanoBytes: 512,
       creadoEn: "2026-04-15T13:00:00.000Z",
       actualizadoEn: "2026-04-15T13:00:00.000Z",
+    }),
+    // Portadas de los contenidos 3 (curso) y 6 (evento).
+    archivo(103, "contenidos/curso", "portada-curso.png", "image/png", {
+      entidadTipo: "contenido",
+      entidadId: "80000000-0000-4000-8000-000000000003",
+    }),
+    archivo(106, "contenidos/evento", "portada-evento.png", "image/png", {
+      entidadTipo: "contenido",
+      entidadId: "80000000-0000-4000-8000-000000000006",
     }),
   ];
 

@@ -221,7 +221,7 @@ function formacionPublica(id) {
     cursos: f.cursos.map(limpiar),
   };
 }
-const contenidoPublicoDe = ({ id, tipo, titulo, cuerpo, inicio, fin, abiertoOtrasProvincias }) => ({
+const contenidoPublicoDe = ({
   id,
   tipo,
   titulo,
@@ -229,11 +229,188 @@ const contenidoPublicoDe = ({ id, tipo, titulo, cuerpo, inicio, fin, abiertoOtra
   inicio,
   fin,
   abiertoOtrasProvincias,
+  portada,
+}) => ({
+  id,
+  tipo,
+  titulo,
+  cuerpo,
+  inicio,
+  fin,
+  abiertoOtrasProvincias,
+  portadaUrl: portada ? `/v1/publico/${TENANT.slug}/contenidos/${id}/portada` : null,
 });
 const visiblePublico = (c) => c.publicado && !c.eliminadoEn;
 const HTML_PELIGROSO = /<script|<iframe|javascript:/i;
 
 const permitido = (sesion, roles) => sesion.roles.some((r) => roles.includes(r));
+
+const ROLES_TABLERO = ["presidencia", "secretaria", "tesoreria", "administrador_institucion"];
+const ROLES_USUARIOS = ["presidencia", "secretaria", "administrador_institucion"];
+const ROLES_AUDITORIA = ["presidencia", "administrador_institucion"];
+
+/** Fecha en la hora de Jujuy (UTC−3, sin horario de verano) para agrupar por día o mes. */
+const enJujuy = (fecha) => new Date(fecha.getTime() - 3 * 3600 * 1000);
+const mesDe = (fecha) => enJujuy(fecha).toISOString().slice(0, 7);
+const diaDe = (fecha) => enJujuy(fecha).toISOString().slice(0, 10);
+
+/** `cantidad` meses continuos (AAAA-MM) desde el mes de `ahora` más `desde` meses. */
+function meses(ahora, desde, cantidad) {
+  const base = enJujuy(ahora);
+  return Array.from({ length: cantidad }, (_, i) => {
+    const d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + desde + i, 1));
+    return d.toISOString().slice(0, 7);
+  });
+}
+
+function contar(lista, clave) {
+  const conteo = new Map();
+  for (const item of lista) {
+    const k = clave(item);
+    if (k) conteo.set(k, (conteo.get(k) ?? 0) + 1);
+  }
+  return [...conteo];
+}
+
+/** `GET /v1/estadisticas` simulado: mismos bloques y compuertas por rol que el backend. */
+function estadisticasDe(sesion, anio) {
+  const ahora = new Date();
+  const puede = (roles) => permitido(sesion, roles);
+  const profesionales = estado.profesionales;
+  const habilitados = profesionales.filter((p) => p.estadoHabilitacion === "habilitado");
+  const contenidos = estado.contenidos.filter((c) => !c.eliminadoEn);
+  const descendente = (a, b) => b.cantidad - a.cantidad;
+
+  return {
+    generadoEn: ahora.toISOString(),
+    anio,
+    legajos: puede(ROLES_LECTURA)
+      ? {
+          total: profesionales.length,
+          porEstado: {
+            habilitado: habilitados.length,
+            noHabilitado: profesionales.filter((p) => p.estadoHabilitacion === "no_habilitado")
+              .length,
+            pendiente: profesionales.filter((p) => p.estadoHabilitacion === "pendiente").length,
+          },
+          altasPorAnio: contar(profesionales, (p) => p.fechaAltaMatricula?.slice(0, 4))
+            .map(([a, cantidad]) => ({ anio: Number(a), cantidad }))
+            .sort((a, b) => a.anio - b.anio),
+          porLocalidad: contar(profesionales, (p) =>
+            p.lugarAtencion ? p.lugarAtencion.split(",").at(-1).trim() : "Sin dato",
+          )
+            .map(([localidad, cantidad]) => ({ localidad, cantidad }))
+            .sort(descendente),
+          especialidades: contar(
+            profesionales.flatMap((p) => p.especialidades ?? []),
+            (e) => e,
+          )
+            .map(([especialidad, cantidad]) => ({ especialidad, cantidad }))
+            .sort(descendente),
+          sinFechaAlta: profesionales.filter((p) => !p.fechaAltaMatricula).length,
+        }
+      : null,
+    credenciales: puede(ROLES_GESTION)
+      ? (() => {
+          const vigentes = habilitados.filter((p) => estado.credenciales.has(p.id)).length;
+          const emitidas = [...estado.credenciales.values()].map((c) =>
+            mesDe(new Date(c.emitidaEn)),
+          );
+          return {
+            habilitados: habilitados.length,
+            conCredencialVigente: vigentes,
+            sinCredencialVigente: habilitados.length - vigentes,
+            emitidasPorMes: meses(ahora, -11, 12).map((mes) => ({
+              mes,
+              cantidad: emitidas.filter((m) => m === mes).length,
+            })),
+          };
+        })()
+      : null,
+    documentacion: puede(ROLES_LECTURA)
+      ? (() => {
+          const faltantes = profesionales.map((p) => faltantesDe(p.id));
+          const conFaltantes = faltantes.filter((f) => f.length > 0).length;
+          return {
+            anio,
+            legajosConFaltantes: conFaltantes,
+            legajosCompletos: profesionales.length - conFaltantes,
+            faltantesPorTipo: TIPOS_DOCUMENTO.filter((t) => t.obligatorio)
+              .map((t) => ({
+                tipoDocumentoId: t.id,
+                codigo: t.codigo,
+                nombre: t.nombre,
+                cantidad: faltantes.filter((f) => f.some((x) => x.id === t.id)).length,
+              }))
+              .sort(descendente),
+          };
+        })()
+      : null,
+    contenidos: puede(ROLES_GESTION)
+      ? {
+          porTipo: Object.fromEntries(
+            ["curso", "evento", "autoridad", "legislacion"].map((tipo) => [
+              tipo,
+              {
+                publicados: contenidos.filter((c) => c.tipo === tipo && c.publicado).length,
+                borradores: contenidos.filter((c) => c.tipo === tipo && !c.publicado).length,
+              },
+            ]),
+          ),
+          proximos: contenidos.filter(
+            (c) =>
+              c.publicado &&
+              ["curso", "evento"].includes(c.tipo) &&
+              (c.fin ?? c.inicio) &&
+              Date.parse(c.fin ?? c.inicio) >= ahora.getTime(),
+          ).length,
+          actividadesPorMes: meses(ahora, 0, 12).map((mes) => {
+            const delMes = (tipo) =>
+              contenidos.filter(
+                (c) =>
+                  c.publicado && c.tipo === tipo && c.inicio && mesDe(new Date(c.inicio)) === mes,
+              ).length;
+            return { mes, cursos: delMes("curso"), eventos: delMes("evento") };
+          }),
+        }
+      : null,
+    usuarios: puede(ROLES_USUARIOS)
+      ? {
+          total: estado.usuarios.length,
+          porEstado: Object.fromEntries(contar(estado.usuarios, (u) => u.estadoRegistro)),
+          porRol: Object.fromEntries(
+            contar(
+              estado.usuarios.flatMap((u) => u.roles),
+              (r) => r,
+            ),
+          ),
+        }
+      : null,
+    actividad: puede(ROLES_AUDITORIA)
+      ? {
+          porDia: Array.from({ length: 30 }, (_, i) => {
+            const fecha = new Date(ahora.getTime() - (29 - i) * 86400000);
+            return {
+              dia: diaDe(fecha),
+              cantidad: i % 7 === 3 ? 4 : i % 5 === 0 ? 2 : i % 3 === 0 ? 1 : 0,
+            };
+          }),
+          recientes: [
+            ["credencial.emitir", "credencial", ["secretaria"], 1],
+            ["documento.crear", "documento", ["secretaria"], 26],
+            ["contenido.actualizar", "contenido", ["presidencia"], 50],
+          ].map(([accion, recursoTipo, actorRoles, horas], i) => ({
+            id: `70000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+            ocurridoEn: new Date(ahora.getTime() - horas * 3600 * 1000).toISOString(),
+            accion,
+            recursoTipo,
+            recursoId: null,
+            actorRoles,
+          })),
+        }
+      : null,
+  };
+}
 
 /** PNG de 1×1 píxel para `GET /v1/archivos/{id}/contenido` de imágenes simuladas. */
 const PNG_1PX = Buffer.from(
@@ -276,6 +453,28 @@ async function atender(req, res) {
       );
     }
     return problema(res, 404, "NO_ENCONTRADO", extra);
+  }
+
+  // Portada pública de un curso o evento publicado: los bytes de una imagen, o 404 uniforme.
+  const mPortada = /^\/v1\/publico\/([^/]+)\/contenidos\/([^/]+)\/portada$/.exec(ruta);
+  if (mPortada && metodo === "GET") {
+    const [, slug, contenidoId] = mPortada;
+    const c = estado.contenidos.find(
+      (x) =>
+        x.id === contenidoId &&
+        visiblePublico(x) &&
+        x.portada &&
+        ["curso", "evento"].includes(x.tipo),
+    );
+    if (slug !== TENANT.slug || !c) return problema(res, 404, "NO_ENCONTRADO");
+    res.writeHead(200, {
+      "Content-Type": "image/png",
+      "Content-Length": PNG_1PX.length,
+      "Cache-Control": "public, max-age=300",
+      "Content-Disposition": "inline",
+      "X-Content-Type-Options": "nosniff",
+    });
+    return res.end(PNG_1PX);
   }
 
   const mPublico = /^\/v1\/publico\/([^/]+)\/(padron|contenidos|profesionales)(?:\/([^/]+))?$/.exec(
@@ -357,6 +556,12 @@ async function atender(req, res) {
   const sesion = sesionDe(req);
   if (!sesion) return problema(res, 401, "NO_AUTENTICADO");
   if (ruta === "/v1/auth/me" && metodo === "GET") return enviar(res, 200, sesion);
+
+  if (ruta === "/v1/estadisticas" && metodo === "GET") {
+    if (!permitido(sesion, ROLES_TABLERO)) return problema(res, 403, "SIN_PERMISO");
+    const anio = Number(url.searchParams.get("anio")) || new Date().getFullYear();
+    return enviar(res, 200, estadisticasDe(sesion, anio));
+  }
 
   if (ruta === "/v1/profesionales/yo" || ruta === "/v1/profesionales/yo/credencial") {
     if (!sesion.roles.includes("profesional")) return problema(res, 403, "SIN_PERMISO");

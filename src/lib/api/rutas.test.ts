@@ -5,6 +5,10 @@ describe("rutas de la API", () => {
   it("usa el contrato objetivo", () => {
     expect(rutasApi.sesion).toBe("/v1/auth/me");
     expect(rutasApi.credencial("a/b")).toBe("/v1/profesionales/a%2Fb/credencial");
+    expect(rutasApi.estadisticas).toBe("/v1/estadisticas");
+    expect(rutasApi.portadaContenidoPublico("colegio", "c-1")).toBe(
+      "/v1/publico/colegio/contenidos/c-1/portada",
+    );
   });
 
   it("arma la consulta sin claves vacías", () => {

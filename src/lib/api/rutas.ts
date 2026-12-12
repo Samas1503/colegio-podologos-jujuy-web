@@ -36,6 +36,9 @@ export const rutasApi = {
   contenidosPublicos: (tenant: string) => `/v1/publico/${id(tenant)}/contenidos`,
   contenidoPublico: (tenant: string, contenidoId: string) =>
     `/v1/publico/${id(tenant)}/contenidos/${id(contenidoId)}`,
+  portadaContenidoPublico: (tenant: string, contenidoId: string) =>
+    `/v1/publico/${id(tenant)}/contenidos/${id(contenidoId)}/portada`,
+  estadisticas: "/v1/estadisticas",
   perfilPublico: (tenant: string, profesionalId: string) =>
     `/v1/publico/${id(tenant)}/profesionales/${id(profesionalId)}`,
 } as const;

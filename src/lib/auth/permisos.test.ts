@@ -51,6 +51,24 @@ describe("permisos", () => {
     expect(tienePermiso(sesion, "credenciales.leer")).toBe(false);
   });
 
+  it("el tablero de estadísticas es de los cuatro roles del panel", () => {
+    for (const rol of [
+      "presidencia",
+      "secretaria",
+      "tesoreria",
+      "administrador_institucion",
+    ] as const) {
+      expect(tienePermiso({ roles: [rol] }, "estadisticas.leer")).toBe(true);
+    }
+    expect(tienePermiso({ roles: ["profesional"] }, "estadisticas.leer")).toBe(false);
+    expect(
+      tienePermiso(
+        { roles: ["tesoreria"], permisos: [{ codigo: "estadistica.leer", alcance: "si" }] },
+        "estadisticas.leer",
+      ),
+    ).toBe(true);
+  });
+
   it("sin sesión no hay permisos", () => {
     expect(tienePermiso(null, "profesionales.leer")).toBe(false);
   });
