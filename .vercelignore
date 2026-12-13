@@ -1,0 +1,16 @@
+# Artefactos locales que no deben subirse en el deploy (el CLI no basta con .gitignore).
+node_modules
+.next
+.next-e2e
+.next-demo
+test-results
+playwright-report
+blob-report
+coverage
+build
+out
+.vercel
+.env*
+!.env.example
+*.log
+*.tsbuildinfo

@@ -7,7 +7,7 @@ import type { UsuarioDev } from "@/lib/api/tipos";
  * backend local; `contrasena` queda para Supabase Auth (correo y contraseña reales).
  */
 export type CredencialesIngreso =
-  | { tipo: "dev"; usuario: UsuarioDev }
+  | { tipo: "dev"; usuario: UsuarioDev; clave?: string }
   | { tipo: "contrasena"; email: string; contrasena: string };
 
 export type ResultadoIngreso = {

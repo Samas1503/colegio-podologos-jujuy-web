@@ -46,12 +46,39 @@ describe("proveedor de ingreso dev", () => {
     ).rejects.toThrow(/usuarios de prueba/);
   });
 
-  it("no existe en producción", async () => {
+  it("en producción exige la clave compartida del entorno", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const proveedor = crearProveedorDev({ fetchImpl: fetchSimulado({}) });
     await expect(proveedor.iniciarSesion({ tipo: "dev", usuario: "secretaria" })).rejects.toThrow(
-      /no está disponible en producción/,
+      /clave compartida/,
     );
+  });
+
+  it("en producción envía la clave en el cuerpo cuando está", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const fetchMock = fetchSimulado({ accessToken: "token-ficticio", expiraEn: null });
+    const proveedor = crearProveedorDev({ fetchImpl: fetchMock });
+
+    await proveedor.iniciarSesion({ tipo: "dev", usuario: "secretaria", clave: "clave-demo" });
+
+    const [, init] = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [
+      URL,
+      RequestInit,
+    ];
+    expect(JSON.parse(String(init.body))).toEqual({ usuario: "secretaria", clave: "clave-demo" });
+  });
+
+  it("en desarrollo no envía la clave cuando no está", async () => {
+    const fetchMock = fetchSimulado({ accessToken: "token-ficticio", expiraEn: null });
+    const proveedor = crearProveedorDev({ fetchImpl: fetchMock });
+
+    await proveedor.iniciarSesion({ tipo: "dev", usuario: "secretaria" });
+
+    const [, init] = (fetchMock as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [
+      URL,
+      RequestInit,
+    ];
+    expect(JSON.parse(String(init.body))).toEqual({ usuario: "secretaria" });
   });
 
   it("propaga el ErrorApi si el backend falla", async () => {

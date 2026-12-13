@@ -32,7 +32,14 @@ function BotonIngresar() {
  * Selector de usuario de prueba del modo desarrollo. Tarjetas seleccionables grandes (radio).
  * El formulario de correo y contraseña llega con Supabase Auth (etapa 1).
  */
-export function FormularioIngreso({ volver = "" }: { volver?: string }) {
+export function FormularioIngreso({
+  volver = "",
+  pedirClave = false,
+}: {
+  volver?: string;
+  /** En el sandbox desplegado el backend exige la clave compartida del entorno. */
+  pedirClave?: boolean;
+}) {
   const [estado, accion] = useActionState(ingresar, null);
   const referenciaError = useRef<HTMLDivElement>(null);
 
@@ -75,6 +82,25 @@ export function FormularioIngreso({ volver = "" }: { volver?: string }) {
           ))}
         </div>
       </fieldset>
+
+      {pedirClave ? (
+        <div className="flex flex-col gap-2">
+          <label htmlFor="clave" className="text-lg font-bold">
+            Clave del entorno
+          </label>
+          <input
+            id="clave"
+            name="clave"
+            type="password"
+            required
+            autoComplete="off"
+            className="min-h-12 rounded-xl border border-input bg-card px-4 py-3 text-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          />
+          <p className="text-base text-muted-foreground">
+            La demo es compartida: la clave la tiene quien la presenta.
+          </p>
+        </div>
+      ) : null}
 
       <BotonIngresar />
     </form>

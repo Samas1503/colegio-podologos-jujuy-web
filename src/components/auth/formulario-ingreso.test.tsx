@@ -36,6 +36,19 @@ describe("formulario de ingreso (modo desarrollo)", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(USUARIOS_DEV.length);
   });
 
+  it("no muestra el campo de clave por defecto", () => {
+    render(<FormularioIngreso volver="" />);
+    expect(screen.queryByLabelText("Clave del entorno")).not.toBeInTheDocument();
+  });
+
+  it("con pedirClave muestra el campo de clave obligatorio", () => {
+    render(<FormularioIngreso volver="" pedirClave />);
+    const campo = screen.getByLabelText("Clave del entorno");
+    expect(campo).toBeInTheDocument();
+    expect(campo).toBeRequired();
+    expect(campo).toHaveAttribute("type", "password");
+  });
+
   it("tiene el botón Ingresar y el volver oculto", () => {
     const { container } = render(<FormularioIngreso volver="/panel/legajos" />);
 

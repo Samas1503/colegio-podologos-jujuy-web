@@ -37,7 +37,10 @@ async function ContenidoIngreso({
   // como «sin sesión»: el ingreso sigue disponible.
   const sesion = await obtenerSesion().catch(() => null);
 
-  const esDev = entornoServidor().proveedorAuth === "dev" && !entornoServidor().esProduccion;
+  // El proveedor `dev` sirve en desarrollo y también en el sandbox desplegado de la demo:
+  // ahí el backend protege el ingreso con una clave compartida y el formulario la pide.
+  const entorno = entornoServidor();
+  const esDev = entorno.proveedorAuth === "dev";
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,9 +74,11 @@ async function ContenidoIngreso({
             className="flex items-start gap-3 rounded-xl border border-advertencia bg-advertencia-fondo px-4 py-3 text-advertencia"
           >
             <Info aria-hidden="true" className="mt-1 size-5 shrink-0" />
-            Modo desarrollo: usuarios ficticios del backend local. No ingrese datos reales.
+            {entorno.esProduccion
+              ? "Entorno de demostración: usuarios y datos ficticios. No ingrese datos reales."
+              : "Modo desarrollo: usuarios ficticios del backend local. No ingrese datos reales."}
           </p>
-          <FormularioIngreso volver={volver} />
+          <FormularioIngreso volver={volver} pedirClave={entorno.esProduccion} />
         </>
       ) : (
         <p className="rounded-xl border bg-card px-4 py-3">
