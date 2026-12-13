@@ -12,7 +12,7 @@ import { ListadoContenidosSeccion } from "@/components/panel-contenidos/seccione
 import { PestanasEstado } from "@/components/legajos/lista/pestanas-estado";
 
 export const metadata: Metadata = {
-  title: "Sitio público",
+  title: "Agenda de eventos",
 };
 
 type SearchParams = PageProps<"/panel/sitio-publico">["searchParams"];
@@ -37,7 +37,7 @@ export default function Page(props: PageProps<"/panel/sitio-publico">) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">Sitio público</h1>
+        <h1 className="text-3xl font-bold">Agenda de eventos</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Lo que se publica en el sitio: cursos, eventos, autoridades y legislación.
         </p>

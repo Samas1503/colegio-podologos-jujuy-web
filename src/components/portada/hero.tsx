@@ -1,19 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, ScanLine, ShieldCheck } from "lucide-react";
+import { HuellaPie } from "@/components/marca/huella-pie";
 import { Button } from "@/components/ui/button";
 import { SITIO } from "@/config/sitio";
-
-function HuellaDecorativa({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
-      <ellipse cx="32" cy="40" rx="15" ry="18" fill="currentColor" />
-      <circle cx="17" cy="22" r="7" fill="currentColor" />
-      <circle cx="29" cy="15" r="7" fill="currentColor" />
-      <circle cx="42" cy="17" r="7" fill="currentColor" />
-      <circle cx="51" cy="27" r="6" fill="currentColor" />
-    </svg>
-  );
-}
 
 function CredencialViva() {
   return (
@@ -55,7 +44,7 @@ function CredencialViva() {
         <ScanLine className="size-5" />
         <span className="text-base font-bold">Escaneá. Confirmá. Atendete.</span>
       </div>
-      <HuellaDecorativa className="absolute -top-2 right-8 size-20 rotate-12 text-acento-3/75" />
+      <HuellaPie className="absolute -top-2 right-8 size-20 rotate-12 text-acento-3/75" />
     </div>
   );
 }

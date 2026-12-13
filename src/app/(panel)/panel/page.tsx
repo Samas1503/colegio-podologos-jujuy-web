@@ -2,16 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { enlacesPanel } from "@/config/navegacion";
 import { apiServidor } from "@/lib/api/servidor";
 import type { Estadisticas } from "@/lib/api/tipos";
-import { tienePermiso } from "@/lib/auth/permisos";
 import { requerirRoles } from "@/lib/auth/sesion";
 import { ROLES_PANEL, ROLES_PROFESIONAL, tieneAlgunRol } from "@/lib/auth/roles";
 import { formatearFecha } from "@/lib/formato";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
-import { AccesosRapidos } from "@/components/tablero/accesos-rapidos";
 import { EsqueletoTablero } from "@/components/tablero/esqueleto-tablero";
 import { TableroEstadisticas } from "@/components/tablero/tablero-estadisticas";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,22 +17,23 @@ export const metadata: Metadata = {
   title: "Panel del Colegio",
 };
 
-/** Lugar del encabezado y los accesos rápidos mientras se lee la sesión. */
+/** Lugar del encabezado mientras se lee la sesión. */
 function CargandoEncabezado() {
   return (
     <ZonaCargando etiqueta="Cargando el inicio del panel…">
-      <Skeleton className="h-7 w-3/4 max-w-xl rounded-lg" />
-      <Skeleton className="h-6 w-1/2 max-w-md rounded-lg" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-24 w-full rounded-xl" />
+      <div className="flex items-end justify-between gap-6">
+        <div className="flex w-full max-w-xl flex-col gap-2">
+          <Skeleton className="h-7 w-3/4 rounded-lg" />
+          <Skeleton className="h-6 w-1/2 rounded-lg" />
+        </div>
+        <Skeleton className="h-10 w-48 rounded-xl" />
       </div>
     </ZonaCargando>
   );
 }
 
 /**
- * Encabezado con el saludo y los accesos rápidos por permiso. Solo lee la sesión
+ * Encabezado con el saludo y la fecha de hoy. Solo lee la sesión
  * (rápido y sin estadísticas): queda en su propio Suspense para que un error o una
  * demora de `/v1/estadisticas` nunca bloqueen la navegación.
  */
@@ -46,21 +44,22 @@ async function EncabezadoPanel() {
   await connection();
   const fechaHoy = formatearFecha(new Date());
 
-  const accesos = enlacesPanel.filter(
-    (enlace) =>
-      enlace.href !== "/panel" && (!enlace.permiso || tienePermiso(sesion, enlace.permiso)),
-  );
   const tambienProfesional = tieneAlgunRol(sesion.roles, ROLES_PROFESIONAL);
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <p className="text-lg">
-          Espacio de trabajo de <span className="font-bold">{sesion.tenant.nombre}</span>.
-        </p>
-        {fechaHoy ? (
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="flex flex-col gap-1">
+          <p className="text-lg">
+            Espacio de trabajo de <span className="font-bold">{sesion.tenant.nombre}</span>.
+          </p>
           <p className="text-base text-muted-foreground">
-            Hoy es {fechaHoy}. Este es un resumen según los permisos de su cuenta.
+            Este es un resumen según los permisos de su cuenta.
+          </p>
+        </div>
+        {fechaHoy ? (
+          <p className="rounded-xl border bg-card px-4 py-2 text-base font-bold whitespace-nowrap">
+            {fechaHoy}
           </p>
         ) : null}
       </header>
@@ -74,8 +73,6 @@ async function EncabezadoPanel() {
           .
         </p>
       ) : null}
-
-      {accesos.length > 0 ? <AccesosRapidos enlaces={accesos} /> : null}
     </div>
   );
 }

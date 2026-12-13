@@ -15,7 +15,7 @@ const encabezado = (page: import("@playwright/test").Page, nombre: string | RegE
   page.getByRole("heading", { name: nombre });
 
 test.describe("inicio del panel", () => {
-  test("presidencia ve accesos, indicadores, gráficos y actividad", async ({ page, context }) => {
+  test("presidencia ve indicadores, gráficos y actividad", async ({ page, context }) => {
     await ingresarComo(context, "presidencia");
     await page.goto("/panel");
     await page.waitForLoadState("networkidle");
@@ -24,13 +24,8 @@ test.describe("inicio del panel", () => {
     await expect(
       page.getByText(/Espacio de trabajo de Colegio de Podólogos de la Provincia de Jujuy/),
     ).toBeVisible();
-
-    // Accesos rápidos con las cuatro secciones permitidas.
-    const accesos = page.getByRole("navigation", { name: "Accesos rápidos" });
-    await expect(accesos.getByRole("link", { name: /Legajos/ })).toBeVisible();
-    await expect(accesos.getByRole("link", { name: /Credenciales/ })).toBeVisible();
-    await expect(accesos.getByRole("link", { name: /Usuarios/ })).toBeVisible();
-    await expect(accesos.getByRole("link", { name: /Sitio público/ })).toBeVisible();
+    // La fecha de hoy queda visible en el encabezado.
+    await expect(page.getByText(/\d{1,2} de \w+ de \d{4}/).first()).toBeVisible();
 
     // Las cuatro tarjetas indicadoras enlazan a su sección.
     const indicadores = page.getByRole("list", { name: "Indicadores principales" });
@@ -70,20 +65,10 @@ test.describe("inicio del panel", () => {
     await expect(page.getByText("Movimientos recientes")).toHaveCount(0);
   });
 
-  test("tesorería ve solo legajos y documentación, sin Usuarios ni Sitio público", async ({
-    page,
-    context,
-  }) => {
+  test("tesorería ve solo legajos y documentación", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto("/panel");
     await page.waitForLoadState("networkidle");
-
-    // Accesos rápidos filtrados por permiso.
-    const accesos = page.getByRole("navigation", { name: "Accesos rápidos" });
-    await expect(accesos.getByRole("link", { name: /Legajos/ })).toBeVisible();
-    await expect(accesos.getByRole("link", { name: /Credenciales/ })).toHaveCount(0);
-    await expect(accesos.getByRole("link", { name: /Usuarios/ })).toHaveCount(0);
-    await expect(accesos.getByRole("link", { name: /Sitio público/ })).toHaveCount(0);
 
     // Indicadores: matriculados, habilitados y documentación pendiente; sin actividades.
     const indicadores = page.getByRole("list", { name: "Indicadores principales" });
@@ -109,11 +94,6 @@ test.describe("inicio del panel", () => {
     await ingresarComo(context, "administrador-institucion");
     await page.goto("/panel");
     await page.waitForLoadState("networkidle");
-
-    const accesos = page.getByRole("navigation", { name: "Accesos rápidos" });
-    await expect(accesos.getByRole("link", { name: /Usuarios/ })).toBeVisible();
-    await expect(accesos.getByRole("link", { name: /Legajos/ })).toHaveCount(0);
-    await expect(accesos.getByRole("link", { name: /Sitio público/ })).toHaveCount(0);
 
     await expect(encabezado(page, "Usuarios de la institución")).toBeVisible();
     await expect(encabezado(page, "Actividad de los últimos 30 días")).toBeVisible();

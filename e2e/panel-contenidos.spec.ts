@@ -5,7 +5,7 @@ import {
 } from "./api-simulada/datos.mjs";
 import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
-// Panel de contenidos unificado en «Sitio público» (`/panel/sitio-publico`, etapa 3,
+// Panel de contenidos unificado en «Agenda de eventos» (`/panel/sitio-publico`, etapa 3,
 // H-3.5 a H-3.8 y H-3.11): pestañas por tipo en la URL, alta con vista previa, publicar,
 // despublicar con confirmación, borrado lógico con restauración y validaciones del
 // formulario. Las rutas viejas `/panel/cursos` y `/panel/portal` redirigen acá.
@@ -26,7 +26,7 @@ test.describe("sitio público del panel", () => {
     await page.goto("/panel/sitio-publico");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Sitio público" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Agenda de eventos" })).toBeVisible();
     const pestanas = page.getByRole("navigation", { name: "Tipo de contenido" });
     for (const nombre of ["Cursos", "Eventos", "Autoridades", "Legislación"]) {
       await expect(pestanas.getByRole("link", { name: nombre })).toBeVisible();

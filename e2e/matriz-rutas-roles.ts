@@ -135,7 +135,7 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
   },
   {
     ruta: "/panel/sitio-publico",
-    nombre: "Sitio público",
+    nombre: "Agenda de eventos",
     // Guardia: requerirPermiso("contenidos.gestionar") dentro del listado.
     esperado: zonaPrivada(GESTION_LEGAJOS),
   },

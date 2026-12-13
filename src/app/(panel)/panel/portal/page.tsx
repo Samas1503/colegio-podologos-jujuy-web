@@ -3,7 +3,7 @@ import { hrefSitioPublico, primerParametro } from "@/lib/contenidos/sitio-public
 
 /**
  * «Portal» (autoridades y legislación) se unificó con «Cursos y eventos» en la
- * sección «Sitio público»: `/panel/sitio-publico?tipo=autoridad`. Redirección que
+ * sección «Agenda de eventos»: `/panel/sitio-publico?tipo=autoridad`. Redirección que
  * conserva `eliminados`.
  */
 export default async function Page(props: PageProps<"/panel/portal">) {

@@ -1,12 +1,14 @@
-/** Huella del logo del Colegio: silueta propia en SVG, hereda el color del texto. */
+import trazados from "@/components/marca/trazados-logo.json";
+
+/**
+ * Huella del emblema oficial del Colegio (los dedos, la planta en forma de gota
+ * y el caduceo), extraída de la vectorización del logo: la misma forma que en
+ * la credencial y el membrete. Hereda el color del texto.
+ */
 export function HuellaPie({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className}>
-      <ellipse cx="32" cy="40" rx="14" ry="17" fill="currentColor" />
-      <circle cx="18" cy="23" r="6" fill="currentColor" />
-      <circle cx="30" cy="16" r="6" fill="currentColor" />
-      <circle cx="42" cy="18" r="6" fill="currentColor" />
-      <circle cx="50" cy="28" r="5" fill="currentColor" />
+    <svg viewBox={trazados.huella.viewBox} className={className}>
+      <path d={trazados.huella.d} fill="currentColor" fillRule="evenodd" />
     </svg>
   );
 }

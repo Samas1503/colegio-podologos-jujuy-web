@@ -103,7 +103,7 @@ export const enlacesPanel = [
   {
     href: "/panel/sitio-publico",
     permiso: "contenidos.gestionar",
-    etiqueta: "Sitio público",
+    etiqueta: "Agenda de eventos",
     descripcion: "Cursos, eventos, autoridades y legislación del sitio.",
     icono: "portal",
   },
