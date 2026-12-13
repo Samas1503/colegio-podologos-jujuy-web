@@ -84,6 +84,26 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-13 — Rediseño de la portada pública con referencia visual
+
+La portada (`/`) se rediseñó siguiendo una referencia visual tipo landing médica aportada por el usuario, adaptada a la institución. Decisiones:
+
+- Estructura: hero + franja de estadísticas superpuesta (margen negativo), «El Colegio», seis funciones en grilla, pasos de verificación en timeline vertical zig-zag, banner CTA con degradado de acento, próximas capacitaciones, acordeón de preguntas frecuentes (details/summary nativo, con JSON-LD FAQPage) y accesos rápidos.
+- NO se copiaron de la referencia: testimonios de pacientes, fotos de personas, formulario de turnos, logos de partners ni newsletter — no aplican o serían contenido inventado para una institución real.
+- Las cifras de la franja son reales: el contrato público pagina por cursor sin `total`, así que `franja-estadisticas.tsx` recorre páginas con tope defensivo de 20 («N+» si se alcanza). Si la API falla, la cifra se oculta y la portada nunca se rompe. «Profesionales habilitados» es honesto porque el padrón público ya filtra solo habilitados.
+- El banner usa `degradado-acento-1`: en temas pastel el texto pasa a oscuro automáticamente por los tokens de contraste del sistema de temas. Verificado en quebrada y salinas.
+- El h1 exacto y los nombres de los tres enlaces del hero se conservaron porque `e2e/portada.spec.ts` depende de ellos.
+
+### 2026-12-13 — Autodespliegue a producción con GitHub Actions
+
+Cada push a `dev` despliega solo a producción en Vercel (~1,5 min), sin CLI manual. Cómo quedó armado:
+
+- Workflow `.github/workflows/deploy-vercel.yml`: regenera `.vercel/project.json` desde secrets y corre `vercel deploy --prod` (el build es en servidores de Vercel, que ya tienen las variables de entorno del proyecto).
+- Secrets del repo: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. OJO: `VERCEL_TOKEN` es el token del CLI local del usuario — la API no permitió crear uno dedicado (403 «Cannot create tokens for this app»). Si el usuario cierra sesión del CLI o rota el token, el autodespliegue se rompe en silencio: hay que actualizar el secret con `gh secret set VERCEL_TOKEN`.
+- La integración nativa Vercel-GitHub NO se pudo usar: la app de GitHub de Vercel no está instalada/verificada para este repo privado (instalarla pide el flujo web del usuario). Si algún día se instala, conviene apagar el workflow para no duplicar despliegues — a cambio se ganan previews por PR, que hoy no existen (y el CORS del backend no los permitiría: origen exacto).
+- En el mismo push corre también el workflow CI (formato, lint, tipos, test y build): un deploy verde no implica CI verde, mirar ambos.
+
+
 ### 2026-12-13 — Despliegue del sandbox en Vercel para la demo
 
 El frontend quedó desplegado en `https://colegio-podologos-jujuy.vercel.app` (proyecto Vercel `colegio-podologos-jujuy`, cuenta del usuario) apuntando al backend `https://gestion-profesionales-api.vercel.app` que desplegó la otra sesión sobre Neon cloud. Datos todos ficticios. Decisiones y trampas:
