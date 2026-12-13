@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/portada/hero";
+import { BannerCta } from "@/components/portada/banner-cta";
+import { PreguntasFrecuentes } from "@/components/portada/preguntas-frecuentes";
 import { ProximasCapacitaciones } from "@/components/portada/proximas-capacitaciones";
-import { AccesosRapidos, Funciones, PasosVerificacion } from "@/components/portada/secciones";
+import {
+  AccesosRapidos,
+  ElColegio,
+  Funciones,
+  PasosVerificacion,
+} from "@/components/portada/secciones";
 import { entornoPublico } from "@/config/entorno";
 import { SITIO } from "@/config/sitio";
 
@@ -39,9 +46,12 @@ export default function Page() {
         }}
       />
       <Hero />
+      <ElColegio />
       <Funciones />
-      <ProximasCapacitaciones />
       <PasosVerificacion />
+      <BannerCta />
+      <ProximasCapacitaciones />
+      <PreguntasFrecuentes />
       <AccesosRapidos />
     </>
   );

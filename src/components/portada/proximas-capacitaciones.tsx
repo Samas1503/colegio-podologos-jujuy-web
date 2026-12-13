@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ArrowRight } from "lucide-react";
+import { EncabezadoSeccion } from "@/components/portada/encabezado-seccion";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ListaProximasCapacitaciones } from "./lista-proximas";
@@ -23,32 +25,37 @@ function EsqueletoProximas() {
  */
 export function ProximasCapacitaciones() {
   return (
-    <section className="border-t border-border py-16 md:py-24">
-      <div className="flex flex-col gap-8">
-        <div className="flex max-w-2xl flex-col gap-3">
-          <h2 className="text-balance text-3xl font-bold tracking-tight">
-            Próximas capacitaciones
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Cursos y eventos que publica el Colegio. Varias propuestas están abiertas a
-            profesionales matriculados de otras provincias.
-          </p>
-        </div>
+    <section className="py-16 md:py-24">
+      <div className="flex flex-col gap-10">
+        <EncabezadoSeccion
+          rotulo="Agenda"
+          titulo="Próximas capacitaciones"
+          descripcion="Cursos y eventos que publica el Colegio. Varias propuestas están abiertas a profesionales matriculados de otras provincias."
+          acento={1}
+        />
         <Suspense fallback={<EsqueletoProximas />}>
           <ListaProximasCapacitaciones />
         </Suspense>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-6">
           <Link
             href="/cursos"
-            className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4"
+            className="group inline-flex min-h-12 items-center gap-2 font-semibold text-primary underline underline-offset-4"
           >
             Ver todos los cursos
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 transition-transform group-hover:translate-x-1"
+            />
           </Link>
           <Link
             href="/eventos"
-            className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4"
+            className="group inline-flex min-h-12 items-center gap-2 font-semibold text-primary underline underline-offset-4"
           >
             Ver eventos
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 transition-transform group-hover:translate-x-1"
+            />
           </Link>
         </div>
       </div>
