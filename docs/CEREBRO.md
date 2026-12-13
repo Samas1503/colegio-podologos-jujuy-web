@@ -84,6 +84,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-13 — CI de `dev` en verde (formato y e2e)
+
+Prettier en 13 archivos. Los timeouts de la e2e en CI venían de `next dev` en frío y cargado: compilación por ruta, validación de navegación instantánea en cada carga y `networkidle`, que no llegaba nunca. Arreglo: validación apagada solo en e2e, `esperarCarga` (espera la hidratación marcada por `MarcaHidratacion`) en lugar de `networkidle`, precompilación de todas las rutas en `preparacion` y títulos únicos por reintento en el panel de contenidos. Pendiente: evaluar correr la e2e contra `next build && next start` (requiere resolver el ingreso dev en producción).
+
 ### 2026-12-13 — Rediseño de la portada pública con referencia visual
 
 La portada (`/`) se rediseñó siguiendo una referencia visual tipo landing médica aportada por el usuario, adaptada a la institución. Decisiones:
