@@ -103,7 +103,6 @@ Cada push a `dev` despliega solo a producción en Vercel (~1,5 min), sin CLI man
 - La integración nativa Vercel-GitHub NO se pudo usar: la app de GitHub de Vercel no está instalada/verificada para este repo privado (instalarla pide el flujo web del usuario). Si algún día se instala, conviene apagar el workflow para no duplicar despliegues — a cambio se ganan previews por PR, que hoy no existen (y el CORS del backend no los permitiría: origen exacto).
 - En el mismo push corre también el workflow CI (formato, lint, tipos, test y build): un deploy verde no implica CI verde, mirar ambos.
 
-
 ### 2026-12-13 — Despliegue del sandbox en Vercel para la demo
 
 El frontend quedó desplegado en `https://colegio-podologos-jujuy.vercel.app` (proyecto Vercel `colegio-podologos-jujuy`, cuenta del usuario) apuntando al backend `https://gestion-profesionales-api.vercel.app` que desplegó la otra sesión sobre Neon cloud. Datos todos ficticios. Decisiones y trampas:
@@ -126,7 +125,6 @@ Tres correcciones del usuario sobre la tanda visual ya commiteada. 1) La ilustra
 ### 2026-12-13 — Revisión de las fases D y E, verificación completa y correcciones de la simulada
 
 Revisión de la tanda visual completa antes del freeze: capturas de todas las pantallas nuevas por rol y tamaño y lectura del código de los dos subagentes. Correcciones propias: las tarjetas indicadoras del tablero truncaban el texto («documentació…») —etiqueta más corta y detalle en una línea— y `rangoHorario` mostraba la hora duplicada cuando inicio y fin coincidían («06:25 – 06:25 h»). Al correr la suite completa salieron dos defectos viejos de la API simulada: no implementaba el filtro `estadoValidacion` del contrato real —`/panel/usuarios` listaba todo en cualquier pestaña y el spec de usuarios no podía pasar— y las carreras entre proyectos paralelos (un reinicio borraba las entidades del proyecto vecino), que se eliminaron de raíz moviendo el reinicio al proyecto `preparacion`, una sola vez antes de toda la suite; los reintentos defensivos de `panel-contenidos` quedaron innecesarios y se retiraron. Verificación final: 349/349 unitarios, typecheck, lint, compilación de producción y suite e2e completa en verde —921 tests, 713 pasados y 208 saltados por diseño, con 2 workers y reintentos porque el otro agente cargaba la máquina con la suite del backend; una corrida anterior con carga mía en paralelo mostró que los únicos fallos eran timeouts de contención y los mismos specs pasaban solos—. Pendiente como siempre: la migración de portadas en Neon `dev` para verlo con datos reales —ya sin bloqueo de la agenda, que el otro agente commiteó— y el push, que espera la orden del responsable.
-
 
 ### 2026-12-12 — Cartelera de cursos y eventos con portadas y sección Portada
 

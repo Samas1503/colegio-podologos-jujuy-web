@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  escaparTextoIcs,
-  fechaIcs,
-  generarIcs,
-  nombreArchivoIcs,
-  plegarLineaIcs,
-} from "./ics";
+import { escaparTextoIcs, fechaIcs, generarIcs, nombreArchivoIcs, plegarLineaIcs } from "./ics";
 
 const AHORA = new Date("2026-12-10T15:00:00.000Z");
 
@@ -84,9 +78,7 @@ describe("generarIcs", () => {
     expect(lineas).toContain("DTSTART:20261219T133000Z");
     expect(lineas).toContain("DTEND:20261219T153000Z");
     expect(lineas).toContain("DTSTAMP:20261210T150000Z");
-    expect(lineas).toContain(
-      "UID:80000000-0000-4000-8000-000000000003@127.0.0.1:3100",
-    );
+    expect(lineas).toContain("UID:80000000-0000-4000-8000-000000000003@127.0.0.1:3100");
     expect(lineas).toContain("SUMMARY:Curso de pie diabético");
     expect(lineas).toContain(
       "URL:http://127.0.0.1:3100/cursos/80000000-0000-4000-8000-000000000003",
@@ -113,7 +105,7 @@ describe("generarIcs", () => {
   it("escapa caracteres especiales en SUMMARY y DESCRIPTION", () => {
     const ics = generarIcs({
       ...BASE,
-      titulo: "Jornada, sede central; salón \"A\"",
+      titulo: 'Jornada, sede central; salón "A"',
       descripcion: "Primera línea.\nSegunda, con coma; y punto y coma.",
     })!;
     const logicas = lineasLogicas(ics);

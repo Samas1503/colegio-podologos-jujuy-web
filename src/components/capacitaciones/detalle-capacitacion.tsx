@@ -108,10 +108,7 @@ export async function DetalleCapacitacion({
         />
       ) : null}
       <header className="overflow-hidden rounded-xl border border-border bg-card">
-        <PortadaCapacitacion
-          contenido={contenido}
-          className="h-48 w-full sm:h-64"
-        />
+        <PortadaCapacitacion contenido={contenido} className="h-48 w-full sm:h-64" />
         <div className="flex flex-col gap-3 p-5 sm:p-6">
           <h1 className="text-3xl font-bold leading-tight">{contenido.titulo}</h1>
           <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />

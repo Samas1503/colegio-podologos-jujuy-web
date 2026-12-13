@@ -202,7 +202,11 @@ export function estadoActividad(
 ): EstadoActividad {
   const inicio = aFecha(inicioValor);
   const fin = aFecha(finValor);
-  if (inicio && inicio.getTime() <= ahora && ahora <= (fin?.getTime() ?? Number.POSITIVE_INFINITY)) {
+  if (
+    inicio &&
+    inicio.getTime() <= ahora &&
+    ahora <= (fin?.getTime() ?? Number.POSITIVE_INFINITY)
+  ) {
     return "en-curso";
   }
   if (inicio) {

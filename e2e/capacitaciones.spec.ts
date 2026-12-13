@@ -23,27 +23,21 @@ const botonTarjeta = (page: Page, nombre: string | RegExp) =>
   page.getByRole("button", { name: nombre });
 
 test.describe("cursos públicos", () => {
-  test("muestra la cartelera con destacada y oculta terminados y borradores", async ({
-    page,
-  }) => {
+  test("muestra la cartelera con destacada y oculta terminados y borradores", async ({ page }) => {
     await page.goto("/cursos");
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByRole("heading", { level: 1, name: "Cursos" })).toBeVisible();
     await expect(page.getByRole("searchbox", { name: "Buscar" })).toBeVisible();
     // Actividad destacada: la próxima más cercana (el curso abierto empieza antes).
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Destacada" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Destacada" })).toBeVisible();
     await expect(botonTarjeta(page, /Curso de pie diabético/)).toBeVisible();
     await expect(botonTarjeta(page, /Taller de ortesis/)).toBeVisible();
     await expect(page.getByText("Curso terminado de prueba")).not.toBeVisible();
     await expect(page.getByText("Borrador sin publicar")).not.toBeVisible();
   });
 
-  test("el buscador filtra por título o descripción dentro de lo publicado", async ({
-    page,
-  }) => {
+  test("el buscador filtra por título o descripción dentro de lo publicado", async ({ page }) => {
     await page.goto("/cursos");
     await page.waitForLoadState("networkidle");
 
@@ -89,9 +83,7 @@ test.describe("cursos públicos", () => {
     // El input del Checkbox de HeroUI está visualmente oculto: se toca el texto
     // de la etiqueta (el <label> lo envuelve y activa el input nativo).
     await page.getByText("Incluir terminados", { exact: true }).click();
-    await expect(
-      page.getByRole("checkbox", { name: "Incluir terminados" }),
-    ).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Incluir terminados" })).toBeChecked();
     await page.getByRole("button", { name: "Aplicar filtros" }).click();
     await page.waitForLoadState("networkidle");
 
@@ -125,18 +117,13 @@ test.describe("cursos públicos", () => {
     const panel = page.getByRole("complementary", { name: "Resumen de la actividad elegida" });
     // La destacada queda elegida por defecto.
     await expect(panel.getByRole("heading", { name: "Curso de pie diabético" })).toBeVisible();
-    await expect(
-      panel.getByRole("button", { name: "Agregar a mi calendario" }),
-    ).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Agregar a mi calendario" })).toBeVisible();
     await expect(panel.getByRole("link", { name: "Ver detalle completo" })).toBeVisible();
 
     // Elegir otra tarjeta actualiza el panel sin navegar.
     await botonTarjeta(page, /Taller de ortesis/).click();
     await expect(panel.getByRole("heading", { name: "Taller de ortesis" })).toBeVisible();
-    await expect(botonTarjeta(page, /Taller de ortesis/)).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(botonTarjeta(page, /Taller de ortesis/)).toHaveAttribute("aria-pressed", "true");
     expect(page.url()).not.toContain(ID_CURSO_TALLER);
 
     // «Ver detalle completo» navega al detalle.
@@ -146,14 +133,14 @@ test.describe("cursos públicos", () => {
     });
   });
 
-  test("en pantallas chicas la tarjeta abre la página de detalle", async ({
-    page,
-  }) => {
+  test("en pantallas chicas la tarjeta abre la página de detalle", async ({ page }) => {
     test.skip(esEscritorio(page), "solo en pantallas menores a 1024px");
     await page.goto("/cursos");
     await page.waitForLoadState("networkidle");
 
-    await botonTarjeta(page, /Curso de pie diabético/).first().click();
+    await botonTarjeta(page, /Curso de pie diabético/)
+      .first()
+      .click();
     await expect(page).toHaveURL(new RegExp(`/cursos/${ID_CURSO_ABIERTO}`), {
       timeout: 20_000,
     });
@@ -191,9 +178,7 @@ test.describe("cursos públicos", () => {
 
     await page.goto(`/cursos/${ID_CURSO_TALLER}`);
     await page.waitForLoadState("networkidle");
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Taller de ortesis" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Taller de ortesis" })).toBeVisible();
     await expect(page.locator("article img")).toHaveCount(0);
   });
 
@@ -279,9 +264,7 @@ test.describe("eventos públicos", () => {
     await page.waitForLoadState("networkidle");
 
     await expect(page.getByRole("heading", { level: 1, name: "Eventos" })).toBeVisible();
-    await expect(
-      botonTarjeta(page, /Jornada provincial de podología/),
-    ).toBeVisible();
+    await expect(botonTarjeta(page, /Jornada provincial de podología/)).toBeVisible();
     await expect(
       page.locator(`img[src="/api/publico/contenidos/${ID_EVENTO}/portada"]`).first(),
     ).toBeVisible();

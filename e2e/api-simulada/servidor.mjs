@@ -867,15 +867,10 @@ async function atender(req, res) {
       // contenidos/* queda como portada del curso o evento.
       let destinoPortada = null;
       if (campos.entidadTipo === "contenido" && campos.entidadId) {
-        const destino = estado.contenidos.find(
-          (c) => c.id === campos.entidadId && !c.eliminadoEn,
-        );
+        const destino = estado.contenidos.find((c) => c.id === campos.entidadId && !c.eliminadoEn);
         if (!destino) return problema(res, 404, "NO_ENCONTRADO");
         const contextoEsperado = `contenidos/${destino.tipo}`;
-        if (
-          campos.contexto !== contextoEsperado &&
-          campos.contexto !== "contenidos/general"
-        ) {
+        if (campos.contexto !== contextoEsperado && campos.contexto !== "contenidos/general") {
           return problema(res, 400, "SOLICITUD_INVALIDA");
         }
         if (

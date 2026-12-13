@@ -34,10 +34,7 @@ export async function ingresar(
   }
 
   // En el sandbox desplegado el campo es obligatorio en el formulario; se valida acá también.
-  if (
-    entornoServidor().esProduccion &&
-    !(typeof clave === "string" && clave.trim().length > 0)
-  ) {
+  if (entornoServidor().esProduccion && !(typeof clave === "string" && clave.trim().length > 0)) {
     return { error: "Ingrese la clave compartida del entorno de demostración." };
   }
 

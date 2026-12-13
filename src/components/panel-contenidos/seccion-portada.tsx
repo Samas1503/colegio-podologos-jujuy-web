@@ -31,8 +31,8 @@ export function SeccionPortada({
           Portada
         </h2>
         <p className="text-base text-muted-foreground">
-          La imagen que se muestra en la cartelera pública y en el detalle. Sin imagen, el
-          sitio muestra una portada ilustrada de marca.
+          La imagen que se muestra en la cartelera pública y en el detalle. Sin imagen, el sitio
+          muestra una portada ilustrada de marca.
         </p>
       </div>
 
@@ -60,9 +60,7 @@ export function SeccionPortada({
           textoBoton={contenido.portada ? "Reemplazar portada" : "Subir portada"}
         />
       ) : (
-        <p className="text-base text-muted-foreground">
-          No tiene permiso para subir archivos.
-        </p>
+        <p className="text-base text-muted-foreground">No tiene permiso para subir archivos.</p>
       )}
     </section>
   );

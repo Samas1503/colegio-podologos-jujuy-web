@@ -92,9 +92,10 @@ export function generarIcs(evento: EventoIcs): string | null {
 
   const fin = aFecha(evento.fin);
   // Sin fin: actividad puntual de una hora (ver encabezado del archivo).
-  const finEfectivo = fin && fin.getTime() > inicio.getTime()
-    ? fin
-    : new Date(inicio.getTime() + DURACION_POR_DEFECTO_MS);
+  const finEfectivo =
+    fin && fin.getTime() > inicio.getTime()
+      ? fin
+      : new Date(inicio.getTime() + DURACION_POR_DEFECTO_MS);
 
   const ahora = evento.ahora ?? new Date();
   const dominio = evento.dominio ?? "podologosjujuy.example";

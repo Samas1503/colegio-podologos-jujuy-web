@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  ID_CONTENIDO_AUTORIDAD,
-  ID_CURSO_ABIERTO,
-} from "./api-simulada/datos.mjs";
+import { ID_CONTENIDO_AUTORIDAD, ID_CURSO_ABIERTO } from "./api-simulada/datos.mjs";
 import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // Panel de contenidos unificado en «Agenda de eventos» (`/panel/sitio-publico`, etapa 3,
@@ -281,16 +278,11 @@ test.describe("sitio público del panel", () => {
     const imagen = seccion.getByRole("img", { name: "Portada actual" });
     await expect(imagen).toBeVisible();
     await expect(imagen).toHaveJSProperty("complete", true);
-    expect(
-      await imagen.evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0);
+    expect(await imagen.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(seccion.getByRole("button", { name: "Reemplazar portada" })).toBeVisible();
   });
 
-  test("la edición de una autoridad no muestra la sección Portada", async ({
-    page,
-    context,
-  }) => {
+  test("la edición de una autoridad no muestra la sección Portada", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/sitio-publico/${ID_CONTENIDO_AUTORIDAD}`);
     await page.waitForLoadState("networkidle");
@@ -350,10 +342,7 @@ test.describe("sitio público del panel", () => {
     await page.waitForLoadState("networkidle");
     const imagen = seccion.getByRole("img", { name: "Portada actual" });
     await expect(imagen).toBeVisible({ timeout: 20_000 });
-    await expect(imagen).toHaveAttribute(
-      "src",
-      new RegExp(`/api/archivos/${archivoId}/contenido`),
-    );
+    await expect(imagen).toHaveAttribute("src", new RegExp(`/api/archivos/${archivoId}/contenido`));
     await expect(seccion.getByRole("button", { name: "Reemplazar portada" })).toBeVisible();
   });
 

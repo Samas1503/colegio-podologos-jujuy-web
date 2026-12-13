@@ -30,13 +30,7 @@ export function FechasCapacitacion({ inicio, fin }: { inicio: string | null; fin
  * usa el suave del acento de la sección (cursos→1, eventos→2); sin él, el
  * `secondary` neutro (uso interno del panel).
  */
-export function BloqueFecha({
-  inicio,
-  acento,
-}: {
-  inicio: string | null;
-  acento?: NumeroAcento;
-}) {
+export function BloqueFecha({ inicio, acento }: { inicio: string | null; acento?: NumeroAcento }) {
   const clases = acento ? CLASES_ACENTO[acento] : null;
   const partes = inicio ? partesDiaMes(inicio) : null;
   return (
@@ -59,7 +53,10 @@ export function BloqueFecha({
           </span>
         </>
       ) : (
-        <CalendarRange aria-hidden="true" className={cn("size-6", clases?.texto ?? "text-primary")} />
+        <CalendarRange
+          aria-hidden="true"
+          className={cn("size-6", clases?.texto ?? "text-primary")}
+        />
       )}
     </div>
   );

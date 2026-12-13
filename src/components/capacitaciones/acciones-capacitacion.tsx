@@ -7,10 +7,7 @@ import { generarIcs, nombreArchivoIcs } from "@/lib/calendario/ics";
 import { Button } from "@/components/ui/button";
 import { recortar, textoPlano } from "./formato-fechas";
 
-type ContenidoAcciones = Pick<
-  ContenidoPublico,
-  "id" | "titulo" | "inicio" | "fin" | "cuerpo"
->;
+type ContenidoAcciones = Pick<ContenidoPublico, "id" | "titulo" | "inicio" | "fin" | "cuerpo">;
 
 /** URL absoluta del detalle público, con el origen real donde está el visitante. */
 function urlDetalle(seccion: "cursos" | "eventos", id: string) {
