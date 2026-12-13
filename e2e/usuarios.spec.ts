@@ -35,11 +35,13 @@ test.describe("administración de usuarios", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Usuarios de la institución" }),
     ).toBeVisible();
+    // El proyecto paralelo puede validar su propio pendiente antes de que esta
+    // copia termine de cargar: el total visible es 2 o 3. Lo invariante es que
+    // «Registro Pendiente 2» (nadie lo valida) y el objetivo propio están.
     const filas = filasVisibles(page, esCelular);
-    await expect(filas).toHaveCount(3);
-    for (const n of [1, 2, 3]) {
-      await expect(filas.filter({ hasText: `Registro Pendiente ${n}` })).toHaveCount(1);
-    }
+    await expect(filas.filter({ hasText: "Registro Pendiente 2" })).toHaveCount(1);
+    await expect(filas.filter({ hasText: nombrePendiente })).toHaveCount(1);
+    expect(await filas.count()).toBeGreaterThanOrEqual(2);
 
     const filaPendiente = filas.filter({ hasText: nombrePendiente }).first();
     await filaPendiente.getByRole("button", { name: "Validar" }).click();

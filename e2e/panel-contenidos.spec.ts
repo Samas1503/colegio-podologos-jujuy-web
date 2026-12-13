@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { ID_CONTENIDO_AUTORIDAD, ID_CURSO_ABIERTO } from "./api-simulada/datos.mjs";
+import {
+  ID_CONTENIDO_AUTORIDAD,
+  ID_CURSO_ABIERTO,
+} from "./api-simulada/datos.mjs";
 import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // Panel de contenidos unificado en «Sitio público» (`/panel/sitio-publico`, etapa 3,
@@ -11,10 +14,9 @@ import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudante
 
 test.describe.configure({ mode: "serial" });
 
-test.beforeEach(async ({ request }) => {
-  await request.post(`${URL_API_SIMULADA}/__simulado/reiniciar`);
-});
-
+// La API simulada se reinicia una sola vez por corrida en el proyecto
+// `preparacion` (ver playwright.config.ts): ningún test la reinicia después, así
+// el estado solo cambia por las mutaciones de los propios tests.
 test.describe("sitio público del panel", () => {
   test("la sección tiene las cuatro pestañas por tipo y marca la activa", async ({
     page,
@@ -103,24 +105,36 @@ test.describe("sitio público del panel", () => {
     await fila.getByRole("button", { name: "Publicar" }).click();
     await expect(page.getByText("Curso publicado.")).toBeVisible();
 
-    const respuesta = await request.get(
-      `${URL_API_SIMULADA}/v1/publico/colegio-podologos-jujuy/contenidos?tipo=curso`,
-    );
-    expect(respuesta.ok()).toBe(true);
-    const cuerpo = await respuesta.json();
-    expect(cuerpo.datos.some((c: { titulo: string }) => c.titulo === titulo)).toBe(true);
+    // Publicado por la interfaz: aparece en el listado público de la API simulada.
+    const enPublico = async () => {
+      const r = await request.get(
+        `${URL_API_SIMULADA}/v1/publico/colegio-podologos-jujuy/contenidos?tipo=curso`,
+      );
+      return r.ok() && (await r.json()).datos.some((c: { titulo: string }) => c.titulo === titulo);
+    };
+    await expect.poll(enPublico).toBe(true);
   });
 
   test("despublicar pide confirmación y explica que deja de verse", async ({
     page,
     context,
     request,
-  }) => {
+  }, testInfo) => {
+    // El curso a despublicar se crea por API con el título del proyecto, así el
+    // proyecto paralelo no muta la misma entidad.
+    const titulo = `Curso a despublicar ${testInfo.project.name}`;
+    const auth = { Authorization: "Bearer simulado.secretaria" };
+    const alta = await request.post(`${URL_API_SIMULADA}/v1/contenidos`, {
+      headers: auth,
+      data: { tipo: "curso", titulo, publicado: true },
+    });
+    expect(alta.ok()).toBe(true);
+    const creadoId = (await alta.json()).id;
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico");
     await page.waitForLoadState("networkidle");
 
-    const fila = page.getByRole("listitem").filter({ hasText: "Curso de pie diabético" });
+    const fila = page.getByRole("listitem").filter({ hasText: titulo });
     await expect(fila.getByText("Publicado")).toBeVisible();
     await fila.getByRole("button", { name: "Despublicar" }).click();
 
@@ -136,7 +150,7 @@ test.describe("sitio público del panel", () => {
 
     // El detalle público del contenido despublicado devuelve 404 uniforme.
     const detalle = await request.get(
-      `${URL_API_SIMULADA}/v1/publico/colegio-podologos-jujuy/contenidos/${ID_CURSO_ABIERTO}`,
+      `${URL_API_SIMULADA}/v1/publico/colegio-podologos-jujuy/contenidos/${creadoId}`,
     );
     expect(detalle.status()).toBe(404);
   });
@@ -144,12 +158,23 @@ test.describe("sitio público del panel", () => {
   test("eliminar es lógico, se ve en «Ver eliminados» y se puede restaurar", async ({
     page,
     context,
-  }) => {
+    request,
+  }, testInfo) => {
+    // Igual que en despublicar: el curso se crea por API con el título del
+    // proyecto para que el proyecto paralelo no toque la misma entidad.
+    const titulo = `Curso a eliminar ${testInfo.project.name}`;
+    const auth = { Authorization: "Bearer simulado.secretaria" };
+    const alta = await request.post(`${URL_API_SIMULADA}/v1/contenidos`, {
+      headers: auth,
+      data: { tipo: "curso", titulo, publicado: true },
+    });
+    expect(alta.ok()).toBe(true);
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico");
     await page.waitForLoadState("networkidle");
 
-    const fila = page.getByRole("listitem").filter({ hasText: "Taller de ortesis" });
+    const fila = page.getByRole("listitem").filter({ hasText: titulo });
+    await expect(fila).toBeVisible();
     await fila.getByRole("button", { name: "Eliminar" }).click();
 
     const dialogo = page.getByRole("alertdialog");
@@ -160,8 +185,8 @@ test.describe("sitio público del panel", () => {
 
     // Sale del listado de activos y aparece en «Ver eliminados» con acción Restaurar.
     await page.getByRole("link", { name: "Ver eliminados" }).click();
-    await expect(page).toHaveURL(/eliminados=1/);
-    const eliminado = page.getByRole("listitem").filter({ hasText: "Taller de ortesis" });
+    await expect(page).toHaveURL(/eliminados=1/, { timeout: 20_000 });
+    const eliminado = page.getByRole("listitem").filter({ hasText: titulo });
     await expect(eliminado).toBeVisible();
     await expect(eliminado.getByText("Eliminado")).toBeVisible();
 
@@ -239,6 +264,97 @@ test.describe("sitio público del panel", () => {
 
     await page.goto("/panel/archivos");
     await expect(page).toHaveURL(/\/panel\/legajos$/);
+  });
+
+  test("la edición de un curso muestra la sección Portada con la imagen actual", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto(`/panel/sitio-publico/${ID_CURSO_ABIERTO}`);
+    await page.waitForLoadState("networkidle");
+
+    // La sección «Portada» va después del formulario y solo en cursos y eventos.
+    const seccion = page.getByRole("region", { name: "Portada" });
+    await expect(seccion).toBeVisible();
+    // El curso abierto ya tiene portada: se ve por el proxy autenticado de archivos.
+    const imagen = seccion.getByRole("img", { name: "Portada actual" });
+    await expect(imagen).toBeVisible();
+    await expect(imagen).toHaveJSProperty("complete", true);
+    expect(
+      await imagen.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ).toBeGreaterThan(0);
+    await expect(seccion.getByRole("button", { name: "Reemplazar portada" })).toBeVisible();
+  });
+
+  test("la edición de una autoridad no muestra la sección Portada", async ({
+    page,
+    context,
+  }) => {
+    await ingresarComo(context, "secretaria");
+    await page.goto(`/panel/sitio-publico/${ID_CONTENIDO_AUTORIDAD}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Editar contenido" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Portada" })).toHaveCount(0);
+  });
+
+  test("subir una portada la vincula al curso y queda visible", async ({
+    page,
+    context,
+    request,
+  }, testInfo) => {
+    // Curso propio por proyecto (creado por API): el proyecto vecino no lo muta.
+    const titulo = `Curso con portada ${testInfo.project.name}`;
+    const auth = { Authorization: "Bearer simulado.secretaria" };
+    const alta = await request.post(`${URL_API_SIMULADA}/v1/contenidos`, {
+      headers: auth,
+      data: { tipo: "curso", titulo },
+    });
+    expect(alta.ok()).toBe(true);
+    const creadoId = (await alta.json()).id;
+    await ingresarComo(context, "secretaria");
+
+    // PNG de 1 píxel generado en el test (no depende de archivos del repo).
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+
+    await page.goto(`/panel/sitio-publico/${creadoId}`);
+    await page.waitForLoadState("networkidle");
+    const seccion = page.getByRole("region", { name: "Portada" });
+    await expect(seccion.getByText("Todavía no tiene portada.")).toBeVisible();
+
+    await seccion.getByLabel("Archivo").setInputFiles({
+      name: "portada-taller.png",
+      mimeType: "image/png",
+      buffer: png,
+    });
+    const subida = page.waitForResponse(
+      (r) => r.url().includes("/api/archivos") && r.request().method() === "POST",
+    );
+    await seccion.getByRole("button", { name: /portada/i }).click();
+    await subida;
+    await expect(page.getByText("Archivo subido correctamente.")).toBeVisible();
+    const respuesta = await request.get(`${URL_API_SIMULADA}/v1/contenidos/${creadoId}`, {
+      headers: auth,
+    });
+    const archivoId: string | null = respuesta.ok()
+      ? ((await respuesta.json()).portada?.archivoId ?? null)
+      : null;
+    expect(archivoId).toBeTruthy();
+
+    // Recargada la página, la sección muestra la portada nueva por el proxy autenticado.
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    const imagen = seccion.getByRole("img", { name: "Portada actual" });
+    await expect(imagen).toBeVisible({ timeout: 20_000 });
+    await expect(imagen).toHaveAttribute(
+      "src",
+      new RegExp(`/api/archivos/${archivoId}/contenido`),
+    );
+    await expect(seccion.getByRole("button", { name: "Reemplazar portada" })).toBeVisible();
   });
 
   test("tesorería no tiene permiso en el sitio público del panel", async ({ page, context }) => {

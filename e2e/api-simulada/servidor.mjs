@@ -653,7 +653,9 @@ async function atender(req, res) {
     const puedeAsignar = permitido(sesion, ["administrador_institucion"]);
     if (!usuarioId && metodo === "GET") {
       if (!puedeValidar) return problema(res, 403, "SIN_PERMISO");
-      const e = url.searchParams.get("estadoRegistro");
+      // El contrato real filtra con `estadoValidacion` (el frontend lo mapea desde
+      // `estadoRegistro`); se aceptan los dos nombres para no romper llamadas viejas.
+      const e = url.searchParams.get("estadoValidacion") ?? url.searchParams.get("estadoRegistro");
       return paginar(
         res,
         estado.usuarios.filter((u) => !e || u.estadoRegistro === e),

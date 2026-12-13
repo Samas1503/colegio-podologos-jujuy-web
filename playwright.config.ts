@@ -43,12 +43,14 @@ export default defineConfig({
     },
   ],
   projects: [
-    { name: "celular", use: { ...devices["Pixel 5"] } },
+    { name: "preparacion", testMatch: /preparacion\.spec\.ts/ },
+    { name: "celular", use: { ...devices["Pixel 5"] }, dependencies: ["preparacion"] },
     {
       name: "tablet",
       use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } },
       testMatch: /(accesibilidad|responsive)\.spec\.ts/,
+      dependencies: ["preparacion"],
     },
-    { name: "escritorio", use: { ...devices["Desktop Chrome"] } },
+    { name: "escritorio", use: { ...devices["Desktop Chrome"] }, dependencies: ["preparacion"] },
   ],
 });
