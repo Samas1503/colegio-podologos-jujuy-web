@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible } from "next/font/google";
 import { SITIO } from "@/config/sitio";
 import { TEMA_POR_DEFECTO, cssDeTemas, scriptTema } from "@/config/temas";
+import { MarcaHidratacion } from "@/components/marca-hidratacion";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <div className="flex flex-1 flex-col">{children}</div>
+        <MarcaHidratacion />
       </body>
     </html>
   );

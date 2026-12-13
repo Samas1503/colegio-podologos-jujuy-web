@@ -57,3 +57,14 @@ export async function revisarAccesibilidad(page: Page) {
     graves.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
   ).toEqual([]);
 }
+
+/**
+ * Espera a que la página cargue y React la hidrate. Reemplaza a `networkidle`, que con
+ * `next dev` cargado en CI no llega nunca aunque la página ya esté renderizada.
+ */
+export async function esperarCarga(page: Page) {
+  await page.waitForLoadState("load");
+  await page.waitForFunction(() => document.documentElement.dataset.hidratado === "1", null, {
+    timeout: 20_000,
+  });
+}
