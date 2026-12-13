@@ -227,7 +227,7 @@ Trazabilidad: CA-3.1. Pantalla o pieza: /panel/portal.
 
 ### Cursos
 
-- **Ruta y grupo:** `/cursos`, grupo `(publico)`
+- **Ruta y grupo:** `/cursos`, grupo `(publico)`. **Actualización 2026-12-13:** el listado público de cursos y eventos se rediseñó como cartelera (referencia «Find Events» aprobada por el usuario): buscador por texto en cliente (la API pública no tiene `q`), chips de estado con conteo (todas/próximas/en curso/terminadas), actividad destacada, tarjetas con portada y panel lateral sticky con el resumen en escritorio (en móvil la tarjeta navega al detalle). Las tarjetas muestran la portada real cuando el contenido tiene imagen (`portadaUrl`, servida por el proxy interno `/api/publico/contenidos/[id]/portada`) y si no una portada ilustrada de marca con los acentos del tema. El detalle suma «Agregar a mi calendario» (descarga `.ics` generada en el navegador, RFC 5545) y «Compartir» (`navigator.share` o copia del enlace). El calendario mensual del listado público se retiró: los chips de estado y la cartelera lo reemplazan.
 - **Propósito:** difundir capacitaciones publicadas y dejar claro que pueden interesar a matriculados de otras provincias.
 - **Quién:** Público.
 - **Componentes:** lista de contenido, `Card` solo cuando aporta separación, `Empty`, `Badge` textual para fecha si existe.
@@ -295,7 +295,7 @@ Trazabilidad: CA-3.1. Pantalla o pieza: /panel/portal.
 
 ### Editor de cursos y eventos
 
-- **Ruta y grupo:** `/panel/cursos`, grupo `(panel)`
+- **Ruta y grupo:** `/panel/sitio-publico` con la pestaña Cursos o Eventos (`?tipo=`), grupo `(panel)`. **Actualización 2026-12-11:** «Cursos y eventos» y «Portal» se unificaron en la sección «Sitio público» con pestañas por tipo; `/panel/cursos` y `/panel/portal` redirigen conservando los parámetros. La edición de un curso o evento suma la sección «Portada»: muestra la imagen actual y permite subirla o reemplazarla (contexto `contenidos/curso` o `contenidos/evento` según el tipo, `entidadTipo=contenido`, solo imágenes; el backend valida la correspondencia contexto↔tipo y toma la imagen más reciente como portada). El listado del panel muestra la miniatura de cada contenido. Autoridades y legislación no tienen portada.
 - **Propósito:** crear, editar, publicar o despublicar cursos y eventos sin ayuda técnica.
 - **Quién:** `presidencia` y `secretaria`; `tesoreria` a definir.
 - **Componentes:** `Field`, `Input`, `Textarea`, `Select` tipo, `Tabs` borradores/publicados, `Button`, `AlertDialog`, vista previa de producto.
@@ -312,7 +312,7 @@ Trazabilidad: CA-3.1. Pantalla o pieza: /panel/portal.
 
 ### Contenido institucional del portal
 
-- **Ruta y grupo:** `/panel/portal`, grupo `(panel)`
+- **Ruta y grupo:** `/panel/sitio-publico` con las pestañas Autoridades y Legislación (`?tipo=autoridad` o `?tipo=legislacion`), grupo `(panel)`. **Actualización 2026-12-11:** se unificó con cursos y eventos en «Sitio público»; `/panel/portal` redirige conservando el tipo.
 - **Propósito:** administrar autoridades y legislación.
 - **Quién:** `presidencia` y `secretaria`; demás a definir.
 - **Componentes:** `Tabs` autoridades/legislación, `Field`, `Textarea`, `Input` de fuente, `AlertDialog`, vista previa.
