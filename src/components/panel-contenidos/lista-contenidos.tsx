@@ -6,7 +6,8 @@ import { CircleCheck, FileEdit, Globe, RotateCcw, Trash2 } from "lucide-react";
 import { Chip } from "@heroui/react";
 import type { Contenido } from "@/lib/api/tipos";
 import { formatearFechaHora } from "@/lib/formato";
-import { BloqueFecha } from "@/components/capacitaciones/tarjeta-capacitacion";
+import { PortadaIlustrada } from "@/components/capacitaciones/portada-ilustrada";
+import { cn } from "@/lib/utils";
 import {
   cambiarPublicacion,
   eliminarContenido,
@@ -23,6 +24,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
+/**
+ * Miniatura de la tarjeta del listado: la portada subida (por el proxy autenticado
+ * `/api/archivos/[id]/contenido`) o la portada ilustrada de marca según el tipo.
+ */
+function MiniaturaContenido({ contenido }: { contenido: Contenido }) {
+  const clase = "h-32 w-full object-cover sm:h-auto sm:w-44";
+  if (contenido.portada?.archivoId) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- la sirve la API tal cual
+      <img
+        src={`/api/archivos/${contenido.portada.archivoId}/contenido`}
+        alt=""
+        loading="lazy"
+        className={cn(clase, "shrink-0")}
+      />
+    );
+  }
+  return <PortadaIlustrada tipo={contenido.tipo} semilla={contenido.id} className={clase} />;
+}
 
 function InsigniaEstado({ contenido }: { contenido: Contenido }) {
   if (contenido.eliminadoEn) {
@@ -124,9 +145,12 @@ export function ListaContenidos({
       {contenidos.length === 0 && vacio ? vacio : null}
       <ul className="flex flex-col gap-4">
         {contenidos.map((contenido) => (
-          <li key={contenido.id} className="flex gap-4 rounded-xl border border-border bg-card p-4">
-            <BloqueFecha inicio={contenido.inicio ?? null} />
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <li
+            key={contenido.id}
+            className="flex flex-col overflow-hidden rounded-xl border border-border bg-card sm:flex-row"
+          >
+            <MiniaturaContenido contenido={contenido} />
+            <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-bold">{contenido.titulo}</h2>
                 <Chip variant="soft" className="min-h-8 text-base">

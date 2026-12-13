@@ -1,16 +1,31 @@
-import { CalendarDays, GraduationCap } from "lucide-react";
+import { CalendarDays, GraduationCap, ScrollText, Users } from "lucide-react";
 import type { TipoContenido } from "@/lib/api/tipos";
 import { cn } from "@/lib/utils";
 
 /**
- * Portadas de marca, sin fotos: degradados institucionales con el ícono del tipo.
- * La variante sale de un hash del id, así las tarjetas vecinas difieren sin aleatoriedad.
+ * Portadas de marca, sin fotos: degradado del acento del tema con el ícono del tipo.
+ * Los acentos son los del sistema de diseño (curso→acento 1, evento→acento 2,
+ * resto→acento 3): cambian con el tema elegido, y el significado va también en texto
+ * en las tarjetas que las usan. La dirección del degradado sale de un hash del id,
+ * así las tarjetas vecinas difieren sin aleatoriedad.
  */
-const VARIANTES = [
-  "from-verde-800 via-verde-700 to-verde-600",
-  "from-verde-700 via-verde-600 to-verde-500",
-  "from-verde-800 via-verde-700 to-oro-600",
-] as const;
+
+const ACENTO_POR_TIPO: Record<TipoContenido, 1 | 2 | 3> = {
+  curso: 1,
+  evento: 2,
+  autoridad: 3,
+  legislacion: 3,
+};
+
+const ICONO_POR_TIPO: Record<TipoContenido, typeof GraduationCap> = {
+  curso: GraduationCap,
+  evento: CalendarDays,
+  autoridad: Users,
+  legislacion: ScrollText,
+};
+
+/** Direcciones del degradado según el hash del id, para variar tarjetas vecinas. */
+const DIRECCIONES = [135, 160, 115] as const;
 
 function hashSemilla(semilla: string) {
   let h = 0;
@@ -27,16 +42,17 @@ export function PortadaIlustrada({
   semilla: string;
   className?: string;
 }) {
-  const Icono = tipo === "evento" ? CalendarDays : GraduationCap;
-  const variante = VARIANTES[hashSemilla(semilla) % VARIANTES.length];
+  const Icono = ICONO_POR_TIPO[tipo];
+  const acento = ACENTO_POR_TIPO[tipo];
+  const direccion = DIRECCIONES[hashSemilla(semilla) % DIRECCIONES.length];
   return (
     <div
       aria-hidden="true"
-      className={cn(
-        "flex items-center justify-center bg-gradient-to-br text-white/90",
-        variante,
-        className,
-      )}
+      className={cn("flex items-center justify-center", className)}
+      style={{
+        backgroundImage: `linear-gradient(${direccion}deg, var(--acento-${acento}), var(--acento-${acento}-degradado))`,
+        color: `var(--acento-${acento}-contraste)`,
+      }}
     >
       <Icono className="size-16 opacity-90" strokeWidth={1.5} />
     </div>

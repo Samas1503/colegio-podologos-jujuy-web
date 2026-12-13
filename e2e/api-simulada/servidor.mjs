@@ -734,6 +734,7 @@ async function atender(req, res) {
         fin: cuerpo.fin ?? null,
         abiertoOtrasProvincias: Boolean(cuerpo.abiertoOtrasProvincias),
         publicado: Boolean(cuerpo.publicado),
+        portada: null,
         creadoEn: ahoraIso,
         actualizadoEn: ahoraIso,
         eliminadoEn: null,
@@ -857,6 +858,32 @@ async function atender(req, res) {
       if (!campos.contexto || !archivoSubido?.nombreOriginal) {
         return problema(res, 400, "SOLICITUD_INVALIDA");
       }
+      // Vinculación a un contenido: el contenido tiene que existir y no estar
+      // eliminado, y el contexto tiene que coincidir con su tipo
+      // (curso↔contenidos/curso, evento↔contenidos/evento; contenidos/general
+      // aplica a cualquier tipo). La imagen más reciente de un contexto
+      // contenidos/* queda como portada del curso o evento.
+      let destinoPortada = null;
+      if (campos.entidadTipo === "contenido" && campos.entidadId) {
+        const destino = estado.contenidos.find(
+          (c) => c.id === campos.entidadId && !c.eliminadoEn,
+        );
+        if (!destino) return problema(res, 404, "NO_ENCONTRADO");
+        const contextoEsperado = `contenidos/${destino.tipo}`;
+        if (
+          campos.contexto !== contextoEsperado &&
+          campos.contexto !== "contenidos/general"
+        ) {
+          return problema(res, 400, "SOLICITUD_INVALIDA");
+        }
+        if (
+          campos.contexto.startsWith("contenidos/") &&
+          (archivoSubido.mimeType ?? "").startsWith("image/") &&
+          ["curso", "evento"].includes(destino.tipo)
+        ) {
+          destinoPortada = destino;
+        }
+      }
       estado.contadorArchivos += 1;
       const id = `90000000-0000-4000-9000-${String(estado.contadorArchivos).padStart(12, "0")}`;
       const ahoraIso = new Date().toISOString();
@@ -875,6 +902,10 @@ async function atender(req, res) {
         actualizadoEn: ahoraIso,
       };
       estado.archivos.push(a);
+      if (destinoPortada) {
+        destinoPortada.portada = { archivoId: id, urlContenido: `/v1/archivos/${id}/contenido` };
+        destinoPortada.actualizadoEn = ahoraIso;
+      }
       return enviar(res, 201, a, { Location: `/v1/archivos/${a.id}` });
     }
     const a = estado.archivos.find((x) => x.id === archivoId);

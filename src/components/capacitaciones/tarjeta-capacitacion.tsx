@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Chip } from "@heroui/react";
 import { CalendarRange } from "lucide-react";
 import type { ContenidoPublico } from "@/lib/api/tipos";
+import { CLASES_ACENTO, type NumeroAcento } from "@/lib/tema/acentos";
+import { cn } from "@/lib/utils";
 import {
   abarcaVariosDias,
   formatearRangoFechas,
@@ -11,7 +13,6 @@ import {
   textoPlano,
 } from "./formato-fechas";
 import { InsigniaAbiertoOtrasProvincias } from "./insignia-abierto";
-import { PortadaIlustrada } from "./portada-ilustrada";
 
 /** Rango de fechas con <time> semántico, o null si no hay fechas. */
 export function FechasCapacitacion({ inicio, fin }: { inicio: string | null; fin: string | null }) {
@@ -24,18 +25,41 @@ export function FechasCapacitacion({ inicio, fin }: { inicio: string | null; fin
   );
 }
 
-/** Bloque grande de fecha: día destacado y mes corto en mayúsculas. */
-export function BloqueFecha({ inicio }: { inicio: string | null }) {
+/**
+ * Bloque grande de fecha: día destacado y mes corto en mayúsculas. Con `acento`
+ * usa el suave del acento de la sección (cursos→1, eventos→2); sin él, el
+ * `secondary` neutro (uso interno del panel).
+ */
+export function BloqueFecha({
+  inicio,
+  acento,
+}: {
+  inicio: string | null;
+  acento?: NumeroAcento;
+}) {
+  const clases = acento ? CLASES_ACENTO[acento] : null;
   const partes = inicio ? partesDiaMes(inicio) : null;
   return (
-    <div className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 self-start rounded-xl bg-secondary px-2 py-3 text-center">
+    <div
+      className={cn(
+        "flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 self-start rounded-xl px-2 py-3 text-center",
+        clases ? clases.suave : "bg-secondary",
+      )}
+    >
       {partes ? (
         <>
           <span className="text-4xl font-bold leading-none cifra">{partes.dia}</span>
-          <span className="text-sm font-bold tracking-wide text-primary">{partes.mes}</span>
+          <span
+            className={cn(
+              "text-sm font-bold tracking-wide",
+              clases ? clases.texto : "text-primary",
+            )}
+          >
+            {partes.mes}
+          </span>
         </>
       ) : (
-        <CalendarRange aria-hidden="true" className="size-6 text-primary" />
+        <CalendarRange aria-hidden="true" className={cn("size-6", clases?.texto ?? "text-primary")} />
       )}
     </div>
   );
@@ -72,8 +96,9 @@ export function HorarioCapacitacion({
 }
 
 /**
- * Tarjeta «próxima» del listado público: bloque de fecha grande, título enlazado,
+ * Tarjeta «próxima» compacta: bloque de fecha grande, título enlazado,
  * rango horario, insignias y bajada en texto plano (sin Markdown crudo).
+ * La usa la sección «Próximas actividades» de la portada del sitio.
  */
 export function TarjetaCapacitacion({
   contenido,
@@ -95,34 +120,6 @@ export function TarjetaCapacitacion({
         <HorarioCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
         <InsigniasCapacitacion contenido={contenido} />
         {bajada ? <p className="text-base leading-relaxed">{bajada}</p> : null}
-      </div>
-    </li>
-  );
-}
-
-/**
- * Tarjeta destacada de la sección «En curso»: portada ilustrada de marca,
- * rango de fechas completo, horario e insignias.
- */
-export function TarjetaCapacitacionEnCurso({
-  contenido,
-  seccion,
-}: {
-  contenido: ContenidoPublico;
-  seccion: "cursos" | "eventos";
-}) {
-  return (
-    <li className="overflow-hidden rounded-xl border border-border bg-card">
-      <PortadaIlustrada tipo={contenido.tipo} semilla={contenido.id} className="h-36 sm:h-44" />
-      <div className="flex flex-col gap-2 p-5">
-        <h3 className="text-xl font-bold leading-snug">
-          <Link href={`/${seccion}/${contenido.id}`} className="underline-offset-4 hover:underline">
-            {contenido.titulo}
-          </Link>
-        </h3>
-        <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
-        <HorarioCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
-        <InsigniasCapacitacion contenido={contenido} />
       </div>
     </li>
   );

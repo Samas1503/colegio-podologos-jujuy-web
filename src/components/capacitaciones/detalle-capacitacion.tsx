@@ -9,12 +9,12 @@ import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { ContenidoMarkdown } from "@/components/contenido/markdown";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  BloqueFecha,
   FechasCapacitacion,
   HorarioCapacitacion,
   InsigniasCapacitacion,
 } from "./tarjeta-capacitacion";
-import { PortadaIlustrada } from "./portada-ilustrada";
+import { PortadaCapacitacion } from "./portada-capacitacion";
+import { BotonAgregarCalendario, BotonCompartir } from "./acciones-capacitacion";
 
 const ETIQUETA_SECCION = { cursos: "cursos", eventos: "eventos" } as const;
 
@@ -54,7 +54,7 @@ export function VacioCapacitacion({ seccion }: { seccion: "cursos" | "eventos" }
 export function EsqueletoDetalle() {
   return (
     <ZonaCargando etiqueta="Cargando capacitación…">
-      <Skeleton className="h-44 w-full" />
+      <Skeleton className="h-56 w-full rounded-xl" />
       <Skeleton className="h-9 w-2/3" />
       <Skeleton className="h-5 w-1/3" />
       <Skeleton className="h-28 w-full" />
@@ -66,6 +66,8 @@ export function EsqueletoDetalle() {
  * Detalle público de un curso o evento. Si la API devuelve 404 uniforme o el contenido
  * es de otro tipo (un evento bajo /cursos), se muestra el mismo vacío sin revelar nada.
  * Decisión: no se usa `notFound()` para que el vacío uniforme sea siempre visible.
+ * Mismo lenguaje de la cartelera: portada real (o ilustrada de marca), insignias,
+ * «Agregar a mi calendario» y «Compartir».
  * El bloque de inscripción de la etapa 3 (anexo) iría después del cuerpo Markdown.
  */
 export async function DetalleCapacitacion({
@@ -96,7 +98,7 @@ export async function DetalleCapacitacion({
   const jsonLd = jsonLdEvento(contenido);
 
   return (
-    <article className="flex max-w-prose flex-col gap-6 py-8">
+    <article className="flex max-w-3xl flex-col gap-6 py-8">
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -106,17 +108,19 @@ export async function DetalleCapacitacion({
         />
       ) : null}
       <header className="overflow-hidden rounded-xl border border-border bg-card">
-        <PortadaIlustrada tipo={contenido.tipo} semilla={contenido.id} className="h-40 sm:h-48" />
+        <PortadaCapacitacion
+          contenido={contenido}
+          className="h-48 w-full sm:h-64"
+        />
         <div className="flex flex-col gap-3 p-5 sm:p-6">
-          <div className="flex items-start gap-4">
-            <BloqueFecha inicio={contenido.inicio} />
-            <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-3xl font-bold leading-tight">{contenido.titulo}</h1>
-              <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
-              <HorarioCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
-            </div>
-          </div>
+          <h1 className="text-3xl font-bold leading-tight">{contenido.titulo}</h1>
+          <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
+          <HorarioCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
           <InsigniasCapacitacion contenido={contenido} />
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <BotonAgregarCalendario contenido={contenido} seccion={seccion} />
+            <BotonCompartir titulo={contenido.titulo} seccion={seccion} id={contenido.id} />
+          </div>
         </div>
       </header>
       <ContenidoMarkdown texto={contenido.cuerpo} />

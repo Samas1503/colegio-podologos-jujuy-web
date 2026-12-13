@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { formatearRangoFechas, recortar, textoPlano } from "./formato-fechas";
+import { formatearRangoFechas, rangoHorario, recortar, textoPlano } from "./formato-fechas";
+
+describe("rangoHorario", () => {
+  it("rango distinto: «10:15 – 12:30 h»", () => {
+    expect(rangoHorario("2026-12-19T13:15:00.000Z", "2026-12-19T15:30:00.000Z")).toBe(
+      "10:15 – 12:30 h",
+    );
+  });
+
+  it("una sola hora cuando inicio y fin coinciden (no «06:25 – 06:25 h»)", () => {
+    expect(rangoHorario("2027-01-12T09:25:00.000Z", "2027-01-12T09:25:00.000Z")).toBe("06:25 h");
+  });
+
+  it("una sola hora cuando las puntas de varios días tienen la misma hora", () => {
+    expect(rangoHorario("2026-12-23T09:25:00.000Z", "2026-12-25T09:25:00.000Z")).toBe("06:25 h");
+  });
+
+  it("solo inicio: «10:15 h»", () => {
+    expect(rangoHorario("2026-12-19T13:15:00.000Z", null)).toBe("10:15 h");
+  });
+
+  it("null sin fechas", () => {
+    expect(rangoHorario(null, null)).toBeNull();
+  });
+});
 
 describe("formatearRangoFechas", () => {
   it("devuelve null sin fechas", () => {

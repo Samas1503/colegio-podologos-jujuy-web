@@ -9,13 +9,14 @@ import {
   hrefSitioPublico,
   RUTA_SITIO_PUBLICO,
 } from "@/lib/contenidos/sitio-publico";
-import { ETIQUETA_NUEVO_CONTENIDO } from "@/lib/contenidos/validacion";
+import { ETIQUETA_NUEVO_CONTENIDO, esTipoCapacitacion } from "@/lib/contenidos/validacion";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ListaContenidos } from "@/components/panel-contenidos/lista-contenidos";
 import { ResumenCapacitaciones } from "@/components/panel-contenidos/resumen-capacitaciones";
 import { FormularioContenido } from "@/components/panel-contenidos/formulario-contenido";
+import { SeccionPortada } from "@/components/panel-contenidos/seccion-portada";
 import { Button } from "@/components/ui/button";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -256,13 +257,23 @@ export async function EdicionContenidoSeccion({
     );
   }
 
+  // La portada se sube solo en edición (en el alta el contenido todavía no existe)
+  // y solo para cursos y eventos: el backend no sirve portada de otros tipos.
+  const mostrarPortada = esTipoCapacitacion(contenido.tipo);
+  const puedeSubirArchivos = tienePermiso(acceso.sesion, "archivos.subir");
+
   return (
-    <FormularioContenido
-      modo="edicion"
-      contenido={contenido}
-      tiposPermitidos={tipos}
-      tipoInicial={contenido.tipo}
-      rutaVolver={rutaBase === RUTA_SITIO_PUBLICO ? hrefSitioPublico(contenido.tipo) : rutaBase}
-    />
+    <div className="flex flex-col gap-8">
+      <FormularioContenido
+        modo="edicion"
+        contenido={contenido}
+        tiposPermitidos={tipos}
+        tipoInicial={contenido.tipo}
+        rutaVolver={rutaBase === RUTA_SITIO_PUBLICO ? hrefSitioPublico(contenido.tipo) : rutaBase}
+      />
+      {mostrarPortada ? (
+        <SeccionPortada contenido={contenido} puedeSubir={puedeSubirArchivos} />
+      ) : null}
+    </div>
   );
 }

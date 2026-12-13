@@ -152,6 +152,9 @@ export function partesDiaMes(valor: string | Date) {
 
 /**
  * Rango horario «10:15 – 12:30 h» (o «10:15 h» si solo hay inicio), hora de Jujuy.
+ * Si ambas puntas marcan la misma hora se muestra una sola: «06:25 – 06:25 h» no
+ * informa nada (pasa cuando inicio y fin coinciden o en actividades de varios días
+ * cargadas con la misma hora en ambas puntas).
  * Devuelve null si no hay ninguna punta con hora válida.
  */
 export function rangoHorario(
@@ -161,7 +164,12 @@ export function rangoHorario(
   const inicio = aFecha(inicioValor);
   const fin = aFecha(finValor);
   if (!inicio && !fin) return null;
-  if (inicio && fin) return `${hora.format(inicio)} – ${hora.format(fin)} h`;
+  if (inicio && fin) {
+    const horaInicio = hora.format(inicio);
+    const horaFin = hora.format(fin);
+    if (horaInicio === horaFin) return `${horaInicio} h`;
+    return `${horaInicio} – ${horaFin} h`;
+  }
   return `${hora.format(inicio ?? fin!)} h`;
 }
 
@@ -174,4 +182,32 @@ export function abarcaVariosDias(
   const fin = aFecha(finValor);
   if (!inicio || !fin) return false;
   return claveDiaIso(inicio) !== claveDiaIso(fin);
+}
+
+/** Estado de vigencia de una actividad: define secciones, chips y la destacada. */
+export type EstadoActividad = "en-curso" | "proxima" | "terminada";
+
+/**
+ * Clasifica una actividad al instante `ahora` (ms). Misma regla que usaban los
+ * listados: en curso mientras `inicio <= ahora <= fin` (sin `fin` se la considera
+ * vigente hasta que se republica), próxima mientras no haya pasado su `fin`
+ * (sin `fin`, se la trata como puntual de un día) y terminada en el resto de los
+ * casos — incluidas las actividades sin fecha, que el listado siempre mostró como
+ * anteriores.
+ */
+export function estadoActividad(
+  inicioValor: string | Date | null | undefined,
+  finValor: string | Date | null | undefined,
+  ahora: number,
+): EstadoActividad {
+  const inicio = aFecha(inicioValor);
+  const fin = aFecha(finValor);
+  if (inicio && inicio.getTime() <= ahora && ahora <= (fin?.getTime() ?? Number.POSITIVE_INFINITY)) {
+    return "en-curso";
+  }
+  if (inicio) {
+    const limite = fin ? fin.getTime() : inicio.getTime() + 24 * 60 * 60 * 1000;
+    if (limite > ahora) return "proxima";
+  }
+  return "terminada";
 }
