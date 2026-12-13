@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { URL_API_SIMULADA, ingresarComo } from "./ayudantes";
+import { URL_API_SIMULADA, esperarCarga, ingresarComo } from "./ayudantes";
 
 // Emisión y la impresión en lote de credenciales. Solo escritorio: la tabla del listado
 // y las hojas A4 son flujos de imprenta, y el lote muta el estado compartido de la API
@@ -15,8 +15,7 @@ test.describe("credenciales en lote", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/credenciales");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1, name: "Credenciales" })).toBeVisible();
     await expect(page.getByText("Habilitados", { exact: true })).toBeVisible();
     await expect(page.getByText("Con credencial")).toBeVisible();
@@ -42,8 +41,7 @@ test.describe("credenciales en lote", () => {
 
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/credenciales");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     try {
       await page
         .getByRole("button", { name: `Emitir las faltantes (${faltantes.length})` })
@@ -71,8 +69,7 @@ test.describe("credenciales en lote", () => {
   test("la impresión en lote arma hojas de frentes y de dorsos", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/credenciales/imprimir");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Imprimir credenciales en lote" }),
     ).toBeVisible();

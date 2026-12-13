@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { idLegajo, revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, idLegajo, revisarAccesibilidad } from "./ayudantes";
 
 // Perfil público del profesional: sin sesión. Solo campos públicos (adenda §7.1):
 // nunca DNI, fecha de nacimiento ni contacto, aunque el legajo interno los tenga.
@@ -7,8 +7,7 @@ import { idLegajo, revisarAccesibilidad } from "./ayudantes";
 test.describe("perfil público del profesional", () => {
   test("muestra nombre, matrícula, insignias y formación del legajo 1", async ({ page }) => {
     await page.goto(`/profesionales/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ana Ejemplo");
     await expect(page.getByText("MP-0001")).toBeVisible();
     await expect(page.getByText("Matrícula habilitada", { exact: true })).toBeVisible();
@@ -40,8 +39,7 @@ test.describe("perfil público del profesional", () => {
     page,
   }) => {
     await page.goto(`/profesionales/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const html = await page.content();
     expect(html).not.toContain("00.000.");
     expect(html).not.toContain("persona@ejemplo.invalid");
@@ -53,8 +51,7 @@ test.describe("perfil público del profesional", () => {
 
   test("un legajo no habilitado no tiene perfil público y muestra el vacío", async ({ page }) => {
     await page.goto(`/profesionales/${idLegajo(2)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByText("No encontramos ese profesional en el padrón público."),
     ).toBeVisible();
@@ -65,8 +62,7 @@ test.describe("perfil público del profesional", () => {
 
   test("el perfil es accesible", async ({ page }) => {
     await page.goto(`/profesionales/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
   });
 });

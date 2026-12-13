@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { idLegajo, ingresarComo, legajoExclusivo, revisarAccesibilidad } from "./ayudantes";
+import {
+  esperarCarga,
+  idLegajo,
+  ingresarComo,
+  legajoExclusivo,
+  revisarAccesibilidad,
+} from "./ayudantes";
 import { ID_PROFESIONAL_SIN_CREDENCIAL } from "./api-simulada/datos.mjs";
 
 // Credencial con QR: pieza imprimible de 85 × 55 mm, emisión y revocación con confirmación.
@@ -11,8 +17,7 @@ test.describe("credencial del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(1)}/credencial`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Credencial de Ana Ejemplo");
     await expect(page.getByText("MP-0001").first()).toBeVisible();
     await expect(page.getByText(/EMISIÓN/)).toBeVisible();
@@ -51,7 +56,7 @@ test.describe("credencial del panel", () => {
   test("al imprimir la pieza mide 85 por 55 milímetros", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(1)}/credencial`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByTestId("pieza-credencial-frente").first()).toBeVisible();
 
     await page.emulateMedia({ media: "print" });
@@ -71,8 +76,7 @@ test.describe("credencial del panel", () => {
     await ingresarComo(context, "secretaria");
     // Solo lectura: este legajo de la API simulada arranca sin credencial y no se muta acá.
     await page.goto(`/panel/legajos/${ID_PROFESIONAL_SIN_CREDENCIAL}/credencial`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByText("Todavía no hay credencial vigente para este legajo."),
     ).toBeVisible();
@@ -86,8 +90,7 @@ test.describe("credencial del panel", () => {
     const legajo = legajoExclusivo(testInfo, 1);
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${legajo}/credencial`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     // Los legajos exclusivos arrancan sin credencial: primero se emite.
     await expect(
       page.getByText("Todavía no hay credencial vigente para este legajo."),
@@ -128,16 +131,14 @@ test.describe("credencial del panel", () => {
   test("tesorería no tiene permiso para la credencial del legajo", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto(`/panel/legajos/${idLegajo(1)}/credencial`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("Sin permiso")).toBeVisible();
   });
 
   test("tesorería tampoco entra a la sección Credenciales", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto("/panel/credenciales");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("Sin permiso")).toBeVisible();
   });
 
@@ -147,8 +148,7 @@ test.describe("credencial del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/credenciales");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1, name: "Credenciales" })).toBeVisible();
     await expect(page.getByText("Habilitados", { exact: true })).toBeVisible();
     await expect(page.getByText("Con credencial")).toBeVisible();
@@ -166,7 +166,7 @@ test.describe("credencial del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(1)}/credencial`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByText("MP-0001")).toBeVisible();
     await revisarAccesibilidad(page);
   });
@@ -179,8 +179,7 @@ test.describe("mi credencial", () => {
   }) => {
     await ingresarComo(context, "profesional");
     await page.goto("/profesional/mi-credencial");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mi credencial");
     await expect(page.getByText("MP-0001")).toBeVisible();
     await expect(page.getByText(/EMISIÓN/)).toBeVisible();
@@ -207,8 +206,7 @@ test.describe("mi credencial", () => {
   test("una cuenta sin legajo ve el aviso de cuenta no vinculada", async ({ page, context }) => {
     await ingresarComo(context, "profesional-sin-legajo");
     await page.goto("/profesional/mi-credencial");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText(/Su cuenta todavía no está vinculada a un legajo/)).toBeVisible();
     await expect(page.getByText(/Avísele a secretaría/)).toBeVisible();
   });
@@ -216,7 +214,7 @@ test.describe("mi credencial", () => {
   test("sin violaciones de accesibilidad serias en mi credencial", async ({ page, context }) => {
     await ingresarComo(context, "profesional");
     await page.goto("/profesional/mi-credencial");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByText("MP-0001")).toBeVisible();
     await revisarAccesibilidad(page);
   });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ingresarComo, revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // Inicio del panel como tablero: la API simulada devuelve `/v1/estadisticas` con
 // las mismas compuertas por rol que el backend (cada bloque llega null sin el
@@ -18,8 +18,7 @@ test.describe("inicio del panel", () => {
   test("presidencia ve indicadores, gráficos y actividad", async ({ page, context }) => {
     await ingresarComo(context, "presidencia");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1, name: "Panel del Colegio" })).toBeVisible();
     await expect(
       page.getByText(/Espacio de trabajo de Colegio de Podólogos de la Provincia de Jujuy/),
@@ -57,8 +56,7 @@ test.describe("inicio del panel", () => {
   test("secretaria no ve el bloque de actividad", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(encabezado(page, "Estado de la matrícula")).toBeVisible();
     await expect(encabezado(page, "Usuarios de la institución")).toBeVisible();
     await expect(encabezado(page, "Actividad de los últimos 30 días")).toHaveCount(0);
@@ -68,8 +66,7 @@ test.describe("inicio del panel", () => {
   test("tesorería ve solo legajos y documentación", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     // Indicadores: matriculados, habilitados y documentación pendiente; sin actividades.
     const indicadores = page.getByRole("list", { name: "Indicadores principales" });
     await expect(indicadores.getByRole("link", { name: /Matriculados/ })).toBeVisible();
@@ -93,8 +90,7 @@ test.describe("inicio del panel", () => {
   }) => {
     await ingresarComo(context, "administrador-institucion");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(encabezado(page, "Usuarios de la institución")).toBeVisible();
     await expect(encabezado(page, "Actividad de los últimos 30 días")).toBeVisible();
     await expect(encabezado(page, "Estado de la matrícula")).toHaveCount(0);
@@ -104,7 +100,7 @@ test.describe("inicio del panel", () => {
   test("la página no tiene violaciones serias de accesibilidad", async ({ page, context }) => {
     await ingresarComo(context, "presidencia");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(encabezado(page, "Actividad de los últimos 30 días")).toBeVisible();
     await revisarAccesibilidad(page);
   });

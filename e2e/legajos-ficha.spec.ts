@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { idLegajo, ingresarComo, legajoExclusivo, revisarAccesibilidad } from "./ayudantes";
+import {
+  esperarCarga,
+  idLegajo,
+  ingresarComo,
+  legajoExclusivo,
+  revisarAccesibilidad,
+} from "./ayudantes";
 import { ID_PROFESIONAL_CON_ERROR } from "./api-simulada/datos.mjs";
 
 test.describe("ficha de legajo", () => {
@@ -9,8 +15,7 @@ test.describe("ficha de legajo", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1, name: "Ana Ejemplo" })).toBeVisible();
     await expect(page.getByText("MP-0001").first()).toBeVisible();
     await expect(page.getByText("Habilitado").first()).toBeVisible();
@@ -57,8 +62,7 @@ test.describe("ficha de legajo", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     // Índice interno: las anclas saltan a cada sección de la ficha.
     const indice = page.getByRole("navigation", { name: "Secciones de la ficha" });
     await expect(indice.getByRole("link", { name: "Documentación" })).toBeVisible();
@@ -87,8 +91,7 @@ test.describe("ficha de legajo", () => {
   }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByRole("heading", { level: 2, name: "Archivos del legajo" }),
     ).toBeVisible();
@@ -99,8 +102,7 @@ test.describe("ficha de legajo", () => {
   test("presidencia también ve los datos personales", async ({ page, context }) => {
     await ingresarComo(context, "presidencia");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("Datos personales", { exact: true })).toBeVisible();
     await expect(page.getByText("00.000.001")).toBeVisible();
   });
@@ -111,8 +113,7 @@ test.describe("ficha de legajo", () => {
   }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1, name: "Ana Ejemplo" })).toBeVisible();
     await expect(page.getByText("Datos personales", { exact: true })).toHaveCount(0);
     const html = await page.content();
@@ -126,8 +127,7 @@ test.describe("ficha de legajo", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${ID_PROFESIONAL_CON_ERROR}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByText(
         "No pudimos cargar la ficha del legajo. Revise su conexión e intente de nuevo.",
@@ -139,8 +139,7 @@ test.describe("ficha de legajo", () => {
   test("un legajo inexistente muestra el vacío con enlace de vuelta", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(999)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("No encontramos ese legajo")).toBeVisible();
     await expect(page.getByRole("link", { name: "Volver a legajos" })).toBeVisible();
   });
@@ -151,8 +150,7 @@ test.describe("ficha de legajo", () => {
   }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1, name: "Ana Ejemplo" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Cambiar habilitación" })).toHaveCount(0);
   });
@@ -164,8 +162,7 @@ test.describe("ficha de legajo", () => {
     await ingresarComo(context, "secretaria");
     const id = legajoExclusivo(testInfo, 0);
     await page.goto(`/panel/legajos/${id}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const insignia = page.getByRole("heading", { level: 1 }).locator("..").locator("span").first();
     const estadoInicial = await insignia.textContent();
 
@@ -190,7 +187,7 @@ test.describe("ficha de legajo", () => {
   test("no tiene violaciones de accesibilidad serias", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
   });
 });

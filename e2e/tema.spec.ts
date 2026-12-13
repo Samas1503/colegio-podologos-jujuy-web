@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, revisarAccesibilidad } from "./ayudantes";
 
 test.describe("tema de colores", () => {
   test("se elige desde el pie, se aplica al instante y queda guardado", async ({ page }) => {
@@ -33,7 +33,7 @@ test.describe("tema de colores", () => {
 
   test("el selector abierto no tiene violaciones de accesibilidad serias", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     const disparador = page.getByRole("button", { name: /Tema:/ });
     await disparador.scrollIntoViewIfNeeded();
     await disparador.click();

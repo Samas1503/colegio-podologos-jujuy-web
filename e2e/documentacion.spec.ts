@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { idLegajo, ingresarComo, revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, idLegajo, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // «Documentación pendiente» ya no es una sección del menú: es una vista de Legajos
 // (`/panel/legajos?vista=documentacion`). `/panel/documentacion` redirige acá.
@@ -12,8 +12,7 @@ test.describe("documentación pendiente", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Documentación pendiente" }),
     ).toBeVisible();
@@ -43,8 +42,7 @@ test.describe("documentación pendiente", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/documentacion?anio=2026&estadoHabilitacion=no_habilitado");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page).toHaveURL(/\/panel\/legajos\?vista=documentacion/);
     expect(page.url()).toContain("anio=2026");
     expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
@@ -59,8 +57,7 @@ test.describe("documentación pendiente", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/legajos");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const tarjeta = page.getByRole("link", { name: /Documentación pendiente/ });
     await expect(tarjeta).toBeVisible();
     await expect(tarjeta.getByText(/\d+ legajos en \d{4}/)).toBeVisible();
@@ -78,8 +75,7 @@ test.describe("documentación pendiente", () => {
   test("tesorería también puede ver la vista", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Documentación pendiente" }),
     ).toBeVisible();
@@ -89,12 +85,10 @@ test.describe("documentación pendiente", () => {
   test("el filtro de estado queda en la URL junto a la vista", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await page.getByLabel("Estado de habilitación").selectOption("no_habilitado");
     await page.getByRole("button", { name: "Filtrar" }).click();
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     expect(page.url()).toContain("vista=documentacion");
     expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
     await expect(page.getByText(/profesionales con documentación pendiente/)).toBeVisible();
@@ -103,12 +97,10 @@ test.describe("documentación pendiente", () => {
   test("el año elegido queda en la URL", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await page.getByLabel("Año").selectOption("2026");
     await page.getByRole("button", { name: "Filtrar" }).click();
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     expect(page.url()).toContain("vista=documentacion");
     expect(page.url()).toContain("anio=2026");
   });
@@ -116,8 +108,7 @@ test.describe("documentación pendiente", () => {
   test("el nombre enlaza a la sección de documentación del legajo", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const enlace = page
       .locator(`a[href="/panel/legajos/${idLegajo(2)}#documentacion"]`)
       .filter({ visible: true });
@@ -137,8 +128,7 @@ test.describe("documentación pendiente", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const ayuda = page.getByRole("region", {
       name: "Documentación que pide el Colegio",
     });
@@ -150,16 +140,14 @@ test.describe("documentación pendiente", () => {
   test("profesional ve el aviso de sin permiso", async ({ page, context }) => {
     await ingresarComo(context, "profesional");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText(/No tiene permiso/)).toBeVisible();
   });
 
   test("sin violaciones de accesibilidad serias", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
   });
 });

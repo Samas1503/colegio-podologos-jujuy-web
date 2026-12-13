@@ -1,14 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { TOKEN_HABILITADO, TOKEN_LIMITE, TOKEN_NO_HABILITADO } from "./api-simulada/datos.mjs";
-import { URL_API_SIMULADA, revisarAccesibilidad } from "./ayudantes";
+import { URL_API_SIMULADA, esperarCarga, revisarAccesibilidad } from "./ayudantes";
 
 // Verificación pública del QR: sin sesión, la consulta sale del navegador directo a la API (P-42).
 
 test.describe("verificación pública del QR", () => {
   test("un token habilitado muestra los cuatro campos y el sello", async ({ page }) => {
     await page.goto(`/verificar/${TOKEN_HABILITADO}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Verificación de matrícula");
     await expect(page.getByText("Habilitado", { exact: true })).toBeVisible();
     await expect(page.getByText("Ana Ejemplo")).toBeVisible();
@@ -22,16 +21,14 @@ test.describe("verificación pública del QR", () => {
 
   test("un token no habilitado muestra el sello correspondiente", async ({ page }) => {
     await page.goto(`/verificar/${TOKEN_NO_HABILITADO}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("No habilitado", { exact: true })).toBeVisible();
   });
 
   test("un token desconocido con formato válido informa credencial no válida", async ({ page }) => {
     const desconocido = "z".repeat(43);
     await page.goto(`/verificar/${desconocido}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText(/no es válida/)).toBeVisible();
   });
 
@@ -42,8 +39,7 @@ test.describe("verificación pública del QR", () => {
     });
 
     await page.goto("/verificar/0000");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText(/no es válida/)).toBeVisible();
     expect(pedidos).toEqual([]);
   });
@@ -52,8 +48,7 @@ test.describe("verificación pública del QR", () => {
     page,
   }) => {
     await page.goto(`/verificar/${TOKEN_LIMITE}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText(/demasiadas consultas seguidas/i)).toBeVisible();
     await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
   });
@@ -102,8 +97,7 @@ test.describe("verificación pública del QR", () => {
 
   test("la página no muestra otros datos personales", async ({ page }) => {
     await page.goto(`/verificar/${TOKEN_HABILITADO}`);
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     // innerText: solo lo visible en pantalla; los scripts del flight de Next no son contenido.
     const contenido = await page.locator("body").innerText();
     expect(contenido).not.toContain("DNI");
@@ -126,14 +120,14 @@ test.describe("verificación pública del QR", () => {
 
   test("sin violaciones de accesibilidad serias con credencial habilitada", async ({ page }) => {
     await page.goto(`/verificar/${TOKEN_HABILITADO}`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByText("Habilitado", { exact: true })).toBeVisible();
     await revisarAccesibilidad(page);
   });
 
   test("sin violaciones de accesibilidad serias con credencial no válida", async ({ page }) => {
     await page.goto("/verificar/0000");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByText(/no es válida/)).toBeVisible();
     await revisarAccesibilidad(page);
   });

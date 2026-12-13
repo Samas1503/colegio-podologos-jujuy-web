@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, revisarAccesibilidad } from "./ayudantes";
 
 test.describe("portada pública", () => {
   test("presenta al Colegio y navega al padrón y a la verificación", async ({ page }) => {
@@ -27,15 +27,14 @@ test.describe("portada pública", () => {
 
   test("no tiene violaciones de accesibilidad serias", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
   });
 
   test("en 360 px de ancho no hay scroll horizontal", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const medidas = await page.evaluate(() => ({
       total: document.documentElement.scrollWidth,
       visible: document.documentElement.clientWidth,

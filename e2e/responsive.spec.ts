@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { idLegajo, ingresarComo, type UsuarioDePrueba } from "./ayudantes";
+import { esperarCarga, idLegajo, ingresarComo, type UsuarioDePrueba } from "./ayudantes";
 
 // Chequeos responsive en 360, 768 y 1280 px de ancho: sin scroll horizontal y con los
 // botones visibles de al menos 44 px de alto (objetivo táctil WCAG 2.2, AA). Mismas rutas
@@ -55,8 +55,7 @@ test.describe("responsive", () => {
           await ingresarComo(context, usuario);
         }
         await page.goto(ruta);
-        await page.waitForLoadState("networkidle");
-
+        await esperarCarga(page);
         const scroll = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth,

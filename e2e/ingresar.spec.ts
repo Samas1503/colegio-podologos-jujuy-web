@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ingresarComo, revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // Flujo de ingreso del modo desarrollo: selector de usuario de prueba, cookie y volver seguro.
 // La API simulada acepta POST /v1/auth/dev/sesion y devuelve tokens `simulado.<clave>`.
@@ -34,8 +34,7 @@ test.describe("ingreso local", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const abrirMenu = page.getByRole("button", { name: "Abrir menú" });
     if (await abrirMenu.isVisible()) await abrirMenu.click();
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
@@ -57,7 +56,7 @@ test.describe("ingreso local", () => {
 
   test("la pantalla de ingreso no tiene violaciones serias de accesibilidad", async ({ page }) => {
     await page.goto("/ingresar");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
   });
 });

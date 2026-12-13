@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ingresarComo, revisarAccesibilidad } from "./ayudantes";
+import { esperarCarga, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 import { USUARIOS } from "./api-simulada/datos.mjs";
 
 /**
@@ -30,8 +30,7 @@ test.describe("administración de usuarios", () => {
     const nombrePendiente = esCelular ? "Registro Pendiente 1" : "Registro Pendiente 3";
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/usuarios");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Usuarios de la institución" }),
     ).toBeVisible();
@@ -52,7 +51,7 @@ test.describe("administración de usuarios", () => {
     await expect(filas.filter({ hasText: nombrePendiente })).toHaveCount(0);
 
     await page.goto("/panel/usuarios?estadoRegistro=validado");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByRole("button", { name: "Asignar rol" })).toHaveCount(0);
   });
 
@@ -65,8 +64,7 @@ test.describe("administración de usuarios", () => {
     const usuarioObjetivo = esCelular ? USUARIOS.presidencia : USUARIOS.secretaria;
     await ingresarComo(context, "administrador-institucion");
     await page.goto("/panel/usuarios?estadoRegistro=validado");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const fila = filaPorUsuario(page, esCelular, usuarioObjetivo.userId);
     await expect(fila).toBeVisible();
 
@@ -99,8 +97,7 @@ test.describe("administración de usuarios", () => {
     const esCelular = testInfo.project.name === "celular";
     await ingresarComo(context, "administrador-institucion");
     await page.goto("/panel/usuarios?estadoRegistro=validado");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const filaPropia = filaPorUsuario(
       page,
       esCelular,
@@ -115,24 +112,21 @@ test.describe("administración de usuarios", () => {
   test("tesorería no tiene permiso para administrar usuarios", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto("/panel/usuarios");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("Sin permiso")).toBeVisible();
   });
 
   test("un profesional queda excluido por la guardia del panel", async ({ page, context }) => {
     await ingresarComo(context, "profesional");
     await page.goto("/panel/usuarios");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("Sin permiso")).toBeVisible();
   });
 
   test("la pantalla no tiene violaciones de accesibilidad serias", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/usuarios");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(
       page.getByRole("heading", { level: 1, name: "Usuarios de la institución" }),
     ).toBeVisible();

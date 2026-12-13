@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ingresarComo } from "./ayudantes";
+import { esperarCarga, ingresarComo } from "./ayudantes";
 
 // Riel lateral de las zonas privadas: estado contraído con tooltips, Drawer en móvil
 // y enlaces de archivo que abren en otra pestaña.
@@ -12,8 +12,7 @@ test.describe("barra lateral en escritorio", () => {
     test.skip(testInfo.project.name !== "escritorio", "solo escritorio");
     await ingresarComo(context, "secretaria");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("navigation", { name: "Panel del Colegio" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Inicio del panel" })).toHaveAttribute(
       "aria-current",
@@ -50,8 +49,7 @@ test.describe("barra lateral en celular", () => {
     test.skip(testInfo.project.name !== "celular", "solo celular");
     await ingresarComo(context, "secretaria");
     await page.goto("/panel");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await page.getByRole("button", { name: "Abrir menú" }).click();
     const cajon = page.getByRole("dialog");
     await expect(cajon).toBeVisible();
@@ -67,8 +65,7 @@ test.describe("enlaces de archivo", () => {
     test.skip(testInfo.project.name !== "escritorio", "solo escritorio");
     await ingresarComo(context, "profesional");
     await page.goto("/profesional");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     const requisitos = page.getByRole("link", { name: /Requisitos 2026 \(PDF\)/ });
     await expect(requisitos).toHaveAttribute(
       "href",

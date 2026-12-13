@@ -1,5 +1,11 @@
 import { test } from "@playwright/test";
-import { idLegajo, ingresarComo, revisarAccesibilidad, type UsuarioDePrueba } from "./ayudantes";
+import {
+  esperarCarga,
+  idLegajo,
+  ingresarComo,
+  revisarAccesibilidad,
+  type UsuarioDePrueba,
+} from "./ayudantes";
 
 // Barrido de accesibilidad (axe, WCAG 2.2 AA sin violaciones serias ni críticas) en las rutas
 // públicas y en las principales privadas con un rol permitido. Corre en los tres proyectos
@@ -54,7 +60,7 @@ test.describe("accesibilidad", () => {
         await ingresarComo(context, usuario);
       }
       await page.goto(ruta);
-      await page.waitForLoadState("networkidle");
+      await esperarCarga(page);
       await revisarAccesibilidad(page);
     });
   }

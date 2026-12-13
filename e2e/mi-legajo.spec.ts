@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudantes";
+import { URL_API_SIMULADA, esperarCarga, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // «Mi legajo» del profesional: solo lectura, con estado de cuenta no vinculada.
 
@@ -21,8 +21,7 @@ test.describe("mi legajo", () => {
     const legajo = await respuesta.json();
 
     await page.goto("/profesional/mi-legajo");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mi legajo");
     await expect(page.getByText("Ana Ejemplo")).toBeVisible();
     await expect(page.getByText("MP-0001").first()).toBeVisible();
@@ -53,23 +52,21 @@ test.describe("mi legajo", () => {
   test("una cuenta sin legajo ve el aviso de cuenta no vinculada", async ({ page, context }) => {
     await ingresarComo(context, "profesional-sin-legajo");
     await page.goto("/profesional/mi-legajo");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText(/Su cuenta todavía no está vinculada a un legajo/)).toBeVisible();
   });
 
   test("secretaría no entra a la zona del profesional", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/profesional/mi-legajo");
-    await page.waitForLoadState("networkidle");
-
+    await esperarCarga(page);
     await expect(page.getByText("Sin permiso")).toBeVisible();
   });
 
   test("sin violaciones de accesibilidad serias", async ({ page, context }) => {
     await ingresarComo(context, "profesional");
     await page.goto("/profesional/mi-legajo");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByText("MP-0001").first()).toBeVisible();
     await revisarAccesibilidad(page);
   });
