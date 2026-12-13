@@ -45,6 +45,12 @@ const nextConfig: NextConfig = {
       // segmento, así que `127.0.0.*` cubre cualquier preview loopback sin afectar producción.
       allowedOrigins: esDesarrollo ? ["127.0.0.*"] : [],
     },
+    // En e2e no se valida la navegación instantánea: en `next dev` corre en cada carga de
+    // página, suma renders al servidor y en CI hace que las esperas de carga venzan.
+    // Ninguna ruta exporta `instant`, así que `manual-warning` la apaga solo acá.
+    ...(process.env.NEXT_DIST_DIR === ".next-e2e"
+      ? { instantInsights: { validationLevel: "manual-warning" as const } }
+      : {}),
   },
   cacheComponents: true,
   partialPrefetching: true,
