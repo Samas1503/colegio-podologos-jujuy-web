@@ -24,8 +24,10 @@ test.describe("barra lateral en escritorio", () => {
     const desplegar = page.getByRole("button", { name: "Desplegar barra lateral" });
     await expect(desplegar).toHaveAttribute("aria-expanded", "false");
 
-    const ancho = await page.locator("#barra-lateral").evaluate((el) => el.clientWidth);
-    expect(ancho).toBeLessThanOrEqual(96);
+    // El ancho se anima al contraerse: se espera a que termine la transición.
+    await expect
+      .poll(() => page.locator("#barra-lateral").evaluate((el) => el.clientWidth))
+      .toBeLessThanOrEqual(96);
 
     const legajos = page
       .getByRole("navigation", { name: "Panel del Colegio" })
