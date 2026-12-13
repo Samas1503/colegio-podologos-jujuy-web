@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type TestInfo } from "@playwright/test";
 import { ID_CONTENIDO_AUTORIDAD, ID_CURSO_ABIERTO } from "./api-simulada/datos.mjs";
-import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudantes";
+import { URL_API_SIMULADA, esperarCarga, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
 // Panel de contenidos unificado en «Agenda de eventos» (`/panel/sitio-publico`, etapa 3,
 // H-3.5 a H-3.8 y H-3.11): pestañas por tipo en la URL, alta con vista previa, publicar,
@@ -10,6 +10,13 @@ import { URL_API_SIMULADA, ingresarComo, revisarAccesibilidad } from "./ayudante
 // llevan el nombre del proyecto para que los proyectos en paralelo no choquen entre sí.
 
 test.describe.configure({ mode: "serial" });
+
+// Título único por proyecto, reintento y ejecución: la API simulada es compartida
+// por todos los tests y proyectos, así un reintento o el proyecto vecino no choca
+// con el contenido que este test creó (ni aparece dos veces en el listado).
+function tituloUnico(base: string, testInfo: TestInfo) {
+  return `${base} ${testInfo.project.name} r${testInfo.retry} ${Date.now().toString(36)}`;
+}
 
 // La API simulada se reinicia una sola vez por corrida en el proyecto
 // `preparacion` (ver playwright.config.ts): ningún test la reinicia después, así
@@ -21,7 +28,7 @@ test.describe("sitio público del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     await expect(page.getByRole("heading", { level: 1, name: "Agenda de eventos" })).toBeVisible();
     const pestanas = page.getByRole("navigation", { name: "Tipo de contenido" });
@@ -43,13 +50,13 @@ test.describe("sitio público del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     await page
       .getByRole("navigation", { name: "Tipo de contenido" })
       .getByRole("link", { name: "Legislación" })
       .click();
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page).toHaveURL(/\/panel\/sitio-publico\?tipo=legislacion/, {
       timeout: 20_000,
     });
@@ -66,13 +73,13 @@ test.describe("sitio público del panel", () => {
     context,
     request,
   }, testInfo) => {
-    const titulo = `Curso de prueba ${testInfo.project.name}`;
+    const titulo = tituloUnico("Curso de prueba", testInfo);
     await ingresarComo(context, "secretaria");
 
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await page.getByRole("link", { name: "Nuevo curso" }).click();
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page).toHaveURL(/\/panel\/sitio-publico\/nuevo\?tipo=curso/, {
       timeout: 20_000,
     });
@@ -93,7 +100,7 @@ test.describe("sitio público del panel", () => {
     // «Volver al listado» conserva la pestaña de origen.
     await page.getByRole("link", { name: "Volver al listado" }).click();
     await expect(page).toHaveURL(/\/panel\/sitio-publico\?tipo=curso/, { timeout: 20_000 });
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     const fila = page.getByRole("listitem").filter({ hasText: titulo });
     await expect(fila).toBeVisible();
     await expect(fila.getByText("Borrador")).toBeVisible();
@@ -119,7 +126,7 @@ test.describe("sitio público del panel", () => {
   }, testInfo) => {
     // El curso a despublicar se crea por API con el título del proyecto, así el
     // proyecto paralelo no muta la misma entidad.
-    const titulo = `Curso a despublicar ${testInfo.project.name}`;
+    const titulo = tituloUnico("Curso a despublicar", testInfo);
     const auth = { Authorization: "Bearer simulado.secretaria" };
     const alta = await request.post(`${URL_API_SIMULADA}/v1/contenidos`, {
       headers: auth,
@@ -129,7 +136,7 @@ test.describe("sitio público del panel", () => {
     const creadoId = (await alta.json()).id;
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     const fila = page.getByRole("listitem").filter({ hasText: titulo });
     await expect(fila.getByText("Publicado")).toBeVisible();
@@ -159,7 +166,7 @@ test.describe("sitio público del panel", () => {
   }, testInfo) => {
     // Igual que en despublicar: el curso se crea por API con el título del
     // proyecto para que el proyecto paralelo no toque la misma entidad.
-    const titulo = `Curso a eliminar ${testInfo.project.name}`;
+    const titulo = tituloUnico("Curso a eliminar", testInfo);
     const auth = { Authorization: "Bearer simulado.secretaria" };
     const alta = await request.post(`${URL_API_SIMULADA}/v1/contenidos`, {
       headers: auth,
@@ -168,7 +175,7 @@ test.describe("sitio público del panel", () => {
     expect(alta.ok()).toBe(true);
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     const fila = page.getByRole("listitem").filter({ hasText: titulo });
     await expect(fila).toBeVisible();
@@ -194,9 +201,9 @@ test.describe("sitio público del panel", () => {
   test("rechaza inicio posterior a fin con error visible", async ({ page, context }, testInfo) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico/nuevo?tipo=curso");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
-    await page.getByLabel("Título").fill(`Curso fechas mal ${testInfo.project.name}`);
+    await page.getByLabel("Título").fill(tituloUnico("Curso fechas mal", testInfo));
     await page.getByLabel("Inicio").fill("2026-03-10T18:00");
     await page.getByLabel("Fin").fill("2026-03-10T09:00");
     await page.getByRole("button", { name: "Guardar borrador" }).click();
@@ -209,9 +216,9 @@ test.describe("sitio público del panel", () => {
   test("rechaza cuerpo con etiqueta script", async ({ page, context }, testInfo) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico/nuevo?tipo=curso");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
-    await page.getByLabel("Título").fill(`Curso html malo ${testInfo.project.name}`);
+    await page.getByLabel("Título").fill(tituloUnico("Curso html malo", testInfo));
     await page.getByLabel(/Cuerpo/).fill("Texto <script>alert(1)</script> peligroso.");
     await page.getByRole("button", { name: "Guardar borrador" }).click();
 
@@ -228,12 +235,12 @@ test.describe("sitio público del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/sitio-publico?tipo=autoridad");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     await expect(page.getByText("Comisión directiva")).toBeVisible();
     const fila = page.getByRole("listitem").filter({ hasText: "Comisión directiva" });
     await fila.getByRole("link", { name: "Editar" }).click();
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     await expect(page).toHaveURL(new RegExp(`/panel/sitio-publico/${ID_CONTENIDO_AUTORIDAD}`), {
       timeout: 20_000,
@@ -269,7 +276,7 @@ test.describe("sitio público del panel", () => {
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/sitio-publico/${ID_CURSO_ABIERTO}`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     // La sección «Portada» va después del formulario y solo en cursos y eventos.
     const seccion = page.getByRole("region", { name: "Portada" });
@@ -285,7 +292,7 @@ test.describe("sitio público del panel", () => {
   test("la edición de una autoridad no muestra la sección Portada", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(`/panel/sitio-publico/${ID_CONTENIDO_AUTORIDAD}`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
 
     await expect(page.getByRole("heading", { level: 1, name: "Editar contenido" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Portada" })).toHaveCount(0);
@@ -297,7 +304,7 @@ test.describe("sitio público del panel", () => {
     request,
   }, testInfo) => {
     // Curso propio por proyecto (creado por API): el proyecto vecino no lo muta.
-    const titulo = `Curso con portada ${testInfo.project.name}`;
+    const titulo = tituloUnico("Curso con portada", testInfo);
     const auth = { Authorization: "Bearer simulado.secretaria" };
     const alta = await request.post(`${URL_API_SIMULADA}/v1/contenidos`, {
       headers: auth,
@@ -314,7 +321,7 @@ test.describe("sitio público del panel", () => {
     );
 
     await page.goto(`/panel/sitio-publico/${creadoId}`);
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     const seccion = page.getByRole("region", { name: "Portada" });
     await expect(seccion.getByText("Todavía no tiene portada.")).toBeVisible();
 
@@ -339,7 +346,7 @@ test.describe("sitio público del panel", () => {
 
     // Recargada la página, la sección muestra la portada nueva por el proxy autenticado.
     await page.reload();
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     const imagen = seccion.getByRole("img", { name: "Portada actual" });
     await expect(imagen).toBeVisible({ timeout: 20_000 });
     await expect(imagen).toHaveAttribute("src", new RegExp(`/api/archivos/${archivoId}/contenido`));
@@ -350,7 +357,7 @@ test.describe("sitio público del panel", () => {
     await ingresarComo(context, "tesoreria");
 
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await expect(page.getByText("Sin permiso")).toBeVisible();
   });
 
@@ -358,15 +365,15 @@ test.describe("sitio público del panel", () => {
     await ingresarComo(context, "secretaria");
 
     await page.goto("/panel/sitio-publico");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
 
     await page.goto("/panel/sitio-publico/nuevo?tipo=curso");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
 
     await page.goto("/panel/sitio-publico?tipo=autoridad");
-    await page.waitForLoadState("networkidle");
+    await esperarCarga(page);
     await revisarAccesibilidad(page);
   });
 });
