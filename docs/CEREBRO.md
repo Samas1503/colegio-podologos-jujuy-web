@@ -84,6 +84,17 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-13 — Despliegue del sandbox en Vercel para la demo
+
+El frontend quedó desplegado en `https://colegio-podologos-jujuy.vercel.app` (proyecto Vercel `colegio-podologos-jujuy`, cuenta del usuario) apuntando al backend `https://gestion-profesionales-api.vercel.app` que desplegó la otra sesión sobre Neon cloud. Datos todos ficticios. Decisiones y trampas:
+
+- El proyecto se creó por CLI y quedó con framework «Other» (sitio estático, 404 en todo): se corrigió a Next.js con `vercel project update <nombre> --framework nextjs --yes` y redespliegue.
+- Las variables de producción son `NEXT_PUBLIC_API_BASE_URL` (va horneada en el build, también en el `connect-src` del CSP de next.config), `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_TENANT_SLUG=colegio-podologos-jujuy` y `AUTH_PROVEEDOR=dev`. Cambiarlas exige rebuild.
+- `CORS_ORIGINS` del backend quedó exactamente en la URL del frontend (origen exacto, sin comodines: no cubre previews); tras cambiarla hay que redesplegar el backend (`vercel redeploy <url-produccion> --target production`). Los valores Secret no se pueden leer por CLI (`[SENSITIVE]`).
+- La protección SSO de Vercel (`all_except_custom_domains`) aplica a los alias de deployment pero no a la URL de producción del proyecto, que queda pública.
+- El login del sandbox pide la «Clave del entorno» (ver la entrada de esta fecha sobre el ingreso dev); el valor lo tiene el usuario, no está en el repo.
+- Pendiente de producción real, no de demo: Supabase Auth, dominio propio, protección de previews si se usan, y toda la lista operativa del cerebro del backend (PGlite/auth dev prohibidos en producción).
+
 ### 2026-12-13 — Ingreso dev con clave de entorno para el sandbox desplegado
 
 El backend desplegado en Vercel (sandbox de la demo, datos ficticios) protege el ingreso dev con `DEV_LOGIN_CLAVE` —configurada por la otra sesión— y el frontend bloqueaba el ingreso dev en producción, así que el panel desplegado era inaccesible. Por decisión del usuario, `/ingresar` muestra ahora el campo «Clave del entorno» solo cuando corre en producción (obligatorio, tipo password): la clave la escribe quien presenta la demo y viaja en el cuerpo del login; la validación se repite en la action y en el proveedor, y un 401 se traduce como «La clave del entorno no es correcta» (el backend responde 401 uniforme, pero el usuario se elige de lista, así que un 401 es la clave). El aviso amarillo pasa a «Entorno de demostración» en producción. En desarrollo nada cambia: el campo no aparece y la clave no viaja. Verificado: typecheck, lint, 353/353 unitarios y e2e de ingresar en verde.
