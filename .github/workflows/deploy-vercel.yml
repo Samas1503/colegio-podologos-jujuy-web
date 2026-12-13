@@ -1,0 +1,24 @@
+name: Despliegue en Vercel
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-produccion
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vincular proyecto de Vercel
+        run: |
+          mkdir -p .vercel
+          echo "{\"orgId\":\"${{ secrets.VERCEL_ORG_ID }}\",\"projectId\":\"${{ secrets.VERCEL_PROJECT_ID }}\"}" > .vercel/project.json
+
+      - name: Desplegar a producción
+        run: npx vercel@65.5.0 deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}"
