@@ -46,7 +46,7 @@ export function TarjetaIndicador({
         <span className="cifra text-4xl leading-tight font-bold">
           {typeof valor === "number" ? formatearNumero(valor) : valor}
         </span>
-        <span className="text-lg leading-snug font-bold">{etiqueta}</span>
+        <span className="text-lg leading-snug font-bold hyphens-auto">{etiqueta}</span>
         {detalle ? <span className="text-base opacity-90">{detalle}</span> : null}
       </span>
     </>
