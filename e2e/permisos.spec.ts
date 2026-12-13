@@ -21,10 +21,12 @@ test.describe("matriz de rutas y roles", () => {
           await ingresarComo(context, usuario);
         }
         await page.goto(fila.ruta);
-        await page.waitForLoadState("networkidle");
-
+        // No se espera `networkidle`: en CI el servidor con carga nunca llega a «sin
+        // red» aunque la página ya esté renderizada, y las aserciones ya esperan.
         if (esperado === "ingreso") {
-          await expect(page).toHaveURL(/\/ingresar\?.*volver=/);
+          await expect(page).toHaveURL(/\/ingresar\?.*volver=/, {
+            timeout: 20_000,
+          });
         } else if (esperado === "sin-permiso") {
           // Igual que el h1: tras un redirect el aviso vive en un Suspense que tarda.
           await expect(page.getByText("Sin permiso").first()).toBeVisible({
