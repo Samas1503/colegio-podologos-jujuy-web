@@ -84,6 +84,10 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 
 ## Bitácora de sesiones
 
+### 2026-12-13 — El VERCEL_TOKEN del autodespliegue expira/rota: fix temporal aplicado
+
+El token del CLI copiado como `VERCEL_TOKEN` dejó de ser válido a las ~30 h («The token provided via the --token option is not valid»): dos pushes seguidos no desplegaron. Causa probable: el token del CLI expira y el CLI lo renueva solo con su `refreshToken` — el workflow no puede. Fix aplicado: `vercel whoami` fuerza la renovación y se re-copió el token vigente de `~/.local/share/com.vercel.cli/auth.json` al secret con `gh secret set VERCEL_TOKEN`; rerun del workflow en verde. **Es un parche**: va a volver a romperse. El fix definitivo es un token dedicado creado en el dashboard (`vercel.com/account/tokens`, sin expiración o larga) y actualizar el secret una vez. Si un deploy automático falla con «token not valid», repetir el parche.
+
 ### 2026-12-13 — CI de `dev` en verde (formato y e2e)
 
 Prettier en 13 archivos. Los timeouts de la e2e en CI venían de `next dev` en frío y cargado: compilación por ruta, validación de navegación instantánea en cada carga y `networkidle`, que no llegaba nunca. Arreglo: validación apagada solo en e2e, `esperarCarga` (espera la hidratación marcada por `MarcaHidratacion`) en lugar de `networkidle`, precompilación de todas las rutas en `preparacion` y títulos únicos por reintento en el panel de contenidos. Pendiente: evaluar correr la e2e contra `next build && next start` (requiere resolver el ingreso dev en producción).
