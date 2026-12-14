@@ -1,6 +1,6 @@
 # Etapa 4 (anexo A) — Mapa corporal interactivo y afecciones codificadas
 
-Estado: spec, sin implementar. Fecha: 2026-12-08. Actualizado el 2026-12-08: el mapa pasa de siluetas SVG 2D a un **modelo 3D interactivo**, según el prototipo aprobado por el usuario ([prototipo 3D en Netlify](https://colegio-podologos-prototipo-mapa.netlify.app)).
+Estado: spec, sin implementar. Fecha: 2026-12-08. Actualizado el 2026-12-08: el mapa pasa de siluetas SVG 2D a un **modelo 3D interactivo**, según el prototipo aprobado por el usuario ([prototipo 3D en Netlify](https://colegio-podologos-prototipo-mapa.netlify.app)). Actualizado el 2026-12-14: el render del simulador consume la capa consolidada de marcas CIE-10 con diagnósticos codificados, según la reunión del 2026-12-13 con el Colegio (ver la sección 16, que manda sobre lo anterior donde difiere).
 
 Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
 
@@ -445,3 +445,126 @@ Accesibilidad objetivo: WCAG 2.2 AA (1.1.1, 1.3.1, 1.4.1, 1.4.3, 1.4.4, 1.4.10, 
 | T-4A.F10 | Modelo 3D de mano y zonas de mano (ya en el prototipo)                                                                                         | Bloqueada por PA-4A.2                                                               |
 | T-4A.F11 | Ajustes del modelo 3D según la revisión de la podóloga                                                                                         | PA-4A.11 respondida                                                                 |
 | T-4A.F12 | Composición visual: halo, `FlotanteEnVivo`, `SelectorRegion` y tarjetas de categoría con la paleta del Colegio                                 | Revisión visual en tres viewports; contraste verificado                             |
+
+## 16. Actualización 2026-12-14 — simulador 3D con marcas codificadas consolidadas
+
+Fuente: requerimiento 10 de la [reunión del 2026-12-13 con el Colegio](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/referencias/reunion-2026-12-13.md) y las «Actualización 2026-12-14» de la [spec del backend, etapa 4](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-historia-clinica.md) y del [anexo A del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md). Es especificación, no implementación. **Donde una sección anterior difiere, manda esta actualización.** Lo que no cambia sigue igual: el motor three.js, las zonas del catálogo, los marcadores con forma y sigla, el canal en vivo, el teclado y el respaldo por lista.
+
+La reunión pidió un **simulador 3D del pie que marque posibles afecciones con su código** (el ejemplo dado fue `L60.0`, uña encarnada). Respecto de la ficha gráfica de zonas y del mapa de afecciones ya especificados, esto cambia qué se pinta y de dónde sale:
+
+1. **Capa consolidada de marcas CIE-10.** Hasta aquí el mapa pintaba solo las afecciones registradas por este anexo (`listAfecciones`). Desde esta actualización el render consume además `GET /v1/historias-clinicas/{historiaId}/mapa-3d/marcas` (`listMarcasMapa3d`, DTO `MarcaMapa3d`), que devuelve en una sola lectura las **afecciones vigentes** (`origen: "afeccion"`) y los **diagnósticos CIE-10 materializados de encuentros cerrados** (`origen: "diagnostico"`), con `zonaCodigo` y `lateralidad` cuando los informó el profesional. El modelo 3D, las zonas, la lateralidad y el dedo no cambian: `PIE-UNA-n`, `PIE-DEDO-n` y `PIE-CABEZA-MT-n` identifican el dedo 1 a 5 y la lateralidad elige la malla izquierda o derecha, según RN-4A.25 del backend.
+2. **Código siempre visible junto al nombre.** Toda marca —en el marcador 3D, en el panel, en la lista equivalente y en la línea de tiempo— muestra el código CIE-10 junto al título del catálogo: por ejemplo «L60.0 · Ingrowing nail». El título en español solo se muestra cuando `tituloEsVerificado` es true; si no, se usa el título oficial de la OMS como respaldo (RN-4A.1). Las descripciones clínicas redactadas quedan bloqueadas por PA-4.12 del backend: la interfaz no inventa textos de afecciones.
+3. **El código interno del Colegio es una capa separada.** La capa CIE-10 es de uso general para el profesional. Las marcas del código interno del Colegio ([anexo C](etapa-4-anexo-c-codigo-interno-afecciones.md)) se superponen como **capa separada, solo para profesionales habilitados** con `afeccion_interna.leer`, y **nunca** para el paciente ni el público. No se mezclan contratos: la capa CIE-10 sale de `listMarcasMapa3d` y la interna de `GET /v1/historias-clinicas/{historiaId}/afecciones-internas`; no existe equivalencia automática entre ambos códigos y la interfaz no la infiere.
+4. **Impacto en el resto del cuerpo: dependencia futura.** Visualizar cómo una afección del pie impacta en el resto del cuerpo pertenece a la etapa 8 (simulador 3D ampliado). Este anexo solo registra esa dependencia: no se detalla aquí, no se infieren cadenas musculares, articulares ni posturales, y el modelo sigue limitado a las zonas vigentes del catálogo.
+
+### 16.1 Historias de usuario nuevas
+
+#### H-4A.12 — ver un diagnóstico codificado sobre el modelo 3D
+
+Trazabilidad: CA-4A.6 (2026-12-14). Pantalla o pieza: `MapaCorporal3D` en `/profesional/mis-pacientes/[historiaId]`.
+
+- **Dado** una historia propia con un encuentro cerrado que materializó el diagnóstico ficticio `L60.0` en `PIE-UNA-1` derecho y una afección vigente `B35.1` en la misma zona
+- **Cuando** el profesional abre la pestaña «Mapa de afecciones» y elige `getByRole('tab', { name: 'Pie derecho' })`.
+- **Y** la API simulada responde 200 en `GET /v1/historias-clinicas/{historiaId}/mapa-3d/marcas` (`listMarcasMapa3d`) con una página que trae ambas marcas: `{ origen: 'diagnostico', codigo: 'L60.0', tituloOms: 'Ingrowing nail', zonaCodigo: 'PIE-UNA-1', lateralidad: 'derecho', severidad: null, encuentroId: '<uuid>', registradoEn: '<fecha-hora>' }` y `{ origen: 'afeccion', codigo: 'B35.1', zonaCodigo: 'PIE-UNA-1', lateralidad: 'derecho', severidad: 'moderada' }`.
+- **Entonces** el modelo 3D muestra las marcas en la uña del dedo 1 del pie derecho con la forma y sigla de su categoría, el código visible junto al nombre en la etiqueta o el panel, y el nombre accesible incluye código y origen: «Ingrowing nail L60.0, diagnóstico. Uña del dedo 1, pie derecho».
+- Test e2e: `e2e/etapa-4a/marcas-consolidadas.spec.ts › «dibuja el diagnóstico L60.0 sobre la uña del dedo 1»`.
+
+#### H-4A.13 — un diagnóstico sin ubicación nunca se dibuja por inferencia
+
+Trazabilidad: CA-4A.7 (2026-12-14). Pantalla o pieza: `MapaCorporal3D`, `ListaSinUbicacion`.
+
+- **Dado** una historia propia con un diagnóstico `M25.5` materializado sin zona ni lateralidad
+- **Cuando** el profesional abre el mapa.
+- **Y** la API simulada responde 200 en `listMarcasMapa3d` con `{ origen: 'diagnostico', codigo: 'M25.5', tituloOms: 'Pain in joint', zonaCodigo: null, lateralidad: null }`.
+- **Entonces** ninguna parte del modelo se marca, el diagnóstico aparece en la lista «Sin ubicación en el mapa» con código y título («M25.5 · Pain in joint»), y la lista equivalente lo incluye igual que la vista 3D, sin inventar dedo, pie ni lateralidad.
+- Test e2e: `e2e/etapa-4a/marcas-consolidadas.spec.ts › «lista el diagnóstico sin ubicación sin dibujarlo»`.
+
+#### H-4A.14 — el diagnóstico es de solo lectura en el mapa y la afección sigue accionable
+
+Trazabilidad: CA-4A.6 (2026-12-14). Pantalla o pieza: `PanelAfeccion`, `MarcadorAfeccion3D`.
+
+- **Dado** una historia con una marca de origen `diagnostico` y una de origen `afeccion` visibles
+- **Cuando** el profesional abre el panel del diagnóstico tocando su marcador con `getByRole('button', { name: /Ingrowing nail L60.0/ })` y después el de la afección con `getByRole('button', { name: /Tinea unguium B35.1/ })`.
+- **Y** la API simulada responde 200 en `listMarcasMapa3d` y `getAfeccion` según corresponda.
+- **Entonces** el panel del diagnóstico se abre en solo lectura —código, título, zona, lateralidad y referencia a su encuentro, sin nota clínica— y **no** ofrece «Marcar como resuelta», «Actualizar» ni «Anular», porque el diagnóstico pertenece al encuentro cerrado e inmutable; el panel de la afección sigue ofreciendo resolver, actualizar y anular como antes.
+- Test e2e: `e2e/etapa-4a/marcas-consolidadas.spec.ts › «el diagnóstico no se resuelve ni se anula desde el mapa»`.
+
+#### H-4A.15 — la capa consolidada se actualiza tras el cierre del encuentro
+
+Trazabilidad: CA-4A.3 y CA-4A.6 (2026-12-14). Pantalla o pieza: `useAfeccionesEnVivo` y el refresco de marcas.
+
+- **Dado** el mapa abierto sobre una historia propia con el stream activo
+- **Cuando** el profesional cierra un encuentro que materializa el diagnóstico ficticio `L60.0` ubicado y la interfaz vuelve a pedir `GET /v1/historias-clinicas/{historiaId}/mapa-3d/marcas` (`listMarcasMapa3d`).
+- **Y** la API simulada responde 200 con la marca nueva de origen `diagnostico`.
+- **Entonces** el marcador aparece sin recargar la página y sin mover el foco, se anuncia con `aria-live="polite"` «Se agregó el diagnóstico L60.0 en uña del dedo 1, pie derecho», y el registro en tiempo real muestra el cambio con su origen en texto; si la lectura falla, el mapa conserva las marcas anteriores y muestra el aviso de reintento sin vaciar el modelo.
+- Test e2e: `e2e/etapa-4a/marcas-consolidadas.spec.ts › «refleja el diagnóstico después del cierre sin recargar»`.
+
+#### H-4A.16 — la capa del código interno no se mezcla ni aparece sin permiso
+
+Trazabilidad: CA-4A.7 (2026-12-14). Pantalla o pieza: `MapaCorporal3D`, capa interna del [anexo C](etapa-4-anexo-c-codigo-interno-afecciones.md).
+
+- **Dado** una historia propia con una marca interna activa del código 13 y una marca CIE-10
+- **Cuando** el profesional habilitado abre el mapa.
+- **Y** la API simulada responde 200 en `listMarcasMapa3d` solo con la marca CIE-10 (nunca un campo `codigoInterno` ni `iconoClave`) y 200 en `GET /v1/historias-clinicas/{historiaId}/afecciones-internas` con la marca interna, solo si el profesional tiene `afeccion_interna.leer`.
+- **Entonces** las capas se dibujan separadas y distinguibles, el conmutador de la capa interna no existe para quien no tiene el permiso, ninguna equivalencia entre códigos se muestra ni se infiere, y el paciente o el público nunca acceden a ninguna de estas pantallas.
+- Test e2e: `e2e/etapa-4a/capas.spec.ts › «la capa interna es separada y solo con permiso»`.
+
+### 16.2 Reglas de negocio visibles nuevas
+
+- **RN-4A.10.** El render del modelo consume la capa consolidada `listMarcasMapa3d` recorriendo todas las páginas hasta agotar `siguienteCursor`; las afecciones detalladas siguen saliendo de `listAfecciones` para el panel y las acciones, porque la capa consolidada es solo para pintar y no trae notas ni historial.
+- **RN-4A.11.** El código CIE-10 va siempre visible junto al título en marcador, etiqueta, panel, lista equivalente y línea de tiempo. Nunca se muestra el título sin el código ni el código sin título.
+- **RN-4A.12.** Las marcas de origen `diagnostico` son de solo lectura en el mapa: no ofrecen resolver, actualizar ni anular, no muestran nota clínica (la capa no la trae) y referencian su encuentro. Las correcciones de un diagnóstico ocurren en la historia clínica según sus propias reglas, nunca desde el mapa.
+- **RN-4A.13.** Sin inferencia anatómica: una marca con `zonaCodigo: null` no se dibuja y se lista en «Sin ubicación en el mapa» con código y título. La interfaz nunca supone dedo, zona ni lateralidad a partir del código.
+- **RN-4A.14.** Si una afección y un diagnóstico coinciden exactamente en código, zona y lateralidad, la interfaz puede agruparlos en un solo punto visual para no superponer marcadores, pero el panel y la lista conservan los dos orígenes por separado: el backend no deduplica clínicamente y la interfaz tampoco.
+- **RN-4A.15.** La capa del código interno es separada, solo se pide si el profesional tiene `afeccion_interna.leer` y nunca se mezcla con la capa CIE-10 ni aparece para el paciente o el público. Sin equivalencias automáticas ni visuales entre códigos.
+- **RN-4A.16.** La capa consolidada se vuelve a pedir tras un delta relevante del stream de afecciones y tras el cierre de un encuentro; no existe un stream nuevo para diagnósticos y la aparición de diagnósticos no promete el plazo de menos de 5 segundos de CA-4A.3, que sigue limitado a afecciones.
+- **RN-4A.17.** El origen de cada marca se comunica en texto —«Afección registrada» o «Diagnóstico del encuentro»— en el panel, la lista y el nombre accesible; nunca solo por forma, color o animación.
+
+### 16.3 Pantalla del mapa: cambios de esta actualización
+
+La ficha «Mapa corporal de la historia» de la sección 6 queda así en lo que cambia:
+
+- **Datos:** se suma `GET /v1/historias-clinicas/{historiaId}/mapa-3d/marcas` (`listMarcasMapa3d`, DTO `MarcaMapa3d { origen, origenId, sistema, codigo, grupo, tituloOms, tituloEs|null, tituloEsVerificado, versionCatalogo, zonaCodigo|null, lateralidad|null, severidad|null, encuentroId|null, entradaId|null, registradoEn }`, orden `registradoEn` descendente y paginación `limite`/`cursor`; filtros `origen=afeccion|diagnostico` repetible y `encuentroId` opcional, con `422 REFERENCIA_INVALIDA` si el encuentro no pertenece a la historia; errores uniformes 401/403/404). Propuesto en la spec del backend, anexo A; hoy v1.yaml no existe.
+- **Componentes nuevos:** `ListaSinUbicacion` (marcas con `zonaCodigo: null`), filtro «Origen» (`Todas`, `Afecciones`, `Diagnósticos`) junto a `FiltroCodigos`, y variante de solo lectura de `PanelAfeccion` para diagnósticos. Los marcadores existentes no cambian de forma ni de sistema de siglas: el origen se agrega en texto, no como color nuevo.
+- **Estados:**
+  - Vacío actualizado: «Todavía no hay afecciones ni diagnósticos ubicados. Toque una zona del pie para registrar la primera afección.»; si solo hay marcas sin ubicación, la lista «Sin ubicación en el mapa» se muestra igualmente.
+  - Error de la capa consolidada: «No pudimos cargar las marcas del mapa. Revise su conexión e intente de nuevo.» con `getByRole('button', { name: 'Reintentar' })`; las marcas ya cargadas se conservan y el modelo no se vacía.
+  - El resto de los estados (cargando del modelo 3D, sin WebGL, sin permiso, en vivo) no cambia.
+- **Leyenda y filtro:** la leyenda sigue agrupando por categoría de código; el filtro «Origen» atenúa con patrón las marcas del origen no elegido, igual que el filtro por código, y la lista equivalente se reduce igual.
+
+### 16.4 Accesibilidad de la actualización
+
+- El nombre accesible de cada marcador incluye título, código, origen, severidad cuando existe, zona y lado: «Ingrowing nail L60.0, diagnóstico. Uña del dedo 1, pie derecho» / «Tinea unguium B35.1, afección registrada, moderada. Uña del dedo 1, pie derecho».
+- **La alternativa por lista nunca es opcional:** la lista equivalente muestra las mismas marcas consolidadas que el modelo 3D —afecciones, diagnósticos y la sección «Sin ubicación en el mapa»— con código, título, origen, zona, lado, severidad cuando existe y fecha; cada ítem de diagnóstico abre el mismo panel de solo lectura. Quien no usa el 3D (por teclado, lector de pantalla o falta de WebGL) accede a la misma información y a las mismas acciones disponibles.
+- La interacción por touch no cambia: las marcas de diagnóstico se abren tocando su marcador o eligiendo la zona con «Ir a zona», con los mismos objetivos táctiles mínimos ya especificados.
+- Los anuncios `aria-live` de marcas nuevas incluyen código y origen («Se agregó el diagnóstico L60.0 en uña del dedo 1, pie derecho») y se agrupan como el resto de los cambios en vivo; el foco nunca se mueve por una marca remota.
+- La agrupación visual de RN-4A.14 nunca esconde un origen para el lector de pantalla: el punto agrupado se nombra con ambos («2 marcas: diagnóstico y afección. Uña del dedo 1, pie derecho»).
+
+### 16.5 Endpoints del backend consumidos en esta actualización
+
+Propuesto en la spec del backend, anexo A (2026-12-14); hoy v1.yaml no lo tiene. `Cache-Control: no-store`.
+
+| Método | Ruta                                                      | operationId                         | Uso en el frontend                                                                                  |
+| ------ | --------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| GET    | `/v1/historias-clinicas/{historiaId}/mapa-3d/marcas`      | `listMarcasMapa3d`                  | Capa CIE-10 consolidada para pintar el modelo; filtros `origen`, `encuentroId`, `limite` y `cursor` |
+| GET    | `/v1/historias-clinicas/{historiaId}/afecciones-internas` | sin operationId publicado (anexo C) | Capa interna separada, solo con `afeccion_interna.leer`; nunca mezclada con la capa CIE-10          |
+
+El resto del contrato (catálogos, afecciones, eventos, stream) no cambia. La lectura consolidada usa el permiso `historia.leer` con alcance Propio: no hay permisos nuevos, y las reglas de acceso uniformes (404 ajeno, 403 sin permiso, 401 sin sesión) se verifican igual que en H-4A.11.
+
+### 16.6 Preguntas abiertas de esta actualización
+
+- PA-4.12 del backend: validación con podólogos matriculados expertos de las descripciones de afecciones, la correspondencia de zonas y la forma de mostrarlas en el simulador 3D. Hasta esa reunión la interfaz no redacta descripciones clínicas. No confundir con PA-4A.12, que es solo la pregunta de la zona propia de tobillo.
+- Siguen abiertas PA-4A.1 a PA-4A.13 sin cambios; en particular PA-4A.11 (validación de la anatomía del modelo) y PA-4A.13 (títulos en español de la DEIS), de las que depende cómo se muestran los nombres junto a los códigos.
+
+### 16.7 Tareas nuevas
+
+| Tarea    | Descripción                                                                                                                                         | Criterio de cierre                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| T-4A.F16 | Consumir `listMarcasMapa3d` con paginación completa, mezclar la capa con las afecciones y pintar las marcas de diagnóstico en el modelo 3D.         | `e2e/etapa-4a/marcas-consolidadas.spec.ts › «dibuja el diagnóstico L60.0 sobre la uña del dedo 1»` pasa.     |
+| T-4A.F17 | Implementar `ListaSinUbicacion` en la vista de mapa y en la lista equivalente, sin dibujar nunca marcas con `zonaCodigo: null`.                     | `e2e/etapa-4a/marcas-consolidadas.spec.ts › «lista el diagnóstico sin ubicación sin dibujarlo»` pasa.        |
+| T-4A.F18 | Implementar el panel de solo lectura para diagnósticos con referencia al encuentro y sin acciones de resolver, actualizar ni anular.                | `e2e/etapa-4a/marcas-consolidadas.spec.ts › «el diagnóstico no se resuelve ni se anula desde el mapa»` pasa. |
+| T-4A.F19 | Implementar el refresco de la capa consolidada tras deltas del stream y tras el cierre de un encuentro, conservando las marcas si la lectura falla. | `e2e/etapa-4a/marcas-consolidadas.spec.ts › «refleja el diagnóstico después del cierre sin recargar»` pasa.  |
+| T-4A.F20 | Implementar la separación de capas CIE-10/interna con el conmutador solo para habilitados y el filtro «Origen».                                     | `e2e/etapa-4a/capas.spec.ts › «la capa interna es separada y solo con permiso»` pasa.                        |
+| T-4A.F21 | Implementar la agrupación visual de coincidencias exactas conservando ambos orígenes en el detalle y en el nombre accesible.                        | Test unitario de agrupación y axe en el panel agrupado verdes.                                               |
+
+**Pedidos al integrador.** La capa interna, sus permisos y su selector pertenecen al [anexo C](etapa-4-anexo-c-codigo-interno-afecciones.md), que no es de esta propiedad: la integración visual de ambas capas sobre el mismo `MapaCorporal3D` (z-orden, leyenda combinada o separada) necesita coordinarse con ese frente y se reporta como nota. El cierre del encuentro que dispara el refresco de T-4A.F19 pertenece al [anexo B](etapa-4-historia-clinica-podologica.md).

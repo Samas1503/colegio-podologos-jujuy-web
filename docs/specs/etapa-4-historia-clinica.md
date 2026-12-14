@@ -1,6 +1,6 @@
 # Etapa 4 — Historia clínica
 
-Estado: spec, sin implementar. Fecha: 2026-12-08.
+Estado: spec, sin implementar. Fecha: 2026-12-08. Actualizado el 2026-12-14: diabetes clasificada, diagnóstico CIE-10 obligatorio e historia generada desde turnos, según la reunión del 2026-12-13 con el Colegio (ver la sección 16, que manda sobre lo anterior donde difiere).
 
 Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
 
@@ -347,3 +347,180 @@ Depende de la etapa 0 y de la etapa 1 para sesión y correspondencia del profesi
 | T-4.10 | Actualizar `mapa-del-sitio.md`, `integracion-api.md` y `backlog.md` si cambian rutas o contrato.                        | Documentos alineados.                                                                 |
 | T-4.11 | Prueba de aceptación y capacitación breve con el Colegio.                                                               | Checklist fuera de git completo.                                                      |
 | T-4.12 | Implementar corrección de entradas con `corrigeEntradaId` y marca «Corregida».                                          | `e2e/etapa-4/correcciones.spec.ts › «corrige una entrada creando otra»` pasa.         |
+
+## 16. Actualización 2026-12-14 — diabetes clasificada, diagnóstico CIE-10 obligatorio e historia generada desde turnos
+
+Fuente: requerimientos 9 y 10 de la [reunión del 2026-12-13 con el Colegio](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/referencias/reunion-2026-12-13.md) y la «Actualización 2026-12-14» de la [spec del backend, etapa 4](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-historia-clinica.md). Es especificación, no implementación. **Donde una sección anterior difiere, manda esta actualización.** Lo que no cambia sigue igual: las entradas de evolución con fichas, las correcciones, la privacidad y las reglas RN-4.1 a RN-4.10.
+
+Esta actualización toca tres puntos de la etapa base. El cuarto punto de la reunión —el simulador 3D con marcas codificadas— se especifica en la «Actualización 2026-12-14» del [anexo A](etapa-4-anexo-mapa-corporal-y-afecciones.md).
+
+1. **Diabetes con clasificación estructurada.** El estado de diabetes del paciente se distingue entre insulinodependiente y no insulinodependiente, se guarda en el núcleo (`hc_antecedentes`, dominio reservado `sin_diabetes`, `diabetes_insulinodependiente`, `diabetes_no_insulinodependiente`, `diabetes_no_informado`) y el detalle de la historia lo devuelve como `clasificacionDiabetes`. En el frontend se **destaca de forma visible** junto a la identificación durante la atención. La captura se hace dentro del encuentro, con la pregunta de plantilla del [anexo B](etapa-4-historia-clinica-podologica.md); su obligatoriedad y circuito definitivo son PA-4.11 del backend. La interfaz **no** define protocolos, alertas clínicas automáticas ni conductas: solo muestra el dato relevado.
+2. **Diagnóstico CIE-10 requerido para cerrar el encuentro.** Las instituciones piden el diagnóstico codificado. El backend exige al menos un diagnóstico CIE-10 asignable antes de cerrar (`422 DIAGNOSTICO_CIE10_FALTANTE`, RN-4.21 del backend) y el frontend muestra ese requisito y ese error de forma visible y comprensible. El campo de diagnóstico vive en la plantilla del encuentro (anexo B) y usa el mismo buscador de códigos CIE-10 —código más descripción— que especifica el anexo A (`SelectorCodigo`).
+3. **Historia generada automáticamente desde turnos.** La historia **no se crea al reservar**: se crea o reutiliza cuando el profesional inicia la atención del turno con `POST /v1/turnos/{turnoId}/atencion`. La primera atención crea la historia con los datos del paciente ya cargados por la reserva; cada turno atendido siguiente suma un encuentro a la historia existente. El alta manual de `/profesional/mis-pacientes/nueva` sigue existiendo para atenciones sin turno (urgencias, consultas fuera de agenda).
+
+La visualización del impacto de las afecciones del pie en el resto del cuerpo pertenece a la etapa 8 (simulador 3D ampliado): aquí solo se registra la dependencia futura, sin detallarla.
+
+### 16.1 Historias de usuario nuevas
+
+#### H-4.11 — iniciar la atención del primer turno crea la historia
+
+Trazabilidad: CA-4.4 (2026-12-14). Pantalla o pieza: /profesional/atencion/[turnoId].
+
+- **Dado** un turno propio de primera visita de la paciente ficticia `Ana Ejemplo`, documento `00000000`, cuyos datos mínimos ya existen por la reserva, y no existe historia de esa paciente con el profesional
+- **Cuando** el profesional escribe el motivo de consulta y confirma con el locator accesible `getByRole('button', { name: 'Confirmar e iniciar atención' })`.
+- **Y** la API simulada responde 201 en `POST /v1/turnos/{turnoId}/atencion` (`createAtencionTurno`, DTO `AtencionTurnoAlta { motivo, tiempoEvolucion?, plantillaVersionId? }` con cabecera `Idempotency-Key`) con `{ turnoId: '<uuid>', pacienteId: '<uuid>', historiaId: '<uuid>', numeroHistoria: 12, encuentroId: '<uuid>', historiaCreada: true, encuentroCreado: true, encuentro: { tipo: 'evaluacion_inicial', estado: 'borrador', plantillaVersionId: '<uuid>' } }`.
+- **Entonces** se navega al detalle de la historia, se lee «Se creó la historia clínica», el encuentro aparece como «Evaluación inicial» en estado «Borrador» con origen «Iniciado desde la agenda», y la URL y el título de la pestaña no exponen nombre ni documento del paciente.
+- Test e2e: `e2e/etapa-4/atencion-turnos.spec.ts › «inicia la primera atención y crea la historia»`.
+
+#### H-4.12 — cada turno atendido suma un encuentro a la historia existente
+
+Trazabilidad: CA-4.4 (2026-12-14). Pantalla o pieza: /profesional/atencion/[turnoId] y /profesional/mis-pacientes/[historiaId].
+
+- **Dado** la historia de `Ana Ejemplo` ya existe con un encuentro previo, y hay un segundo turno propio de la misma paciente
+- **Cuando** el profesional inicia la atención con `getByRole('button', { name: 'Confirmar e iniciar atención' })`.
+- **Y** la API simulada responde 201 en `POST /v1/turnos/{turnoId}/atencion` con `historiaCreada: false`, `encuentroCreado: true`, el mismo `historiaId` y `encuentro: { tipo: 'control', estado: 'borrador' }`.
+- **Entonces** se lee «Se agregó un encuentro a la historia existente», el encuentro nuevo aparece como «Control» en «Borrador» con origen «Iniciado desde la agenda», y los encuentros anteriores siguen intactos con su tipo y estado.
+- Test e2e: `e2e/etapa-4/atencion-turnos.spec.ts › «el segundo turno suma un control a la historia»`.
+
+#### H-4.13 — un turno cancelado no inicia atención
+
+Trazabilidad: CA-4.4 (2026-12-14). Pantalla o pieza: /profesional/atencion/[turnoId].
+
+- **Dado** un turno propio cancelado antes de cualquier atención
+- **Cuando** el profesional intenta confirmar con `getByRole('button', { name: 'Confirmar e iniciar atención' })`.
+- **Y** la API simulada responde `422` con problem+json `codigo: 'TURNO_NO_ATENDIBLE'`.
+- **Entonces** se muestra el error «Este turno está cancelado y no se puede atender. No se creó ningún registro clínico.», el foco va al aviso de error y la pantalla no navega a ninguna historia.
+- Test e2e: `e2e/etapa-4/atencion-turnos.spec.ts › «no inicia atención de un turno cancelado»`.
+
+#### H-4.14 — la diabetes insulinodependiente se destaca en la historia
+
+Trazabilidad: CA-4.6 (2026-12-14). Pantalla o pieza: /profesional/mis-pacientes/[historiaId].
+
+- **Dado** una historia propia cuya clasificación vigente es insulinodependiente
+- **Cuando** el profesional abre la historia con `getByRole('link', { name: 'Ver historia' })`.
+- **Y** la API simulada responde 200 en `GET /v1/historias-clinicas/{historiaId}` (`getHistoria`) con `clasificacionDiabetes: { valor: 'diabetes_insulinodependiente', registradoEn: '<fecha>', encuentroId: '<uuid>' }`.
+- **Entonces** la cabecera junto a la identificación muestra destacado en texto «Diabetes insulinodependiente» con la fecha del último relevamiento, visible sin depender solo del color, y ninguna parte de la pantalla inventa alertas, protocolos ni conductas clínicas.
+- Test e2e: `e2e/etapa-4/diabetes.spec.ts › «destaca la diabetes insulinodependiente en la cabecera»`.
+
+#### H-4.15 — la diabetes no relevada se muestra como dato faltante, nunca supuesto
+
+Trazabilidad: CA-4.6 (2026-12-14). Pantalla o pieza: /profesional/mis-pacientes/[historiaId].
+
+- **Dado** una historia propia sin ningún relevamiento de diabetes (paciente que llegó por reserva y recién inicia su atención)
+- **Cuando** el profesional abre la historia.
+- **Y** la API simulada responde 200 en `getHistoria` con `clasificacionDiabetes: null`.
+- **Entonces** la cabecera muestra «Diabetes no relevada» como estado informativo neutro, sin destacado de riesgo ni una clasificación presupuesta, y la interfaz nunca completa el dato por inferencia.
+- Test e2e: `e2e/etapa-4/diabetes.spec.ts › «muestra diabetes no relevada sin inventar respuesta»`.
+
+#### H-4.16 — el cierre sin diagnóstico CIE-10 muestra el error visible
+
+Trazabilidad: CA-4.5 (2026-12-14). Pantalla o pieza: detalle de historia y wizard de encuentro del [anexo B](etapa-4-historia-clinica-podologica.md).
+
+- **Dado** un encuentro propio en borrador, válido para la plantilla pero sin ningún diagnóstico CIE-10 cargado
+- **Cuando** el profesional intenta cerrarlo con `getByRole('button', { name: 'Cerrar encuentro' })`.
+- **Y** la API simulada responde `422` con problem+json `codigo: 'DIAGNOSTICO_CIE10_FALTANTE'`.
+- **Entonces** se muestra el error «El encuentro no se cerró: falta al menos un diagnóstico con código CIE-10. Agregue el diagnóstico con el buscador de códigos y vuelva a intentar el cierre.», el foco va al resumen de errores, el encuentro sigue en «Borrador» y no existe acceso para cerrar «sin diagnóstico».
+- Test e2e: `e2e/etapa-4/cierre-encuentro.spec.ts › «explica el diagnóstico CIE-10 faltante al cerrar»`.
+
+### 16.2 Reglas de negocio visibles nuevas
+
+- **RN-4.11.** Antes de iniciar una atención se pide confirmación explícita: una vez creado, el encuentro en borrador no se borra solo y la agenda no modela la ausencia del paciente. El texto de confirmación lo advierte: «Al confirmar se crea un registro clínico permanente. Si la persona no se presentó, cancele el turno antes de iniciar.»
+- **RN-4.12.** La interfaz nunca completa el motivo ni ningún dato clínico con el nombre del tipo de turno, la duración ni inferencias de agenda: el encuentro nace vacío de respuestas y el motivo lo escribe el profesional.
+- **RN-4.13.** Iniciar la atención no es optimista: el botón se deshabilita durante el envío, la navegación a la historia ocurre solo tras el 201 (o el 200 de una repetición) y la `Idempotency-Key` se conserva entre reintentos de red del mismo intento para no duplicar.
+- **RN-4.14.** La clasificación de diabetes se muestra siempre en texto junto a la identificación de la historia: «Sin diabetes», «Diabetes insulinodependiente», «Diabetes no insulinodependiente» o «Diabetes no informada» según el valor vigente, y «Diabetes no relevada» cuando `clasificacionDiabetes` es `null`. Nunca se infiere, se supone ni se oculta. El destacado de insulinodependiente y no insulinodependiente usa texto y énfasis visual de la paleta, nunca solo color.
+- **RN-4.15.** La clasificación estructurada es la fuente canónica del estado de diabetes. La marca interna 13 «PACIENTE DIABÉTICO» del [anexo C](etapa-4-anexo-c-codigo-interno-afecciones.md) es manual y solo visible para profesionales habilitados: la interfaz no la deriva de la clasificación ni la sincroniza, y su convivencia visual queda pendiente de validación experta (PA-4.12 del backend).
+- **RN-4.16.** Todo cierre de encuentro exige al menos un diagnóstico CIE-10 asignable. La interfaz informa el requisito junto al encuentro en borrador («Para cerrar este encuentro se necesita al menos un diagnóstico con código CIE-10»), nunca inventa un código ni ofrece cerrar sin diagnóstico, y muestra `DIAGNOSTICO_CIE10_FALTANTE` como error explicado. Si faltan campos obligatorios de la plantilla, el error de esquema (`RESPUESTAS_INCOMPLETAS`) se muestra primero, porque el backend lo evalúa antes.
+- **RN-4.17.** Cada encuentro de la historia muestra como metadato su tipo («Evaluación inicial», «Control», «Urgencia»), su estado («Borrador», «Cerrado») y su origen («Iniciado desde la agenda» cuando tiene `turnoId`, «Registrado manualmente» cuando no). El origen nunca incluye estados ni detalles de agenda: son datos de la agenda, no del registro clínico, y ninguna acción de agenda (cancelar, reprogramar) edita ni oculta el encuentro ya creado.
+- **RN-4.18.** Los diagnósticos se muestran con su código y su título del catálogo: el título oficial de la OMS como respaldo y el español solo cuando `tituloEsVerificado` es true, igual que RN-4A.1 del anexo A. El código interno del Colegio nunca aparece como diagnóstico ni sustituye al CIE-10 en ninguna pantalla.
+
+### 16.3 Pantallas y rutas
+
+#### Iniciar atención
+
+- **Ruta y grupo:** `/profesional/atencion/[turnoId]`, grupo `(profesional)`.
+- **Propósito:** confirmar e iniciar la atención clínica de un turno propio, creando o reutilizando la historia según corresponda.
+- **Quién:** `profesional` propietario del turno.
+- **Componentes:** resumen mínimo del turno (fecha, hora y quién reservó, datos de agenda), `Alert` de confirmación con la advertencia de RN-4.11, `Field` y `Textarea` de motivo, `Input` opcional de tiempo de evolución, `Button` de confirmar, resumen de errores, `Skeleton`.
+- **Datos:** `GET /v1/turnos/{turnoId}` (`getTurno` de la etapa 2, 404 uniforme si es ajeno) para el resumen, y `POST /v1/turnos/{turnoId}/atencion` (`createAtencionTurno`, propuesto en la spec del backend, etapa 4; hoy v1.yaml no existe). Errores: `428 IDEMPOTENCIA_REQUERIDA` (la interfaz la genera siempre y no debería verlo), 404 uniforme si el turno es ajeno o inexistente, `422 TURNO_NO_ATENDIBLE`, `422 PLANTILLA_NO_VIGENTE` y `422 REFERENCIA_INVALIDA`. El envío sale del servidor de Next con sesión.
+- **Estados:**
+  - Cargando: skeleton con la forma del resumen del turno, el aviso de confirmación y el campo de motivo; no un spinner solo.
+  - Vacío: No aplica: esta pantalla confirma una acción, no lista una colección.
+  - Error: «No pudimos iniciar la atención. Conserve lo escrito, revise su conexión e intente de nuevo.» con `getByRole('button', { name: 'Reintentar' })` (misma `Idempotency-Key` del intento).
+  - Sin permiso: «No tiene permiso para ver esta sección. Si cree que corresponde, pida acceso a presidencia o secretaría.»
+  - Éxito: redirige al detalle de la historia con el aviso que corresponda: «Se creó la historia clínica» si `historiaCreada` es true, «Se agregó un encuentro a la historia existente» si solo `encuentroCreado` es true, o «La atención de este turno ya estaba iniciada» si la repetición devuelve ambos en false.
+- **Acciones y feedback:** «Confirmar e iniciar atención» se deshabilita durante el envío. `422 TURNO_NO_ATENDIBLE` muestra «Este turno está cancelado y no se puede atender. No se creó ningún registro clínico.»; `422 PLANTILLA_NO_VIGENTE` muestra «No hay una plantilla de atención disponible para iniciar. Avise a la administración de la institución.» (la elección explícita de plantilla pertenece al anexo B; esta pantalla envía sin `plantillaVersionId` y deja que el servidor autoresuelva). El motivo es obligatorio de 1 a 2.000 caracteres y el tiempo de evolución es opcional de máximo 200.
+- **Responsive:** Una columna en mobile con campos grandes; desde md ancho de lectura.
+- **Caché:** Sin caché; `no-store`; ningún dato del paciente en la URL visible más allá del id opaco del turno en el path.
+
+#### Detalle de historia (cambios de esta actualización)
+
+La ficha de `/profesional/mis-pacientes/[historiaId]` de la sección 6 queda así en lo que cambia:
+
+- **Datos:** `HistoriaDetalle` se amplía con `numeroHistoria`, `clasificacionDiabetes|null` (`valor`, `registradoEn`, `encuentroId`) y `encuentros: Pagina<EncuentroResumen>` con `turnoId|null`, `tipo`, `estado` y `cerradoEn`. Todo propuesto en la spec del backend, etapa 4; hoy v1.yaml no lo tiene.
+- **Cabecera:** junto a la identificación se muestra «Historia N.º <numeroHistoria>» y el bloque de diabetes de RN-4.14. La identificación muestra solo lo que existe: si el paciente llegó por una reserva con datos mínimos, la ficha indica «Los datos del paciente están incompletos: la reserva registró solo lo indispensable. Puede completarlos antes o durante la atención.» y la edición sigue usando `PATCH /v1/pacientes/{pacienteId}` (`updatePaciente`, DTO `PacienteCambios` con `nombreCompleto`, `telefono`, `fechaNacimiento` y `ocupacion` opcionales), sin reabrir ni modificar encuentros.
+- **Encuentros:** la lista de encuentros muestra tipo, estado y origen según RN-4.17, con los diagnósticos materializados de cada encuentro cerrado en formato código más título (RN-4.18). Un encuentro en borrador muestra el aviso de RN-4.16 junto a la acción de continuar.
+- **Estados adicionales:**
+  - Error de cierre: «El encuentro no se cerró: falta al menos un diagnóstico con código CIE-10. Agregue el diagnóstico con el buscador de códigos y vuelva a intentar el cierre.»
+  - El resto de los estados (cargando, vacío, error, sin permiso, éxito) no cambia.
+- El alta manual de `/profesional/mis-pacientes/nueva` sigue igual y sin cambios: cubre urgencias y consultas sin turno. Si el paciente reservó antes por agenda, `listPacientes` ya lo encuentra y `409 PACIENTE_EXISTENTE` / `409 HISTORIA_EXISTENTE` conducen a la historia existente, sin duplicar paciente ni historia.
+
+### 16.4 Flujos y formularios nuevos
+
+#### Iniciar atención desde la agenda
+
+1. En `/profesional/mi-agenda` (etapa 2), el turno propio ofrece el enlace «Iniciar atención» que navega a `/profesional/atencion/[turnoId]`. La integración en la pantalla de agenda es de la etapa 2 y se registra como pedido al integrador; esta especificación cubre la pantalla clínica de destino.
+2. La pantalla muestra el resumen del turno y pide confirmación con la advertencia de RN-4.11. El profesional escribe el motivo (obligatorio) y el tiempo de evolución (opcional).
+3. El envío es una sola llamada `createAtencionTurno` con `Idempotency-Key`: crea o reutiliza el paciente de la reserva (nunca crea otro), obtiene o crea la historia con su `numeroHistoria` y crea el encuentro en borrador —`evaluacion_inicial` si la historia no tenía encuentros, `control` si ya tenía—, todo en una transacción del backend.
+4. La repetición (doble clic, reintento de red, volver atrás y reenviar) devuelve la misma atención sin duplicar; la interfaz la reconoce por `historiaCreada`/`encuentroCreado` en false y avisa «La atención de este turno ya estaba iniciada».
+5. Si el turno se cancela **después** de iniciada la atención, el encuentro sigue su ciclo clínico y la repetición del inicio devuelve la atención existente: la interfaz nunca esconde el registro por una acción de agenda.
+6. Se navega al detalle de la historia con el aviso del caso y el foco en ese aviso. El encuentro queda en borrador para completar con la plantilla del anexo B.
+
+#### Paciente que reservó sin historia previa
+
+1. La reserva de la etapa 2 crea o reutiliza el paciente mínimo por documento, pero **no** crea historia: mientras no se atienda ningún turno, la persona no aparece en `/profesional/mis-pacientes`, que lista historias y no turnos.
+2. Al iniciar la primera atención, la historia se crea con los datos ya cargados por la reserva. Si faltan datos filiatorios (fecha de nacimiento, ocupación, teléfono), la identificación lo indica con el texto de la sección 16.3 y el profesional los completa con `updatePaciente` antes o durante la atención.
+3. La interfaz nunca crea un segundo paciente ni copia datos dentro del encuentro: la completitud administrativa del paciente es independiente del registro clínico.
+
+### 16.5 Accesibilidad de la actualización
+
+- Tras la redirección del inicio de atención, el foco va al aviso de resultado («Se creó la historia clínica» / «Se agregó un encuentro…»), que tiene `tabindex="-1"`, y se anuncia por `aria-live="polite"`.
+- El bloque de diabetes es texto real junto a la identificación, no un ícono solo: el lector de pantalla lo anuncia dentro de la cabecera («Diabetes insulinodependiente, relevada el 3 de diciembre de 2026») y ninguna clasificación se comunica solo por color o por un ícono.
+- Los errores `TURNO_NO_ATENDIBLE`, `PLANTILLA_NO_VIGENTE` y `DIAGNOSTICO_CIE10_FALTANTE` aparecen en el resumen de errores con el foco movido a él y texto explicado, nunca solo con color ni con el código crudo.
+- El motivo y el tiempo de evolución son campos con etiqueta visible y descripción del máximo de caracteres.
+- Tipo, estado y origen de cada encuentro son texto («Control · Borrador · Iniciado desde la agenda»), no siglas ni colores solos.
+
+### 16.6 Endpoints del backend consumidos en esta actualización
+
+Todos propuestos en la spec del backend, etapa 4 (2026-12-14); hoy v1.yaml no los tiene. `Cache-Control: no-store` en todas las respuestas.
+
+| Método | Ruta                                  | operationId           | Uso en el frontend                                                                               |
+| ------ | ------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------ |
+| POST   | `/v1/turnos/{turnoId}/atencion`       | `createAtencionTurno` | Iniciar la atención; exige `Idempotency-Key`; 201 crea, 200 repite sin duplicar                  |
+| GET    | `/v1/historias-clinicas/{historiaId}` | `getHistoria`         | Detalle ampliado con `numeroHistoria`, `clasificacionDiabetes` y `encuentros`                    |
+| PATCH  | `/v1/pacientes/{pacienteId}`          | `updatePaciente`      | Completar datos filiatorios mínimos del paciente que llegó por reserva                           |
+| POST   | `/v1/encuentros/{encuentroId}/cerrar` | `cerrarEncuentro`     | Cierre del encuentro (anexo B); el frontend trata `422 DIAGNOSTICO_CIE10_FALTANTE` según RN-4.16 |
+| GET    | `/v1/turnos/{turnoId}`                | `getTurno`            | Resumen mínimo del turno en la pantalla de inicio de atención (ya especificado en la etapa 2)    |
+
+Errores nuevos que la interfaz traduce: `TURNO_NO_ATENDIBLE` (422), `PLANTILLA_NO_VIGENTE` (422), `DIAGNOSTICO_CIE10_FALTANTE` (422), `REFERENCIA_INVALIDA` (422) y el 404 uniforme para turno o historia ajenos. La agenda nunca expone `encuentroId` ni datos clínicos (RN-4.25 del backend): el frontend no los espera ni los infiere en las pantallas de agenda.
+
+### 16.7 Preguntas abiertas de esta actualización
+
+- PA-4.11 del backend: obligatoriedad, momento de actualización y circuito definitivo de captura de la clasificación de diabetes. Hasta cerrarse, la interfaz muestra el dato cuando existe y «Diabetes no relevada» cuando no, sin exigir ni bloquear nada por cuenta propia.
+- PA-4.12 del backend: validación con podólogos matriculados expertos, incluida la convivencia visual de la marca interna 13 con la clasificación estructurada. Hasta entonces no hay sincronización ni derivación entre ambas (RN-4.15).
+- PA-4.9 del backend: si un encuentro cerrado admite evoluciones o cada evolución exige un encuentro nuevo de tipo control.
+- Siguen abiertas PA-4.1 a PA-4.8 y las preguntas de la sección 14 sin cambios.
+
+### 16.8 Tareas nuevas
+
+| Tarea  | Qué incluye                                                                                                                                       | Terminado cuando                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| T-4.13 | Construir `/profesional/atencion/[turnoId]` con resumen del turno, confirmación advertida, formulario de motivo y envío idempotente no optimista. | `e2e/etapa-4/atencion-turnos.spec.ts › «inicia la primera atención y crea la historia»` pasa.        |
+| T-4.14 | Implementar avisos post-redirección por `historiaCreada`/`encuentroCreado` y repetición sin duplicar con foco en el aviso.                        | Test del aviso «ya estaba iniciada» y de los tres casos de redirección verde.                        |
+| T-4.15 | Implementar el tratamiento visible de `TURNO_NO_ATENDIBLE` y `PLANTILLA_NO_VIGENTE` en el inicio de atención.                                     | `e2e/etapa-4/atencion-turnos.spec.ts › «no inicia atención de un turno cancelado»` pasa.             |
+| T-4.16 | Mostrar el bloque de clasificación de diabetes y «Historia N.º» en la cabecera del detalle, con los cinco estados posibles en texto.              | Las dos historias de `e2e/etapa-4/diabetes.spec.ts` pasan; axe verde en la cabecera.                 |
+| T-4.17 | Listar encuentros en el detalle con tipo, estado, origen y diagnósticos codificados en texto.                                                     | Test de detalle con encuentros de ambos orígenes y estados verde.                                    |
+| T-4.18 | Implementar el aviso de diagnóstico requerido en borrador y el error visible `DIAGNOSTICO_CIE10_FALTANTE` con precedencia de errores.             | `e2e/etapa-4/cierre-encuentro.spec.ts › «explica el diagnóstico CIE-10 faltante al cerrar»` pasa.    |
+| T-4.19 | Implementar la edición de datos filiatorios incompletos del paciente con `updatePaciente` desde la identificación.                                | Test de «datos incompletos» que completa teléfono y fecha de nacimiento verde, sin tocar encuentros. |
+| T-4.20 | Ampliar los tests de privacidad: turno ajeno en atención devuelve 404 sin datos, y la agenda no muestra nada clínico.                             | Tests de privacidad verdes con dos sesiones de profesionales.                                        |
+
+**Pedidos al integrador.** La acción «Iniciar atención» en `/profesional/mi-agenda` y cualquier cambio en el detalle del turno pertenecen a la spec de la etapa 2 de este repositorio, que no es de esta propiedad. El campo `cie10` de la plantilla, el wizard del encuentro y el botón «Cerrar encuentro» pertenecen al [anexo B](etapa-4-historia-clinica-podologica.md): la obligatoriedad de RN-4.16 y el error de la sección 16.3 necesitan reflejarse allí. Ambos cambios se reportan como nota y no se implementan en este archivo.
