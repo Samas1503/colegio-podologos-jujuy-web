@@ -280,3 +280,8 @@ Se alineó el frontend con la resolución del backend (PA-0.10): verificación, 
 ### 2026-12-09 — Fase 1 (etapas 0, 1 y 3)
 
 Plan con work items y propiedad exclusiva (plan-fase-1.md), base secuencial y tres oleadas de subagentes. Landing, ingreso dev, legajos (lista, ficha, alta y edición, credencial con QR), verificación pública, documentación, usuarios, padrón, perfil público, cursos y eventos, autoridades, legislación y panel de contenidos. Se corrigió la lectura de `NEXT_PUBLIC_*` en el navegador (deben leerse en forma literal). Las specs de historia clínica pasan a la sesión `devin-specs`.
+
+### 2026-12-14 — Dominio propio en producción
+
+- El sitio sirve en `https://www.colegiopodologosjujuy.com` (apex redirige a www; el dominio está en Cloudflare y lo cableó el responsable). Las URLs `vercel.app` siguen activas como alias.
+- `NEXT_PUBLIC_APP_URL` de producción quedó en la URL real del dominio (se usa en los datos estructurados de la portada); la API sigue consumiéndose en `gestion-profesionales-api.vercel.app` por decisión del responsable: el backend es multi-institución y no se ata al dominio de ninguna. La gestión de correos institucionales quedó especificada como etapa 10 en el backend.
