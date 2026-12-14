@@ -15,6 +15,9 @@ Dar visibilidad al Colegio y a sus capacitaciones, e informar al público qué p
 - Participación de matriculados de otras provincias en las capacitaciones.
 - Contenido actualizable por secretaría y presidencia.
 - Información para que el público distinga a los profesionales matriculados.
+- Solicitud pública de matriculación para recién egresados, sin cuenta; presidencia o secretaría la aprueba o rechaza y al aprobarse se crea el legajo (reunión 2026-12-13).
+- Quejas y sugerencias de los matriculados, visibles solo para los directivos, nunca públicas (reunión 2026-12-13).
+- Aviso de información pública con el número de ley de creación cuando el Colegio lo confirme.
 - Pruebas y una capacitación breve.
 
 ## Historias
@@ -33,14 +36,18 @@ Dar visibilidad al Colegio y a sus capacitaciones, e informar al público qué p
 
 ## Pantallas
 
-| Ruta                   | Quién                    | Qué muestra cuando exista                    |
-| ---------------------- | ------------------------ | -------------------------------------------- |
-| `/`                    | Público                  | Entrada, con las tres acciones principales.  |
-| `/padron`              | Público                  | Solo habilitados.                            |
-| `/autoridades`         | Público                  | Cargos que confirme el Colegio.              |
-| `/legislacion`         | Público                  | Normas que aporte el Colegio, con su fuente. |
-| `/cursos` y `/eventos` | Público                  | Lo publicado.                                |
-| `/panel/cursos`        | Secretaría o presidencia | Alta y edición.                              |
+| Ruta                       | Quién                     | Qué muestra cuando exista                    |
+| -------------------------- | ------------------------- | -------------------------------------------- |
+| `/`                        | Público                   | Entrada, con las tres acciones principales.  |
+| `/padron`                  | Público                   | Solo habilitados.                            |
+| `/autoridades`             | Público                   | Cargos que confirme el Colegio.              |
+| `/legislacion`             | Público                   | Normas que aporte el Colegio, con su fuente. |
+| `/cursos` y `/eventos`     | Público                   | Lo publicado.                                |
+| `/panel/cursos`            | Secretaría o presidencia  | Alta y edición.                              |
+| `/matricularse`            | Público (recién egresado) | Formulario de solicitud de matriculación.    |
+| `/panel/solicitudes`       | Presidencia o secretaría  | Bandeja de solicitudes de matriculación.     |
+| `/profesional/sugerencias` | Matriculado               | Envía quejas y sugerencias.                  |
+| `/panel/sugerencias`       | Directivos                | Lee y gestiona quejas y sugerencias.         |
 
 No se redactan nombres de autoridades ni textos de leyes hasta que el Colegio los entregue.
 

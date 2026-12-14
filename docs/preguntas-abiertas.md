@@ -56,6 +56,38 @@ Salen de la propuesta (supuestos, exclusiones y puntos a definir) y de la reuni�
 41. **Credencial vertical.** ¿Se imprime también desde el sistema? ¿Con qué medidas?
 42. **Límite por IP y llamadas desde el servidor.** El backend limita las rutas públicas por IP y no confía en `X-Forwarded-For` en producción. Si el servidor de Next llama por todas las visitas, comparte una sola IP. Por defecto, verificación, disponibilidad y reserva se llaman desde el navegador. ¿Lo acepta el backend o prefiere un encabezado de confianza firmado por el frontend? **Resuelta el 2026-12-08:** el backend la acepta (PA-0.10 del backend): verificación, disponibilidad y reserva se llaman directo desde el navegador, con CORS por lista de orígenes y límite por IP con `TRUST_PROXY=1` en Vercel (RN-0.23 y RN-0.37 de la spec de etapa 0 del backend). **Ajustada el 2026-12-08 por decisión del responsable:** el padrón, los contenidos públicos y `turnos/profesionales` se piden desde el servidor de Next, con caché; solo verificación, disponibilidad y reserva salen del navegador. El riesgo de la IP compartida del servidor de Next queda en PA-0.11 del backend.
 
+## De la reunión del 2026-12-13 con el Colegio (2026-12-14)
+
+Estas preguntas se registran en el backend con código PA-x.y; el frontend las referencia con el mismo código. Resumen en [referencias/reunion-2026-12-13.md](referencias/reunion-2026-12-13.md).
+
+- **PA-0.14.** Quién compra y registra el dominio propio del Colegio (se compra con el mail del Colegio). Hasta tenerlo, las credenciales son de prueba ([ADR 0008](adr/0008-credenciales-de-prueba-hasta-el-dominio-propio.md)).
+- **PA-0.15.** Qué servicio de almacenamiento en la nube se contrata para imágenes y fotos, incluidas las de historias clínicas. Requiere un servicio pago, a definir por separado.
+- **PA-0.16.** Qué vía tienen los matriculados que no tengan cuenta de Google, si el ingreso es solo por Google ([ADR 0007](adr/0007-ingreso-con-cuenta-de-google.md)).
+- **PA-1.12.** Si las credenciales se pueden imprimir antes de fin de año.
+- **PA-1.13.** Lista exacta de los 15 documentos requeridos del legajo y cuáles son obligatorios (la confirma el Colegio). El circuito de revisión se implementa genérico por tipo mientras tanto.
+- **PA-1.14.** Contenido exacto de la credencial. Dato institucional pendiente.
+- **PA-1.15.** Si tesorería ve el panel de inicio y la exportación CSV de legajos.
+- **PA-2.11.** Lista completa de tipos de turno y sus duraciones (la define el Colegio con los profesionales).
+- **PA-2.12.** Quién valida a los usuarios pacientes (el sistema automáticamente, el profesional, secretaría u otro). Hasta resolverla, solo la validación automática por OTP.
+- **PA-3.13.** Número de ley de creación del Colegio y fecha de creación, para el aviso de información pública en el portal. Mientras tanto el aviso no muestra ningún número inventado.
+- **PA-3.14.** Si se muestra la localidad de cada matriculado en la provincia.
+- **PA-3.15.** Qué roles, además de presidencia, ven las quejas y sugerencias (lo define la comisión directiva).
+- **PA-3.16.** Quién puede enviar quejas y sugerencias (¿solo profesionales matriculados, también pacientes o público?) y si se admite el anonimato. Hoy: solo profesionales y el sistema siempre registra al autor.
+- **PA-3.17.** Documentos exactos y circuito completo de la solicitud de matriculación de recién egresados.
+- **PA-4.11.** Cómo se registra la clasificación de diabetes del paciente (campo fijo del núcleo, pregunta de plantilla o ambos).
+- **PA-4.12.** Descripciones de afecciones aportadas por los podólogos matriculados expertos (reunión a planificar).
+- **PA-7.1.** Qué servicio de IA se usará para el dictado por voz (cada profesional conecta y paga su propia suscripción).
+- **PA-7.2.** Si hace falta un consentimiento específico del paciente para el dictado y la transcripción con IA.
+- **PA-8.1.** Fuentes clínicas y validación de las correlaciones entre afecciones del pie y el resto del cuerpo.
+- **PA-9.1.** Lista completa de especialidades (la envía la presidencia): pie diabético, heridas, ortopodología, biomecánica y otras.
+- **Comisión directiva.** Composición completa de la comisión directiva del Colegio (dato institucional pendiente, junto con PA-3.13 y PA-1.14).
+
+Resueltas o cerradas por la reunión:
+
+- **Primera entrega (pregunta 1).** Resuelta el 2026-12-13: la presidencia aprobó la etapa 1 y fijó su entrega para el 2026-12-19; cuando esté lista, el Colegio coordina el lanzamiento y la dirección web.
+- **Especialidades en perfiles.** Decidido el 2026-12-13: al inicio no se muestran, todos ejercen podología general ([ADR 0011](adr/0011-especialidades-diferidas-en-perfiles-publicos.md)); se suman en la etapa 9.
+- **Google Calendar.** Aprobado el 2026-12-13: la agenda se sincroniza con Google Calendar, uno por profesional.
+
 ## Campos del legajo
 
 - **P-46. Campos definitivos del legajo.** Pendientes del padrón oficial de asociados, que llega el 2026-12-10. Hasta entonces nombre y apellido, DNI, fecha de nacimiento, contacto, fecha de alta en la matrícula, formación (cursos, títulos, certificaciones), foto, especialidades y lugar de atención se modelan como provisionales (ver `docs/plan-fase-1.md` §7). También queda abierto si el lugar de atención es público.

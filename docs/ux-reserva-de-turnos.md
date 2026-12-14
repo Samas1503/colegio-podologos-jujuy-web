@@ -13,7 +13,7 @@ La persona que pide el turno, muchas veces un adulto mayor o un familiar que lo 
 Una decisión por pantalla. Siempre se puede volver al paso anterior. El botón principal ocupa el ancho y mide al menos 48px.
 
 1. **Profesional.** Título con el nombre del Colegio y un saludo corto. Pregunta: «¿Con quién se atiende?». Cada profesional es una pastilla grande. Cada uno tiene su propia agenda. _Referencia del video._ La propuesta habla de días y horarios libres y no obliga a elegir profesional primero; en un colegio con varias agendas, el video lo pone como primer paso.
-2. **Prestación.** Una tarjeta con el nombre y la duración, por ejemplo «Consulta — 30 min». El catálogo lo carga el Colegio. _Referencia del video; el catálogo no existe todavía._
+2. **Prestación (tipo de turno).** Una tarjeta con el nombre y la duración, por ejemplo «Consulta — 30 min». Actualización 2026-12-14 (reunión del 2026-12-13): los tipos de turno y sus duraciones los configura **cada profesional** en `/profesional/mi-agenda/tipos`; no hay un catálogo único del Colegio. La primera visita es un tipo más largo y la agenda la marca. La lista completa la define el Colegio con los profesionales (PA-2.11).
 3. **Día.** El mes arriba. Una tira horizontal de días. El día elegido muestra el nombre del día y un borde visible, no solo un cambio de color.
 4. **Hora.** Pastillas agrupadas en MAÑANA y TARDE. Solo horarios libres. Si otra persona reserva ese horario, desaparece en el próximo sondeo y el 409 final decide. El detalle vigente está en la [spec de la etapa 2](specs/etapa-2-agenda-de-turnos.md).
 5. **DNI.** Un solo campo, con etiqueta «DNI» y el teclado numérico. Sin cuenta ni contraseña.
@@ -80,3 +80,15 @@ Horarios y bloqueos salen del video. Hacen falta para que existan «horarios lib
 - Un horario ocupado que siga apareciendo como libre.
 - Un formulario largo antes de elegir el horario.
 - Un recordatorio que obligue a instalar otra aplicación para lo único que pide el criterio: el aviso del día anterior por WhatsApp.
+
+## Validación del paciente y sus turnos (actualización 2026-12-14)
+
+La reunión del 2026-12-13 agregó la validación del paciente por el sistema, con un **código de acceso único**:
+
+1. Al reservar por primera vez, el sistema envía un código de un solo uso (OTP) al contacto declarado. La reserva no muestra datos de otros turnos ni el próximo turno por DNI.
+2. El paciente validado entra a `/mis-turnos` con su DNI y su código de acceso, sin crear una cuenta con contraseña. Ahí ve sus turnos y puede cancelar o reprogramar según las reglas de la agenda.
+3. Si pierde el código, pide uno nuevo con OTP; el anterior se invalida.
+4. Quién valida manualmente a un paciente que no puede completar el OTP queda abierto en PA-2.12. Hasta cerrarse, solo existe la validación automática.
+5. El paciente nunca ve el código interno de afecciones ni datos clínicos.
+
+El detalle de contrato está en la [spec de la etapa 2](specs/etapa-2-agenda-de-turnos.md).
