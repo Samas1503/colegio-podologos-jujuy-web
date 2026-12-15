@@ -15,7 +15,7 @@ El cliente está en `src/lib/api/cliente.ts`, las rutas en `src/lib/api/rutas.ts
 
 ## Sesión y permisos
 
-El ingreso es el propio del backend: `POST /v1/auth/ingreso` con `{ identificador, contrasena }` —el identificador es username, DNI con o sin puntos o correo y el servidor detecta el tipo— devuelve `{ accessToken, expiraEn, debeOfrecerCambio }`. El 401 es uniforme por diseño: no distingue identificador desconocido, contraseña errada ni cuenta bloqueada, y la interfaz tampoco lo hace. Con `debeOfrecerCambio` en true el ingreso pasa primero por `/primer-ingreso`, donde la persona cambia la contraseña inicial (`POST /v1/auth/cambiar-contrasena`) o decide mantenerla (`POST /v1/auth/mantener-contrasena-inicial`). El token se guarda en la cookie httpOnly `cp_sesion` (`SameSite=Lax`, `Secure` en producción) y viaja en `Authorization: Bearer` solo del lado del servidor. El ingreso con Google (ADR 0023 del backend) llegará como flujo aparte.
+El ingreso es el propio del backend: `POST /v1/auth/ingreso` con `{ identificador, contrasena }` —el identificador es username, DNI con o sin puntos o correo y el servidor detecta el tipo— devuelve `{ accessToken, expiraEn, debeOfrecerCambio }`. El 401 es uniforme por diseño: no distingue identificador desconocido, contraseña errada ni cuenta bloqueada, y la interfaz tampoco lo hace. Con `debeOfrecerCambio` en true el ingreso pasa primero por `/primer-ingreso`, donde la persona cambia la contraseña inicial (`POST /v1/auth/cambiar-contrasena`) o decide mantenerla (`POST /v1/auth/mantener-contrasena-inicial`). El token se guarda en la cookie httpOnly `cp_sesion` (`SameSite=Lax`, `Secure` en producción) y viaja en `Authorization: Bearer` solo del lado del servidor.
 
 | Método | Ruta          | Uso                                                                                          |
 | ------ | ------------- | -------------------------------------------------------------------------------------------- |
@@ -84,7 +84,7 @@ Hoy el único stream del contrato es el de afecciones del anexo A de la etapa 4.
 
 La disponibilidad de turnos no usa stream: se refresca por sondeo y el rechazo final lo decide el `409`. Si PA-2.4 define un canal propio, usa el mismo patrón de proxy del servidor.
 
-Supabase en el frontend queda solo para Auth. Supabase Realtime no aplica porque el backend no usa la base de Supabase. Por cualquier canal nunca viajan DNI, legajo ni datos clínicos.
+Por cualquier canal de tiempo real nunca viajan DNI, legajo ni datos clínicos.
 
 ## Pendientes de coordinación con el backend
 

@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CircleCheck } from "lucide-react";
 import { FormularioIngreso } from "@/components/auth/formulario-ingreso";
-import { ZonaCargando } from "@/components/estados/zona-cargando";
-import { Skeleton } from "@/components/ui/skeleton";
-import { obtenerSesion } from "@/lib/auth/sesion";
+import { cerrarSesion } from "@/lib/auth/cerrar-sesion";
+import { evaluarAccesoCuenta } from "@/lib/auth/acceso-cuenta";
 import { tieneAlgunRol, ROLES_PROFESIONAL } from "@/lib/auth/roles";
+import { rutaDeVueltaSegura } from "@/lib/auth/politica-rutas";
+import { ZonaCargando } from "@/components/estados/zona-cargando";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "Ingresar",
@@ -23,6 +27,41 @@ function CargandoIngreso() {
   );
 }
 
+/** Estado «sin acceso» uniforme (H-0.11): no revela si el identificador existe ni muestra el legajo. */
+function CuentaSinAcceso() {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+      <h2 className="text-2xl font-bold">Esta cuenta no tiene acceso</h2>
+      <p className="text-lg">
+        Esta cuenta no tiene acceso al sistema del Colegio. Si es profesional matriculado, avísele a
+        secretaría para que revisen su legajo.
+      </p>
+      <form action={cerrarSesion}>
+        <Button type="submit" variant="outline" className="min-h-12 w-full sm:w-auto">
+          Ingresar con otra cuenta
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+/** Estado «en revisión» (H-0.12): la membresía pendiente no entra a ninguna ruta de negocio. */
+function CuentaEnRevision() {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+      <h2 className="text-2xl font-bold">Cuenta en revisión</h2>
+      <p className="text-lg">
+        Su cuenta está en revisión. Cuando secretaría la valide, va a poder ingresar.
+      </p>
+      <form action={cerrarSesion}>
+        <Button type="submit" variant="outline" className="min-h-12 w-full sm:w-auto">
+          Cerrar sesión
+        </Button>
+      </form>
+    </div>
+  );
+}
+
 async function ContenidoIngreso({
   searchParams,
 }: {
@@ -32,12 +71,23 @@ async function ContenidoIngreso({
   const volver = typeof parametros.volver === "string" ? parametros.volver : "";
   const salida = parametros.salida === "1";
 
-  // Si ya hay sesión, no hace falta ingresar de nuevo. Un error de la API se trata
-  // como «sin sesión»: el ingreso sigue disponible.
-  const sesion = await obtenerSesion().catch(() => null);
+  // El estado de acceso se decide solo por `/v1/auth/me` (RN-0.18).
+  const acceso = await evaluarAccesoCuenta();
+
+  if (acceso.estado === "validada" && acceso.sesion.roles.length > 0) {
+    // Con sesión validada y roles, el ingreso termina en la zona propia o en `volver`.
+    const porDefecto = tieneAlgunRol(acceso.sesion.roles, ROLES_PROFESIONAL)
+      ? "/profesional"
+      : "/panel";
+    redirect(rutaDeVueltaSegura(volver, porDefecto));
+  }
 
   return (
     <div className="flex flex-col gap-6">
+      <p className="text-lg text-muted-foreground">
+        Ingrese con su usuario, DNI o correo y la contraseña que le entregó el Colegio.
+      </p>
+
       {salida ? (
         <p
           role="status"
@@ -48,20 +98,28 @@ async function ContenidoIngreso({
         </p>
       ) : null}
 
-      {sesion ? (
-        <p className="rounded-xl border bg-card px-4 py-3">
-          Ya ingresó al portal.{" "}
-          <Link
-            href={tieneAlgunRol(sesion.roles, ROLES_PROFESIONAL) ? "/profesional" : "/panel"}
-            className="font-bold text-primary underline underline-offset-4"
-          >
-            Ir a su espacio
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      <FormularioIngreso volver={volver} />
+      {acceso.estado === "sin-acceso" ? (
+        <CuentaSinAcceso />
+      ) : acceso.estado === "en-revision" ? (
+        <CuentaEnRevision />
+      ) : acceso.estado === "validada" ? (
+        // Validada pero sin roles: misma cara de «sin acceso», sin revelar nada más.
+        <CuentaSinAcceso />
+      ) : (
+        <>
+          <FormularioIngreso volver={volver} />
+          <p className="text-base text-muted-foreground">
+            ¿Terminó la carrera de podología y quiere ejercer en Jujuy?{" "}
+            <Link
+              href="/matricularme"
+              className="font-bold text-primary underline underline-offset-4"
+            >
+              Inicie su solicitud de matriculación
+            </Link>
+            .
+          </p>
+        </>
+      )}
     </div>
   );
 }

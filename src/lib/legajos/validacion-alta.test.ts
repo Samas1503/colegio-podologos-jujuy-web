@@ -3,7 +3,6 @@ import type { ProfesionalDetalle } from "@/lib/api/tipos";
 import {
   BORRADOR_LEGAJO_VACIO,
   armarDatosAdenda,
-  dividirEspecialidades,
   normalizarMatricula,
   validarBorradorLegajo,
   valoresInicialesDeLegajo,
@@ -20,20 +19,6 @@ function borradorValido() {
 describe("normalizarMatricula", () => {
   it("quita espacios al principio y al final", () => {
     expect(normalizarMatricula("  MP-0000  ")).toBe("MP-0000");
-  });
-});
-
-describe("dividirEspecialidades", () => {
-  it("separa por coma, recorta y descarta vacías", () => {
-    expect(dividirEspecialidades("Pie diabético, Ortesis ,, Podología general ")).toEqual([
-      "Pie diabético",
-      "Ortesis",
-      "Podología general",
-    ]);
-  });
-
-  it("devuelve lista vacía con texto vacío", () => {
-    expect(dividirEspecialidades("")).toEqual([]);
   });
 });
 
@@ -124,16 +109,16 @@ describe("armarDatosAdenda", () => {
       nombre: "Ana",
       apellido: "Ejemplo",
       fechaAltaMatricula: "2020-03-01",
-      especialidades: "Pie diabético, Ortesis",
       lugarAtencion: "Consultorio ficticio",
     });
     expect(datos).toEqual({
       nombre: "Ana",
       apellido: "Ejemplo",
       fechaAltaMatricula: "2020-03-01",
-      especialidades: ["Pie diabético", "Ortesis"],
       lugarAtencion: "Consultorio ficticio",
     });
+    // RN-3.22: las especialidades no se gestionan en el formulario hasta la etapa 9.
+    expect(datos).not.toHaveProperty("especialidades");
   });
 
   it("devuelve objeto vacío sin campos de la adenda", () => {
@@ -163,13 +148,11 @@ describe("valoresInicialesDeLegajo", () => {
       nombre: "Ana",
       apellido: "Ejemplo",
       fechaAltaMatricula: "2020-03-01",
-      especialidades: ["Pie diabético"],
       lugarAtencion: "Consultorio ficticio",
     });
     expect(valores.nombre).toBe("Ana");
     expect(valores.apellido).toBe("Ejemplo");
     expect(valores.fechaAltaMatricula).toBe("2020-03-01");
-    expect(valores.especialidades).toBe("Pie diabético");
     expect(valores.lugarAtencion).toBe("Consultorio ficticio");
   });
 
@@ -183,13 +166,13 @@ describe("valoresInicialesDeLegajo", () => {
       },
     });
     expect(valores.nombre).toBe("Ana");
-    expect(valores.especialidades).toBe("Ortesis");
     expect(valores.lugarAtencion).toBe("Localidad Ficticia");
+    // La clave inerte de `datos` no se expone en el borrador del formulario.
+    expect(valores).not.toHaveProperty("especialidades");
   });
 
   it("devuelve cadenas vacías sin adenda", () => {
     const valores = valoresInicialesDeLegajo(detalleBase());
     expect(valores.nombre).toBe("");
-    expect(valores.especialidades).toBe("");
   });
 });

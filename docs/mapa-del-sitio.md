@@ -18,6 +18,7 @@ flowchart TD
   publico --> autoridades["/autoridades"]
   publico --> legislacion["/legislacion"]
   publico --> reservar["/reservar Turno con DNI"]
+  publico --> matricularme["/matricularme Solicitud de matriculación"]
   publico --> ingresar["/ingresar"]
 
   colegio --> panel["/panel"]
@@ -28,12 +29,16 @@ flowchart TD
   panel --> credenciales["/panel/credenciales"]
   panel --> agenda["/panel/agenda"]
   panel --> sitioPublico["/panel/sitio-publico Cursos, eventos, autoridades y legislación"]
+  panel --> solicitudes["/panel/solicitudes-matriculacion"]
+  panel --> sugerenciasPanel["/panel/sugerencias Quejas y sugerencias"]
   panel --> historia["/panel/historia-clinica"]
   panel --> finanzas["/panel/finanzas"]
 
   matriculado --> pro["/profesional"]
   pro --> miLegajo["/profesional/mi-legajo"]
   pro --> miCredencial["/profesional/mi-credencial"]
+  pro --> miDocumentacion["/profesional/mi-documentacion"]
+  pro --> sugerenciasPro["/profesional/sugerencias Enviar queja o sugerencia"]
   pro --> miAgenda["/profesional/mi-agenda"]
   pro --> pacientes["/profesional/mis-pacientes"]
   pro --> pacienteNuevo["/profesional/mis-pacientes/nueva"]
@@ -42,15 +47,15 @@ flowchart TD
 
 ## Qué ve cada rol
 
-| Rol                          | Dónde entra             | Qué hace, según la propuesta                                                                        |
-| ---------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Público                      | Sitio abierto           | Verifica una credencial por token, consulta habilitados, autoridades, legislación y capacitaciones. |
-| Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio.                     |
-| `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos.                                                    |
-| `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos, gastos y cuotas.                         |
-| `profesional`                | `/profesional`          | Su documentación, su agenda, las historias de sus pacientes y las capacitaciones.                   |
+| Rol                          | Dónde entra             | Qué hace, según la propuesta                                                                                        |
+| ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Público                      | Sitio abierto           | Verifica una credencial por token, consulta habilitados, autoridades, legislación y capacitaciones.                 |
+| Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio.                                     |
+| `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos, solicitudes de matriculación.                                      |
+| `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos, gastos y cuotas.                                         |
+| `profesional`                | `/profesional`          | Su documentación, su agenda, las historias de sus pacientes, las capacitaciones y el buzón de quejas y sugerencias. |
 
-La guardia de cada zona sigue sin estar activa hasta la etapa 1, cuando su tarea de guardias reemplace la decisión provisional del [ADR 0004](adr/0004-guardias-sin-autenticar.md). El ADR no se reescribe: queda como decisión histórica.
+La guardia de cada zona está activa por permiso desde la etapa 1 ([ADR 0005](adr/0005-sesion-y-guardias-por-permiso.md)); el ADR 0004 queda como decisión histórica. Las rutas de la reunión 2026-12-13 (`/matricularme`, `/panel/solicitudes-matriculacion`, `/panel/sugerencias`, `/profesional/mi-documentacion` y `/profesional/sugerencias`) se rigen por la misma política.
 
 ## Navegación
 

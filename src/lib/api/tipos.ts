@@ -24,6 +24,8 @@ export type Problema = {
   codigo?: string;
   requestId?: string;
   errores?: { campo?: string; codigo?: string; mensaje?: string }[];
+  /** Extensión del `409 DOCUMENTACION_INCOMPLETA` (RN-1.19): tipos obligatorios sin aprobar. */
+  documentosFaltantes?: { codigo: string; nombre: string }[];
 };
 
 export type Sesion = {
@@ -61,47 +63,52 @@ export type DatosPersonales = {
   domicilio: string | null;
 };
 
-/** `documentoId` apunta a un `Documento` de la etapa 1 que respalda el ítem. */
-export type CursoRealizado = {
-  id: Uuid;
-  nombre: string;
-  institucion: string;
-  fecha: string | null;
-  horas: number | null;
-  documentoId: Uuid | null;
-};
+/**
+ * Tipos de formación del legajo (reunión 2026-12-13, RN-1.21 del backend):
+ * reemplazan a `curso`/`titulo`/`certificacion` del diseño de la adenda.
+ */
+export const TIPOS_FORMACION = ["especializacion", "diploma", "curso", "otro"] as const;
+export type TipoFormacion = (typeof TIPOS_FORMACION)[number];
 
-export type TituloDiploma = {
+export const ESTADOS_VALIDACION_FORMACION = ["pendiente", "validada"] as const;
+export type EstadoValidacionFormacion = (typeof ESTADOS_VALIDACION_FORMACION)[number];
+
+/**
+ * Ítem de formación, como lo devuelve el backend runtime: lista plana discriminada
+ * por `tipo`. `documentoId` apunta a un `Documento` de la etapa 1 que respalda el ítem.
+ * La validación (reunión 2026-12-13) la hace el personal contra un respaldo aprobado.
+ */
+export type Formacion = {
   id: Uuid;
+  tipo: TipoFormacion;
   titulo: string;
   institucion: string;
-  anio: number | null;
-  documentoId: Uuid | null;
-};
-
-export type Certificacion = {
-  id: Uuid;
-  nombre: string;
-  institucion: string;
   fecha: string | null;
   anio: number | null;
+  /** Solo en cursos. */
+  horas: number | null;
   detalle: string | null;
   documentoId: Uuid | null;
+  tieneRespaldo: boolean;
+  estadoValidacion: EstadoValidacionFormacion;
+  validadaEn: FechaHora | null;
 };
 
-export type Formacion = {
-  cursos: CursoRealizado[];
-  titulos: TituloDiploma[];
-  certificaciones: Certificacion[];
+/** Formación pública: sin `documentoId`; el backend solo expone ítems validados. */
+export type FormacionPublica = Omit<Formacion, "documentoId" | "estadoValidacion" | "validadaEn">;
+
+export type FormacionAlta = {
+  tipo: TipoFormacion;
+  titulo: string;
+  institucion: string;
+  fecha?: string;
+  anio?: number;
+  horas?: number;
+  detalle?: string;
+  documentoId?: Uuid;
 };
 
-/** Formación pública: sin `documentoId`, solo si hay respaldo documental registrado. */
-type SinDocumento<T> = Omit<T, "documentoId"> & { respaldoDocumental: boolean };
-export type FormacionPublica = {
-  cursos: SinDocumento<CursoRealizado>[];
-  titulos: SinDocumento<TituloDiploma>[];
-  certificaciones: SinDocumento<Certificacion>[];
-};
+export type FormacionCambios = Partial<FormacionAlta>;
 
 /** Campos opcionales de la adenda: el backend puede no devolverlos todavía. */
 export type CamposAdendaLegajo = {
@@ -109,7 +116,6 @@ export type CamposAdendaLegajo = {
   apellido?: string | null;
   fechaAltaMatricula?: string | null;
   fotoUrl?: string | null;
-  especialidades?: string[];
   lugarAtencion?: string | null;
 };
 
@@ -120,8 +126,8 @@ export type PerfilPublico = {
   fotoUrl: string | null;
   matricula: string;
   estadoHabilitacion: EstadoHabilitacion;
-  especialidades: string[];
-  formacion: FormacionPublica;
+  /** Solo ítems validados por el personal; sin especialidades hasta la etapa 9 (RN-3.22). */
+  formacion: FormacionPublica[];
 };
 
 export type ProfesionalDetalle = Profesional &
@@ -133,7 +139,7 @@ export type ProfesionalDetalle = Profesional &
     userId: Uuid | null;
     /** Credencial vigente resumida; el detalle completo sale de `getCredencial`. */
     credencial: { id: Uuid; emitidaEn: FechaHora } | null;
-    formacion?: Formacion;
+    formacion?: Formacion[];
     creadoEn: FechaHora;
     actualizadoEn: FechaHora;
     documentacion: { presentados: number; faltantes: number };
@@ -162,8 +168,22 @@ export type TipoDocumento = {
   obligatorio: boolean;
 };
 
-export const ESTADOS_DOCUMENTO = ["presentado", "faltante"] as const;
+/**
+ * Circuito de revisión de la reunión 2026-12-13 (RN-1.15 del backend).
+ * «Faltante» ya no es una fila: es la ausencia de documento activo para el tipo
+ * y se deriva con `SituacionDocumento` (RN-1.18).
+ */
+export const ESTADOS_DOCUMENTO = ["presentado", "aprobado", "observado", "rechazado"] as const;
 export type EstadoDocumento = (typeof ESTADOS_DOCUMENTO)[number];
+
+/** Situación de un tipo obligatorio sin aprobar, derivada en el servidor (RN-1.18). */
+export const SITUACIONES_DOCUMENTO = [
+  "sin_presentar",
+  "en_revision",
+  "observado",
+  "rechazado",
+] as const;
+export type SituacionDocumento = (typeof SITUACIONES_DOCUMENTO)[number];
 
 export type Documento = {
   id: Uuid;
@@ -172,17 +192,34 @@ export type Documento = {
   estado: EstadoDocumento;
   anio: number | null;
   presentadoEn: FechaHora | null;
+  /** Respaldo digital en `/v1/archivos` con contexto `documentos/legajo`, o null. */
+  archivoId: Uuid | null;
+  /** Motivo de la última observación o rechazo, visible también para el profesional. */
+  motivoRevision: string | null;
+  revisadoEn: FechaHora | null;
 };
 
+/** Alta administrativa por el personal: entra siempre en `presentado` (RN-1.15). */
 export type DocumentoAlta = {
   profesionalId: Uuid;
   tipoDocumentoId: Uuid;
-  estado: EstadoDocumento;
   anio?: number;
   presentadoEn?: FechaHora;
+  archivoId?: Uuid;
 };
 
-export type DocumentoCambios = Partial<Pick<DocumentoAlta, "estado" | "anio" | "presentadoEn">>;
+/** Corrección de metadatos por el personal; las transiciones van por los endpoints de revisión. */
+export type DocumentoCambios = Partial<Pick<DocumentoAlta, "anio" | "presentadoEn" | "archivoId">>;
+
+/** Presentación propia del profesional (`POST /v1/profesionales/yo/documentos`). */
+export type DocumentoPresentacion = {
+  tipoDocumentoId: Uuid;
+  anio?: number;
+  archivoId?: Uuid;
+};
+
+/** Re-presentación sobre un observado: vuelve a `presentado` (PATCH propio). */
+export type DocumentoRePresentacion = { archivoId: Uuid };
 
 export type FiltrosDocumentos = {
   profesionalId?: Uuid;
@@ -222,9 +259,9 @@ export type LegajoPropio = CamposAdendaLegajo & {
   nombreCompleto: string;
   matricula: string;
   estadoHabilitacion: EstadoHabilitacion;
-  documentacionFaltante: { codigo: string; nombre: string }[];
+  documentacionFaltante: { codigo: string; nombre: string; situacion?: SituacionDocumento }[];
   datosPersonales?: DatosPersonales | null;
-  formacion?: Formacion;
+  formacion?: Formacion[];
 };
 
 /** Respuesta de `POST /v1/auth/ingreso` (identificador + contraseña propia). */
@@ -410,4 +447,101 @@ export type Estadisticas = {
       actorRoles: string[];
     }[];
   } | null;
+};
+
+/* === Reunión 2026-12-13: panel de inicio, exportación, matriculación y sugerencias === */
+
+/** Entrada de actividad reciente del panel: solo tipo, cuándo y legajo afectado (RN-1.22). */
+export type ActividadReciente = {
+  tipo: string;
+  ocurridoEn: FechaHora;
+  profesional: { id: Uuid; nombreCompleto: string; matricula: string } | null;
+};
+
+/** `GET /v1/panel/resumen` — vista operativa de presidencia y secretaría, no la auditoría. */
+export type PanelResumen = {
+  generadoEn: FechaHora;
+  matriculados: {
+    registrados: number;
+    habilitados: number;
+    noHabilitados: number;
+    pendientes: number;
+  };
+  documentacion: {
+    incompletos: number;
+    presentacionesEnRevision: number;
+  };
+  actividadReciente: ActividadReciente[];
+};
+
+/** Ítem de `GET /v1/panel/documentacion-faltante` (bandeja del circuito de revisión). */
+export type ProfesionalDocumentacionPendiente = {
+  profesional: {
+    id: Uuid;
+    nombreCompleto: string;
+    matricula: string;
+    estadoHabilitacion: EstadoHabilitacion;
+  };
+  sinPresentar: number;
+  enRevision: number;
+  observados: number;
+  rechazados: number;
+  tiposPendientes: { id: Uuid; codigo: string; nombre: string; situacion: SituacionDocumento }[];
+};
+
+export const ESTADOS_SOLICITUD_MATRICULACION = [
+  "nueva",
+  "observada",
+  "aprobada",
+  "rechazada",
+] as const;
+export type EstadoSolicitudMatriculacion = (typeof ESTADOS_SOLICITUD_MATRICULACION)[number];
+
+/** Documento de respaldo declarado en la solicitud (se declara, no se sube: RN-3.13). */
+export type DocumentoDeclarado = { tipo: string; detalle?: string };
+
+/** Solicitud de matriculación de recién egresados (etapa 3, reunión 2026-12-13). */
+export type SolicitudMatriculacion = {
+  id: Uuid;
+  nombreCompleto: string;
+  email: string;
+  telefono: string;
+  documentos: DocumentoDeclarado[];
+  estado: EstadoSolicitudMatriculacion;
+  motivoResolucion: string | null;
+  /** Legajo creado al aprobar, o null. */
+  profesionalId: Uuid | null;
+  creadoEn: FechaHora;
+  resueltaEn: FechaHora | null;
+};
+
+/** Envío público: sin cuenta, con `Idempotency-Key` y respuesta uniforme (RN-3.11/3.14). */
+export type SolicitudMatriculacionAlta = {
+  nombreCompleto: string;
+  email: string;
+  telefono: string;
+  documentos: DocumentoDeclarado[];
+};
+
+export type ResolucionSolicitud =
+  | { resolucion: "aprobada"; matricula: string; motivo?: string }
+  | { resolucion: "observada" | "rechazada"; motivo: string };
+
+export const ESTADOS_SUGERENCIA = ["nueva", "en_revision", "respondida", "cerrada"] as const;
+export type EstadoSugerencia = (typeof ESTADOS_SUGERENCIA)[number];
+
+export const TIPOS_SUGERENCIA = ["queja", "sugerencia"] as const;
+export type TipoSugerencia = (typeof TIPOS_SUGERENCIA)[number];
+
+/** Queja o sugerencia interna para la comisión directiva (anexo de la etapa 3). */
+export type Sugerencia = {
+  id: Uuid;
+  tipo: TipoSugerencia;
+  texto: string;
+  estado: EstadoSugerencia;
+  /** El autor lo decide la configuración del tenant en el backend; puede venir omitido. */
+  autor?: { nombreCompleto: string; matricula: string } | null;
+  respuesta: string | null;
+  creadoEn: FechaHora;
+  respondidaEn: FechaHora | null;
 };

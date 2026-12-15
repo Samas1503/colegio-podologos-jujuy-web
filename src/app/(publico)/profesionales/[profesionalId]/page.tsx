@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { perfilPublico } from "@/lib/api/publico-servidor";
 import { claseDeError } from "@/lib/api/errores";
-import { aPerfilPublico, formacionUnificada, tituloPrincipal } from "@/lib/legajos/perfil";
+import { aPerfilPublico, ordenarFormacion, tituloPrincipal } from "@/lib/legajos/perfil";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
@@ -98,8 +98,8 @@ async function Contenido({
   const perfil = aPerfilPublico(respuesta);
   if (!perfil) return <NoEncontrado />;
 
-  const items = formacionUnificada(perfil.formacion);
-  const conRespaldo = items.filter((item) => item.respaldoDocumental).length;
+  const items = ordenarFormacion(perfil.formacion);
+  const conRespaldo = items.filter((item) => item.tieneRespaldo).length;
 
   return (
     <article className="tarjeta-flotante flex flex-col gap-8 p-5 md:p-8">
@@ -110,7 +110,6 @@ async function Contenido({
         estadoHabilitacion={perfil.estadoHabilitacion}
         matricula={perfil.matricula}
         tituloProfesional={tituloPrincipal(perfil.formacion)}
-        especialidades={perfil.especialidades}
       />
 
       <InsigniasConfianza

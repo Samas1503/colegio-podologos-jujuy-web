@@ -2,6 +2,7 @@ import { CircleCheck, CircleX } from "lucide-react";
 import type { Verificacion } from "@/lib/api/tipos";
 import { formatearFechaHora } from "@/lib/formato";
 import { SITIO } from "@/config/sitio";
+import { RECORDATORIO_RESULTADO } from "@/lib/verificacion/aviso-publico";
 import { ImagenLogo } from "@/components/marca/imagen-logo";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ export function PiezaVerificacion({
         <p className="border-t border-border pt-3 text-base text-muted-foreground">
           Consultado el {formatearFechaHora(consultadoEn)}
         </p>
+        <p className="text-base">{RECORDATORIO_RESULTADO}</p>
       </div>
     </article>
   );

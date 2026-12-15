@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LegajoPropio } from "@/lib/api/tipos";
 import type { ItemActividad } from "@/lib/legajos/actividad";
-import { formacionUnificada, tituloPrincipal } from "@/lib/legajos/perfil";
+import { ordenarFormacion, tituloPrincipal } from "@/lib/legajos/perfil";
 import { LineaDeTiempoFormacion } from "@/components/formacion/linea-de-tiempo-formacion";
 import { ActividadReciente } from "@/components/perfil/actividad-reciente";
 import { BloqueCambiarFoto } from "@/components/perfil/bloque-cambiar-foto";
@@ -31,7 +31,7 @@ export function VistaLegajoPropio({
   /** El formulario de subida de documentación (lo arma la página). */
   subidorDocumentacion?: ReactNode;
 }) {
-  const itemsFormacion = legajo.formacion ? formacionUnificada(legajo.formacion) : [];
+  const itemsFormacion = ordenarFormacion(legajo.formacion ?? []);
 
   return (
     <div className="flex flex-col gap-8">
@@ -43,7 +43,6 @@ export function VistaLegajoPropio({
         tituloProfesional={tituloPrincipal(legajo.formacion)}
         fechaAltaMatricula={legajo.fechaAltaMatricula}
         lugarAtencion={legajo.lugarAtencion}
-        especialidades={legajo.especialidades ?? []}
         nivelTitulo={2}
         datosPrivados={
           legajo.datosPersonales

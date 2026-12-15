@@ -424,7 +424,7 @@ Accesibilidad objetivo: WCAG 2.2 AA (1.1.1, 1.3.1, 1.4.1, 1.4.3, 1.4.4, 1.4.10, 
 - **PA-4A.11** Validación de la anatomía del modelo 3D (pie y mano) por la podóloga.
 - **PA-4A.12** Si hace falta una zona propia para el tobillo. Hoy el tobillo forma parte de `PIE-RETROPIE-DORSAL` («Retropié y tobillo»); se propone evaluar un código `PIE-TOBILLO` en el catálogo del backend.
 - **PA-4A.13** Títulos en español de la CIE-10: obtenerlos de la fuente oficial de la DEIS antes de mostrarlos como oficiales. Las traducciones del prototipo son provisionales.
-- Siguen abiertas las preguntas generales del proyecto (correo del Colegio, Ley 5784/13 o /18, teléfono de una autoridad).
+- Siguen abiertas las preguntas generales del proyecto (correo del Colegio, teléfono de una autoridad. La ley quedó confirmada: 5784/18).
 
 ## 15. Desglose de tareas
 

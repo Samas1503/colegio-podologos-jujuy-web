@@ -13,6 +13,7 @@ import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { EstadoError } from "@/components/estados/estado-error";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
+import { AvisoCredencialPrueba } from "@/components/credencial/aviso-credencial-prueba";
 
 export const metadata: Metadata = {
   title: "Mi credencial",
@@ -114,6 +115,7 @@ function MarcoMiCredencial({ children }: { children: React.ReactNode }) {
       <h1 className="text-2xl font-bold tracking-tight text-balance md:text-3xl print:hidden">
         Mi credencial
       </h1>
+      <AvisoCredencialPrueba />
       {children}
     </div>
   );

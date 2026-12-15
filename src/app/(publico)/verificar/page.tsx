@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  INTRODUCCION_VERIFICACION,
+  PASOS_VERIFICACION,
+  REFERENCIA_PADRON,
+  RENGLON_LEY,
+} from "@/lib/verificacion/aviso-publico";
 import { CLASES_ACENTO, acentoPorIndice } from "@/lib/tema/acentos";
 import { cn } from "@/lib/utils";
 
@@ -10,16 +16,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const PASOS_ESCANEO = [
-  "Abra la cámara de su teléfono, como para sacar una foto.",
-  "Apunte al código QR impreso en la credencial, sin sacar la foto, hasta que aparezca un enlace en la pantalla.",
-  "Toque ese enlace: se abre la verificación del Colegio con el resultado al momento.",
-] as const;
-
 /**
- * Orientación cuando falta el token del QR. No consume API: explica cómo escanear
- * la credencial con la cámara del teléfono y orienta al padrón. Todavía no hay
- * búsqueda por número de matrícula.
+ * Orientación cuando falta el token del QR, con el aviso compartido de RN-3.21:
+ * introducción exacta, cuatro pasos y renglón de ley de la misma fuente que la
+ * portada y el padrón. No consume API.
  */
 export default function Page() {
   return (
@@ -48,9 +48,10 @@ export default function Page() {
         </header>
 
         <div className="flex max-w-prose flex-col gap-5">
-          <h2 className="text-2xl font-bold tracking-tight">Cómo escanear el código QR</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Cómo verificar una credencial</h2>
+          <p className="text-lg">{INTRODUCCION_VERIFICACION}</p>
           <ol className="flex flex-col gap-4">
-            {PASOS_ESCANEO.map((paso, indice) => {
+            {PASOS_VERIFICACION.map((paso, indice) => {
               const acento = CLASES_ACENTO[acentoPorIndice(indice)];
               return (
                 <li key={paso} className="flex items-start gap-4">
@@ -78,14 +79,17 @@ export default function Page() {
             habilitada o no habilitada y el nombre del Colegio. No muestra el legajo, la
             documentación ni ningún otro dato personal.
           </p>
+          <p className="text-base text-muted-foreground">{RENGLON_LEY}</p>
           <div className="flex items-start gap-4 rounded-2xl border border-border bg-card p-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-acento-1-suave text-acento-1-texto">
               <QrCode aria-hidden="true" className="size-5" />
             </span>
             <p className="pt-1 text-lg">
-              Si no tiene la credencial a mano, no hay problema: la verificación solo se hace
-              escaneando el código QR. Por ahora no se puede consultar escribiendo el número de
-              matrícula.
+              {REFERENCIA_PADRON}{" "}
+              <Link href="/padron" className="font-bold text-primary underline underline-offset-4">
+                Ir al padrón público
+              </Link>
+              .
             </p>
           </div>
         </div>

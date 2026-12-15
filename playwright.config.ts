@@ -38,7 +38,6 @@ export default defineConfig({
         NEXT_PUBLIC_API_BASE_URL: `http://127.0.0.1:${PUERTO_API}`,
         API_BASE_URL: `http://127.0.0.1:${PUERTO_API}`,
         NEXT_PUBLIC_TENANT_SLUG: "colegio-podologos-jujuy",
-        AUTH_PROVEEDOR: "dev",
       },
     },
   ],

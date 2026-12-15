@@ -14,7 +14,6 @@ import { TarjetaIndicador } from "@/components/graficos/tarjeta-indicador";
 import { EstadoRegistroInsignia } from "@/components/usuarios/estado-registro";
 import {
   datosAltasPorAnio,
-  filasEspecialidades,
   filasFaltantesPorTipo,
   filasLocalidades,
   recientesVisibles,
@@ -110,7 +109,6 @@ export function TableroEstadisticas({ estadisticas }: { estadisticas: Estadistic
         {legajos ? <SeccionEstadoMatricula legajos={legajos} /> : null}
         {documentacion ? <SeccionDocumentacion documentacion={documentacion} /> : null}
         {legajos ? <SeccionAltasPorAnio legajos={legajos} /> : null}
-        {legajos ? <SeccionEspecialidades legajos={legajos} /> : null}
         {legajos ? <SeccionLocalidades legajos={legajos} /> : null}
         {credenciales ? <SeccionCredenciales credenciales={credenciales} /> : null}
         {contenidos ? <SeccionActividadesPorMes contenidos={contenidos} /> : null}
@@ -197,23 +195,6 @@ function SeccionAltasPorAnio({ legajos }: { legajos: Bloque<"legajos"> }) {
             : "legajos no tienen fecha de alta registrada."}
         </p>
       ) : null}
-    </TarjetaGrafico>
-  );
-}
-
-function SeccionEspecialidades({ legajos }: { legajos: Bloque<"legajos"> }) {
-  const filas = filasEspecialidades(legajos.especialidades);
-  return (
-    <TarjetaGrafico
-      id="especialidades"
-      titulo="Especialidades"
-      descripcion="Especialidades declaradas en los legajos."
-    >
-      {filas.length > 0 ? (
-        <GraficoBarrasHorizontales filas={filas} etiqueta="Especialidades más frecuentes" />
-      ) : (
-        <SinFilas>Todavía no hay especialidades registradas en los legajos.</SinFilas>
-      )}
     </TarjetaGrafico>
   );
 }

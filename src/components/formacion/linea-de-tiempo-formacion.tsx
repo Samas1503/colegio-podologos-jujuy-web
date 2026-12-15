@@ -1,7 +1,17 @@
-import { Award, BookOpen, FileCheck2, FileX2, GraduationCap } from "lucide-react";
+import {
+  Award,
+  BadgeCheck,
+  BookOpen,
+  Clock3,
+  FileCheck2,
+  FileX2,
+  GraduationCap,
+  ScrollText,
+} from "lucide-react";
+import { ValidacionFormacion } from "@/components/formacion/validacion-formacion";
 import { cn } from "@/lib/utils";
 import { CLASES_ACENTO, acentoPorIndice } from "@/lib/tema/acentos";
-import type { ItemFormacion } from "@/lib/legajos/perfil";
+import type { Formacion, FormacionPublica } from "@/lib/api/tipos";
 
 /**
  * Formación profesional como línea de tiempo vertical: un riel continuo a la
@@ -13,19 +23,24 @@ import type { ItemFormacion } from "@/lib/legajos/perfil";
  */
 
 const ICONO_TIPO = {
-  titulo: GraduationCap,
-  certificacion: Award,
+  especializacion: Award,
+  diploma: GraduationCap,
   curso: BookOpen,
+  otro: ScrollText,
 } as const;
 
 const ETIQUETA_TIPO = {
-  titulo: "Título o diploma",
-  certificacion: "Certificación o especialización",
+  especializacion: "Especialización",
+  diploma: "Diploma",
   curso: "Curso",
+  otro: "Otro",
 } as const;
 
 /** El año destacado sale de la fecha exacta si hay, si no del año declarado. */
-function fechaVisible(item: ItemFormacion): { texto: string; dateTime: string } | null {
+function fechaVisible(item: {
+  fecha: string | null;
+  anio: number | null;
+}): { texto: string; dateTime: string } | null {
   if (item.fecha) {
     const tiempo = new Date(item.fecha);
     if (!Number.isNaN(tiempo.getTime())) {
@@ -39,9 +54,19 @@ function fechaVisible(item: ItemFormacion): { texto: string; dateTime: string } 
 export function LineaDeTiempoFormacion({
   items,
   className,
+  validacion,
 }: {
-  items: ItemFormacion[];
+  /** Ítems ya ordenados con `ordenarFormacion` (especializaciones primero). */
+  items: (Formacion | FormacionPublica)[];
   className?: string;
+  /**
+   * Vista interna de la ficha: habilita las acciones de validación de cada ítem.
+   * `respaldoAprobadoPorDocumento` dice si el documento de respaldo está aprobado (RN-1.20).
+   */
+  validacion?: {
+    profesionalId: string;
+    respaldoAprobadoPorDocumento: (documentoId: string | null) => boolean;
+  };
 }) {
   if (items.length === 0) {
     return (
@@ -64,7 +89,7 @@ export function LineaDeTiempoFormacion({
         const acento = CLASES_ACENTO[acentoPorIndice(indice)];
         return (
           <li
-            key={`${item.tipo}-${item.titulo}-${indice}`}
+            key={item.id || `${item.tipo}-${item.titulo}-${indice}`}
             className="relative flex items-start gap-4 sm:gap-5"
           >
             {/* Marcador del riel: círculo de marca con ícono por tipo. */}
@@ -107,8 +132,34 @@ export function LineaDeTiempoFormacion({
               {item.detalle ? (
                 <p className="mt-1 text-base text-muted-foreground">{item.detalle}</p>
               ) : null}
+              {"estadoValidacion" in item && item.estadoValidacion === "validada" ? (
+                <p className="mt-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-exito/40 bg-exito-fondo px-3 py-1 text-base font-bold text-exito">
+                    <BadgeCheck aria-hidden="true" className="size-4 shrink-0" />
+                    Validada por el Colegio
+                  </span>
+                </p>
+              ) : null}
+              {"estadoValidacion" in item && item.estadoValidacion === "pendiente" ? (
+                <p className="mt-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-advertencia/40 bg-advertencia-fondo px-3 py-1 text-base font-bold text-advertencia">
+                    <Clock3 aria-hidden="true" className="size-4 shrink-0" />
+                    Pendiente de validación
+                  </span>
+                </p>
+              ) : null}
+              {validacion && "estadoValidacion" in item ? (
+                <ValidacionFormacion
+                  profesionalId={validacion.profesionalId}
+                  formacionId={item.id}
+                  estadoValidacion={item.estadoValidacion}
+                  respaldoAprobado={validacion.respaldoAprobadoPorDocumento(
+                    item.documentoId ?? null,
+                  )}
+                />
+              ) : null}
               <p className="mt-3">
-                {item.respaldoDocumental ? (
+                {item.tieneRespaldo ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-exito/40 bg-exito-fondo px-3 py-1 text-base font-bold text-exito">
                     <FileCheck2 aria-hidden="true" className="size-4 shrink-0" />
                     Con respaldo documental

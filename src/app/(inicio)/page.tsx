@@ -7,6 +7,7 @@ import {
   AccesosRapidos,
   ElColegio,
   Funciones,
+  LlamadoMatriculacion,
   PasosVerificacion,
 } from "@/components/portada/secciones";
 import { entornoPublico } from "@/config/entorno";
@@ -49,6 +50,7 @@ export default function Page() {
       {/* Las secciones siguen dentro del contenedor estándar del sitio; el hero
           ocupa casi todo el ancho como en la referencia. */}
       <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-8">
+        <LlamadoMatriculacion />
         <ElColegio />
         <Funciones />
         <PasosVerificacion />

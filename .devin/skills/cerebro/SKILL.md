@@ -20,14 +20,14 @@ Usar esta habilidad al inicio y al final de cada sesión de trabajo en este repo
 
 ## Contexto fijo del proyecto
 
-- Este repo es el frontend del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13) y un tenant de la API multi-tenant `gestion-profesionales-api`.
+- Este repo es el frontend del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/18) y un tenant de la API multi-tenant `gestion-profesionales-api`.
 - El tenant es `colegio-podologos-jujuy`. Toda ruta de API cuelga de `/v1` y el cliente envía `X-Tenant-Slug` como selector de tenant, no como credencial.
 - El backend concentra las reglas de negocio. El frontend no reimplementa habilitación, legajos, turnos, historia clínica ni finanzas si eso corresponde al servidor.
 - El producto es mobile-first, para personal administrativo y pacientes que usan el teléfono; hay adultos mayores entre los usuarios.
 - El trabajo está dividido en cinco etapas más una etapa 6 planificada. No implementar una etapa completa “de paso”. La etapa 6 (comisión por uso del sistema) no se implementa hasta su aprobación expresa.
 - Códigos de rol aceptados: `presidencia`, `secretaria`, `tesoreria`, `administrador_institucion`, `profesional`, `paciente`, `administrador_plataforma` y público sin código. El rol `comision` fue eliminado. En la interfaz se dice «profesional matriculado», pero el código de rol es `profesional`.
 - La sesión y los permisos salen de `GET /v1/auth/me`, nunca de `user_metadata`. El token va solo del lado del servidor.
-- Supabase queda para Auth. Tiempo real: SSE por proxy de Next para afecciones; turnos por sondeo y rechazo `409`.
+- La autenticación es propia del backend (credenciales por `POST /v1/auth/ingreso`); no hay Supabase (la base está en Neon). Tiempo real: SSE por proxy de Next para afecciones; turnos por sondeo y rechazo `409`.
 - Interfaz en español claro de Argentina, con trato de usted. Accesibilidad WCAG AA, texto de cuerpo de al menos 18px, controles principales de al menos 48px, foco visible y solo modo claro.
 - La verificación pública muestra solamente nombre, matrícula, habilitación y Colegio. No mostrar legajos, DNI, próximos turnos ni datos personales.
 

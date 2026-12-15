@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 /**
  * Cabecera de perfil del profesional (ficha de legajo, «Mi legajo» y perfil
  * público): avatar grande con aro de marca, nombre, estado de habilitación,
- * matrícula, especialidades e íconos de datos. Los datos personales y los
+ * matrícula e íconos de datos. Los datos personales y los
  * botones de contacto solo se renderizan cuando `datosPrivados` está presente;
  * la vista pública nunca los recibe.
  */
@@ -85,7 +85,6 @@ export function CabeceraPerfil({
   tituloProfesional,
   fechaAltaMatricula,
   lugarAtencion,
-  especialidades = [],
   datosPrivados,
   acciones,
   nivelTitulo = 1,
@@ -97,7 +96,6 @@ export function CabeceraPerfil({
   tituloProfesional?: string | null;
   fechaAltaMatricula?: string | null;
   lugarAtencion?: string | null;
-  especialidades?: string[];
   datosPrivados?: DatosPrivadosPerfil | null;
   acciones?: React.ReactNode;
   nivelTitulo?: 1 | 2;
@@ -150,21 +148,6 @@ export function CabeceraPerfil({
                   {lugarAtencion}
                 </FilaDato>
               ) : null}
-            </ul>
-          ) : null}
-
-          {especialidades.length > 0 ? (
-            <ul className="flex flex-wrap gap-2" aria-label="Especialidades">
-              {especialidades.map((especialidad) => (
-                <li key={especialidad}>
-                  <Badge
-                    variant="secondary"
-                    className="min-h-8 border-acento-1-borde bg-acento-1-suave px-3 text-base text-acento-1-texto"
-                  >
-                    {especialidad}
-                  </Badge>
-                </li>
-              ))}
             </ul>
           ) : null}
 

@@ -64,7 +64,7 @@ export const enlacesPublicosSecundarios = [
   {
     href: "/legislacion",
     etiqueta: "Legislación",
-    descripcion: "Normas del ejercicio, incluida la Ley 5784/13.",
+    descripcion: "Normas del ejercicio, incluida la Ley 5784/18.",
   },
 ] as const satisfies readonly EnlaceNav[];
 
@@ -85,6 +85,20 @@ export const enlacesPanel = [
     etiqueta: "Legajos",
     descripcion: "Datos y habilitación de cada matriculado.",
     icono: "legajos",
+  },
+  {
+    href: "/panel/solicitudes-matriculacion",
+    permiso: "solicitudes_matriculacion.leer",
+    etiqueta: "Solicitudes de matriculación",
+    descripcion: "Solicitudes de personas recién egresadas.",
+    icono: "legajos",
+  },
+  {
+    href: "/panel/sugerencias",
+    permiso: "sugerencias.leer",
+    etiqueta: "Quejas y sugerencias",
+    descripcion: "Buzón de la comisión directiva.",
+    icono: "usuarios",
   },
   {
     href: "/panel/credenciales",
@@ -140,11 +154,25 @@ export const enlacesProfesional = [
     icono: "legajos",
   },
   {
+    href: "/profesional/mi-documentacion",
+    permiso: "documentos.presentar",
+    etiqueta: "Mi documentación",
+    descripcion: "Presentar y seguir los documentos requeridos.",
+    icono: "documentacion",
+  },
+  {
     href: "/profesional/mi-credencial",
     permiso: "credencial_propia.leer",
     etiqueta: "Mi credencial",
     descripcion: "Credencial y código QR.",
     icono: "credenciales",
+  },
+  {
+    href: "/profesional/sugerencias",
+    permiso: "sugerencias.registrar",
+    etiqueta: "Quejas y sugerencias",
+    descripcion: "Escribir a la comisión directiva.",
+    icono: "usuarios",
   },
 ] as const satisfies readonly EnlaceNav[];
 

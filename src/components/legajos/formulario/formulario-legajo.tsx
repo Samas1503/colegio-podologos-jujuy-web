@@ -202,23 +202,6 @@ export function FormularioLegajo({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="campo-especialidades">Especialidades</Label>
-          <p id="ayuda-especialidades" className="text-base text-muted-foreground">
-            Separe cada especialidad con una coma. Ejemplo: Pie diabético, Ortesis plantares.
-          </p>
-          <Input
-            id="campo-especialidades"
-            name="especialidades"
-            value={valores.especialidades}
-            onChange={cambiar("especialidades")}
-            autoComplete="off"
-            aria-invalid={errores?.especialidades ? true : undefined}
-            aria-describedby={`ayuda-especialidades${errores?.especialidades ? " error-especialidades" : ""}`}
-          />
-          <ErrorCampo id="error-especialidades" mensaje={errores?.especialidades} />
-        </div>
-
-        <div className="flex flex-col gap-2">
           <Label htmlFor="campo-lugar-atencion">Lugar de atención</Label>
           <Input
             id="campo-lugar-atencion"

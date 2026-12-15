@@ -102,12 +102,22 @@ export const TIPOS_DOCUMENTO = [
     obligatorio: true,
   },
   {
+    id: "40000000-0000-4000-8000-000000000004",
+    codigo: "DNI",
+    nombre: "DNI original y copia",
+    obligatorio: true,
+  },
+  {
     id: "40000000-0000-4000-8000-000000000003",
     codigo: "FOTO",
     nombre: "Foto carnet",
     obligatorio: false,
   },
 ];
+
+export const ID_TIPO_DNI = "40000000-0000-4000-8000-000000000004";
+export const ID_TIPO_TITULO = "40000000-0000-4000-8000-000000000001";
+export const ID_TIPO_SEGURO = "40000000-0000-4000-8000-000000000002";
 
 function idProfesional(n) {
   return `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -157,14 +167,21 @@ export function crearEstado() {
     actualizadoEn: "2026-01-10T13:00:00.000Z",
   });
 
+  // Circuito de la reunión 2026-12-13: sin filas «faltante» (se derivan) y con
+  // respaldo digital, motivo y fecha de revisión. Ana Ejemplo cubre todo el circuito:
+  // título aprobado con respaldo, DNI observado para re-presentar y seguro en revisión.
+  // La emisión de su credencial queda bloqueada hasta aprobar los dos obligatorios.
   const documentos = [
     {
       id: "50000000-0000-4000-8000-000000000001",
       profesionalId: ID_PROFESIONAL_VINCULADO,
       tipoDocumento: TIPOS_DOCUMENTO[0],
-      estado: "presentado",
+      estado: "aprobado",
       anio: 2025,
       presentadoEn: "2025-04-02T12:00:00.000Z",
+      archivoId: "90000000-0000-4000-8000-000000000002",
+      motivoRevision: null,
+      revisadoEn: "2025-04-05T12:00:00.000Z",
     },
     {
       id: "50000000-0000-4000-8000-000000000002",
@@ -173,23 +190,69 @@ export function crearEstado() {
       estado: "presentado",
       anio: 2026,
       presentadoEn: "2026-03-10T12:00:00.000Z",
+      archivoId: "90000000-0000-4000-8000-000000000003",
+      motivoRevision: null,
+      revisadoEn: null,
     },
     {
       id: "50000000-0000-4000-8000-000000000003",
       profesionalId: ID_PROFESIONAL_VINCULADO,
       tipoDocumento: TIPOS_DOCUMENTO[2],
-      estado: "faltante",
+      estado: "observado",
       anio: 2026,
-      presentadoEn: null,
+      presentadoEn: "2026-03-11T12:00:00.000Z",
+      archivoId: null,
+      motivoRevision: "La imagen está borrosa, súbala de nuevo.",
+      revisadoEn: "2026-03-12T12:00:00.000Z",
     },
-  ].map((d) => ({
-    ...d,
-    tipoDocumento: {
-      id: d.tipoDocumento.id,
-      codigo: d.tipoDocumento.codigo,
-      nombre: d.tipoDocumento.nombre,
+    // Un documento rechazado de otro profesional, para las situaciones derivadas.
+    {
+      id: "50000000-0000-4000-8000-000000000004",
+      profesionalId: idProfesional(3),
+      tipoDocumento: TIPOS_DOCUMENTO[2],
+      estado: "rechazado",
+      anio: 2026,
+      presentadoEn: "2026-03-01T12:00:00.000Z",
+      archivoId: null,
+      motivoRevision: "El documento no es legible.",
+      revisadoEn: "2026-03-02T12:00:00.000Z",
     },
-  }));
+  ]
+    .map((d) => ({
+      ...d,
+      tipoDocumento: {
+        id: d.tipoDocumento.id,
+        codigo: d.tipoDocumento.codigo,
+        nombre: d.tipoDocumento.nombre,
+      },
+    }))
+    .concat(
+      // El resto de los legajos ficticios tiene los tres obligatorios aprobados, así la
+      // emisión de credencial de los tests no se bloquea. Quedan incompletos a propósito:
+      // el 1 (circuito completo de Ana), el 2 (todo sin presentar y no habilitado, para
+      // la bandeja y su filtro) y el 3 (con un rechazado, para el bloqueo de emisión).
+      profesionales
+        .filter((p) => {
+          const n = Number(p.matricula.replace("MP-", ""));
+          return p.id !== ID_PROFESIONAL_CON_ERROR && n >= 2 && n <= 60 && n !== 2 && n !== 3;
+        })
+        .flatMap((p) => {
+          const n = Number(p.matricula.replace("MP-", ""));
+          return [TIPOS_DOCUMENTO[0], TIPOS_DOCUMENTO[1], TIPOS_DOCUMENTO[2]].map(
+            (tipo, indiceTipo) => ({
+              id: `50000000-0000-4000-a000-${String(n * 10 + indiceTipo).padStart(12, "0")}`,
+              profesionalId: p.id,
+              tipoDocumento: { id: tipo.id, codigo: tipo.codigo, nombre: tipo.nombre },
+              estado: "aprobado",
+              anio: 2025,
+              presentadoEn: "2025-02-01T12:00:00.000Z",
+              archivoId: null,
+              motivoRevision: null,
+              revisadoEn: "2025-02-05T12:00:00.000Z",
+            }),
+          );
+        }),
+    );
 
   // Credenciales vigentes por profesionalId. El token solo aparece al final de urlVerificacion.
   const credenciales = new Map([
@@ -232,49 +295,65 @@ export function crearEstado() {
     });
   }
 
+  // Lista plana por ítem con el enum de la reunión (especializacion, diploma, curso,
+  // otro) y estado de validación. Ana: especialización y diploma validados contra
+  // el título aprobado; un curso validable con respaldo aprobado y otro sin respaldo.
+  const formacionItem = (n, profesionalId, tipo, titulo, extra = {}) => ({
+    id: `70000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    profesionalId,
+    tipo,
+    titulo,
+    institucion: "Institución Ejemplo",
+    fecha: null,
+    anio: null,
+    horas: null,
+    detalle: null,
+    documentoId: null,
+    tieneRespaldo: false,
+    estadoValidacion: "pendiente",
+    validadaEn: null,
+    ...extra,
+  });
   const formacion = new Map([
     [
       ID_PROFESIONAL_VINCULADO,
-      {
-        titulos: [
+      [
+        formacionItem(
+          1,
+          ID_PROFESIONAL_VINCULADO,
+          "especializacion",
+          "Especialización en pie diabético",
           {
-            id: "70000000-0000-4000-8000-000000000001",
-            titulo: "Podóloga",
-            institucion: "Instituto Ficticio de Podología",
-            anio: 2019,
-            documentoId: "50000000-0000-4000-8000-000000000001",
-          },
-        ],
-        certificaciones: [
-          {
-            id: "70000000-0000-4000-8000-000000000002",
-            nombre: "Especialización en pie diabético",
             institucion: "Universidad Ejemplo",
             fecha: "2022-06-15",
-            anio: 2022,
             detalle: "Formación de posgrado ficticia.",
-            documentoId: null,
+            documentoId: "50000000-0000-4000-8000-000000000001",
+            tieneRespaldo: true,
+            estadoValidacion: "validada",
+            validadaEn: "2026-03-15T12:00:00.000Z",
           },
-        ],
-        cursos: [
-          {
-            id: "70000000-0000-4000-8000-000000000003",
-            nombre: "Curso de ortesis plantares",
-            institucion: "Colegio de Podólogos de la Provincia de Jujuy",
-            fecha: "2024-09-20",
-            horas: 20,
-            documentoId: null,
-          },
-          {
-            id: "70000000-0000-4000-8000-000000000004",
-            nombre: "Bioseguridad en el consultorio",
-            institucion: "Asociación Ejemplo",
-            fecha: "2023-04-10",
-            horas: 8,
-            documentoId: "50000000-0000-4000-8000-000000000002",
-          },
-        ],
-      },
+        ),
+        formacionItem(2, ID_PROFESIONAL_VINCULADO, "diploma", "Podóloga", {
+          institucion: "Instituto Ficticio de Podología",
+          anio: 2019,
+          documentoId: "50000000-0000-4000-8000-000000000001",
+          tieneRespaldo: true,
+          estadoValidacion: "validada",
+          validadaEn: "2026-03-15T12:00:00.000Z",
+        }),
+        formacionItem(3, ID_PROFESIONAL_VINCULADO, "curso", "Curso de ortesis plantares", {
+          institucion: "Colegio de Podólogos de la Provincia de Jujuy",
+          fecha: "2024-09-20",
+          horas: 20,
+          documentoId: "50000000-0000-4000-8000-000000000001",
+          tieneRespaldo: true,
+        }),
+        formacionItem(4, ID_PROFESIONAL_VINCULADO, "curso", "Bioseguridad en el consultorio", {
+          institucion: "Asociación Ejemplo",
+          fecha: "2023-04-10",
+          horas: 8,
+        }),
+      ],
     ],
   ]);
 
@@ -301,7 +380,7 @@ export function crearEstado() {
       cuerpo:
         "## Presidencia\n\nNombre a confirmar (dato ficticio).\n\n## Secretaría\n\nNombre a confirmar (dato ficticio).",
     }),
-    contenido(2, "legislacion", "Ley 5784/13 del ejercicio de la podología", {
+    contenido(2, "legislacion", "Ley 5784/18 del ejercicio de la podología", {
       cuerpo: "Texto de ejemplo. [Fuente oficial](https://ejemplo.invalid/ley-5784)",
     }),
     contenido(3, "curso", "Curso de pie diabético", {
@@ -404,6 +483,80 @@ export function crearEstado() {
     })),
   ];
 
+  // Solicitudes de matriculación de recién egresados (ficticias), una por estado útil.
+  const solicitudesMatriculacion = [
+    {
+      id: "a0000000-0000-4000-8000-000000000001",
+      nombreCompleto: "Egresada Ficticia Nueva",
+      email: "egresada@ejemplo.invalid",
+      telefono: "+540000000001",
+      documentos: [
+        { tipo: "titulo", detalle: "Título habilitante original y copia autenticada" },
+        { tipo: "diploma", detalle: null },
+      ],
+      estado: "nueva",
+      motivoResolucion: null,
+      profesionalId: null,
+      creadoEn: "2026-12-10T13:00:00.000Z",
+      resueltaEn: null,
+    },
+    {
+      id: "a0000000-0000-4000-8000-000000000002",
+      nombreCompleto: "Egresado Ficticio Observado",
+      email: "observado@ejemplo.invalid",
+      telefono: "+540000000002",
+      documentos: [{ tipo: "titulo", detalle: null }],
+      estado: "observada",
+      motivoResolucion: "Falta acreditar el diploma.",
+      profesionalId: null,
+      creadoEn: "2026-12-08T13:00:00.000Z",
+      resueltaEn: null,
+    },
+  ];
+
+  // Quejas y sugerencias internas (ficticias), para la bandeja de directivos.
+  const sugerencias = [
+    {
+      id: "b0000000-0000-4000-8000-000000000001",
+      tipo: "queja",
+      texto: "La última circular llegó fuera de término para renovar la documentación.",
+      estado: "nueva",
+      autorProfesionalId: ID_PROFESIONAL_VINCULADO,
+      respuesta: null,
+      creadoEn: "2026-12-11T13:00:00.000Z",
+      respondidaEn: null,
+    },
+    {
+      id: "b0000000-0000-4000-8000-000000000002",
+      tipo: "sugerencia",
+      texto: "Sería útil publicar el calendario de cursos del año completo.",
+      estado: "en_revision",
+      autorProfesionalId: ID_PROFESIONAL_VINCULADO,
+      respuesta: null,
+      creadoEn: "2026-12-09T13:00:00.000Z",
+      respondidaEn: null,
+    },
+  ];
+
+  // Actividad reciente del panel (eventos de dominio de la lista blanca de RN-1.22).
+  const actividad = [
+    {
+      tipo: "documento.presentar",
+      ocurridoEn: "2026-03-11T12:00:00.000Z",
+      profesionalId: ID_PROFESIONAL_VINCULADO,
+    },
+    {
+      tipo: "documento.aprobar",
+      ocurridoEn: "2025-04-05T12:00:00.000Z",
+      profesionalId: ID_PROFESIONAL_VINCULADO,
+    },
+    {
+      tipo: "credencial.emitir",
+      ocurridoEn: "2026-02-01T13:00:00.000Z",
+      profesionalId: ID_PROFESIONAL_VINCULADO,
+    },
+  ];
+
   return {
     usuarios,
     profesionales,
@@ -412,8 +565,14 @@ export function crearEstado() {
     formacion,
     contenidos,
     archivos,
+    solicitudesMatriculacion,
+    sugerencias,
+    actividad,
     contadorCredenciales: 100,
     contadorContenidos: 100,
     contadorArchivos: 100,
+    contadorDocumentos: 100,
+    contadorSolicitudes: 100,
+    contadorSugerencias: 100,
   };
 }

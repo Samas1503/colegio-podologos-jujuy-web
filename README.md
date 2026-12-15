@@ -1,6 +1,6 @@
 # Colegio de Podólogos de Jujuy
 
-Sitio web del **Colegio de Podólogos de la Provincia de Jujuy** (Argentina, Ley 5784/13).
+Sitio web del **Colegio de Podólogos de la Provincia de Jujuy** (Argentina, Ley 5784/18).
 
 Desde acá se consultan los profesionales habilitados, se verifica una credencial con el QR y, por etapas, se administran legajos, cursos, turnos, historias clínicas y las finanzas del Colegio. Está pensado para el teléfono: quienes lo usan suelen ser adultos mayores y el personal durante la atención.
 
@@ -167,17 +167,14 @@ Los e2e levantan solos la API simulada (`e2e/api-simulada/`, solo datos ficticio
 
 Están en [`.env.example`](.env.example). Ninguna es secreta: son valores públicos del navegador o de desarrollo local.
 
-| Variable                        | Uso                                                                              |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`           | Dirección de este sitio.                                                         |
-| `NEXT_PUBLIC_API_BASE_URL`      | Base de la API, sin barra final. Las rutas cuelgan de `/v1`.                     |
-| `API_BASE_URL`                  | Opcional, solo servidor: base de la API para las llamadas que hace Next.         |
-| `NEXT_PUBLIC_TENANT_SLUG`       | Tenant de este Colegio. Valor de desarrollo: `colegio-podologos-jujuy`.          |
-| `AUTH_PROVEEDOR`                | `dev` usa el ingreso de desarrollo del backend; `supabase` queda como extensión. |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Proyecto Supabase, para Supabase Auth (ingreso, a futuro).                       |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave anónima de Supabase Auth. Nunca la service role.                           |
+| Variable                   | Uso                                                                      |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_APP_URL`      | Dirección de este sitio.                                                 |
+| `NEXT_PUBLIC_API_BASE_URL` | Base de la API, sin barra final. Las rutas cuelgan de `/v1`.             |
+| `API_BASE_URL`             | Opcional, solo servidor: base de la API para las llamadas que hace Next. |
+| `NEXT_PUBLIC_TENANT_SLUG`  | Tenant de este Colegio. Valor de desarrollo: `colegio-podologos-jujuy`.  |
 
-Supabase queda solo para Auth con `@supabase/ssr`; no se usa para tiempo real y no se instala en esta fase.
+El ingreso es el propio del backend (`POST /v1/auth/ingreso` con usuario, DNI o correo y contraseña); no hay variables de autenticación en el frontend. La base de datos del backend está en Neon; Supabase no interviene en este repositorio.
 
 ## Carpetas y rutas
 

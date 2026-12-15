@@ -18,7 +18,7 @@ export function NavPublica({ className }: { className?: string }) {
       <Link
         href="/"
         className="flex items-center gap-3 self-start"
-        aria-label="Colegio de Podólogos Ley 5784/13"
+        aria-label={`Colegio de Podólogos ${SITIO.ley}`}
       >
         <ImagenLogo archivo="insignia" prioridad className="size-11 shrink-0 md:size-13" />
         <span className="hidden flex-col sm:flex">

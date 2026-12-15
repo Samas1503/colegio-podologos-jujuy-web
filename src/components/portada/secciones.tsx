@@ -15,6 +15,11 @@ import { enlacesPublicosSecundarios } from "@/config/navegacion";
 import { URL_REQUISITOS_PDF } from "@/config/requisitos-matriculacion";
 import { SITIO } from "@/config/sitio";
 import { CLASES_ACENTO, acentoPorIndice } from "@/lib/tema/acentos";
+import {
+  INTRODUCCION_VERIFICACION,
+  PASOS_VERIFICACION,
+  RENGLON_LEY,
+} from "@/lib/verificacion/aviso-publico";
 import { cn } from "@/lib/utils";
 
 /**
@@ -32,9 +37,13 @@ export function ElColegio() {
             acento={1}
           />
           <p className="text-lg leading-relaxed text-muted-foreground">
-            El {SITIO.nombre} fue creado en el marco de la {SITIO.ley}. Lleva el registro y la
-            habilitación de los profesionales matriculados, publica el padrón público y organiza
-            actividades de formación continua.
+            El {SITIO.nombre} es el ente regulador provincial de la profesión. No es una escuela ni
+            una institución educativa: no dicta la carrera de podología ni otorga títulos de grado.
+          </p>
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            Fue creado en el marco de la {SITIO.ley}. Lleva el registro y la habilitación de los
+            profesionales matriculados, publica el padrón público y organiza actividades de
+            formación continua.
           </p>
           <p className="text-lg leading-relaxed text-muted-foreground">
             Su credencial digital permite a cualquier persona confirmar, antes de atenderse, que el
@@ -197,19 +206,10 @@ export function Funciones() {
 }
 
 const PASOS = [
-  {
-    titulo: "Escanee el código QR",
-    texto: "Apunte la cámara del teléfono al código QR de la credencial del profesional.",
-  },
-  {
-    titulo: "Abra el enlace de verificación",
-    texto: "El código lleva a una página de este sitio que consulta el registro del Colegio.",
-  },
-  {
-    titulo: "Lea el resultado",
-    texto:
-      "La verificación muestra solo cuatro datos: nombre del profesional, número de matrícula, si está habilitado para ejercer y el nombre del Colegio. Ningún otro dato personal se publica.",
-  },
+  { titulo: "Pida la credencial", texto: PASOS_VERIFICACION[0] },
+  { titulo: "Escanee el código QR", texto: PASOS_VERIFICACION[1] },
+  { titulo: "Compruebe el resultado", texto: PASOS_VERIFICACION[2] },
+  { titulo: "Consulte el padrón", texto: PASOS_VERIFICACION[3] },
 ] as const;
 
 /**
@@ -224,7 +224,7 @@ export function PasosVerificacion() {
         <EncabezadoSeccion
           rotulo="Verificación"
           titulo="Cómo verificar una credencial"
-          descripcion="Antes de atenderse, puede confirmar que el profesional esté habilitado. Es gratis y no hace falta ingresar al portal."
+          descripcion={INTRODUCCION_VERIFICACION}
           acento={3}
         />
         <ol className="relative mx-auto flex w-full max-w-4xl flex-col gap-10 md:gap-0">
@@ -272,6 +272,41 @@ export function PasosVerificacion() {
             );
           })}
         </ol>
+        <p className="text-base text-muted-foreground">{RENGLON_LEY}</p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * «Matriculación» (RN-3.10): llamado destacado para recién egresados, entre la
+ * franja de estadísticas del hero y «El Colegio». Es una sección propia, no un
+ * cuarto botón del hero, para no romper la lectura mobile.
+ */
+export function LlamadoMatriculacion() {
+  return (
+    <section aria-labelledby="titulo-matriculacion" className="py-16 md:py-24">
+      <div className="flex flex-col gap-6 rounded-[2rem] border border-border bg-acento-2-suave/60 px-6 py-10 md:px-12">
+        <div className="flex flex-col gap-3">
+          <span className="text-sm font-bold tracking-[0.22em] uppercase text-acento-2-texto">
+            Matriculación
+          </span>
+          <h2 id="titulo-matriculacion" className="text-3xl font-bold text-balance md:text-4xl">
+            ¿Terminó la carrera de podología?
+          </h2>
+          <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+            Si quiere ejercer en la provincia de Jujuy, puede iniciar aquí su solicitud de
+            matriculación. Vamos a pedirle su nombre, un correo electrónico, un teléfono y qué
+            documentos de respaldo declara presentar.
+          </p>
+        </div>
+        <Link
+          href="/matricularme"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground shadow-md transition-colors outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-fit"
+        >
+          Quiero matricularme
+          <ArrowRight aria-hidden="true" className="size-5" />
+        </Link>
       </div>
     </section>
   );

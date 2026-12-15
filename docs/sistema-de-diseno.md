@@ -50,11 +50,11 @@ Verde y oro son la identidad: encabezado, pie, barra lateral, botones principale
 
 - Cuerpo: 18px (`text-lg` en el `body`), interlineado holgado.
 - Título de página: 30px o más, peso 700.
-- No usar el oro en versalitas chicas sobre blanco. «Ley 5784/13» va en oro sobre el verde oscuro.
+- No usar el oro en versalitas chicas sobre blanco. «Ley 5784/18» va en oro sobre el verde oscuro.
 
 ## Marca
 
-El logo es la vectorización del archivo oficial del Colegio: huella con caduceo, gota con el mapa de Jujuy y la leyenda «Colegio de Podólogos de Jujuy · Ley 5784/13» en tipografía condensada. Su verde propio es `#0D8B3D` y no reemplaza a los tokens del sitio. La fuente única es `src/components/marca/trazados-logo.json`: la usan `LogoColegio` (SVG en línea, para manipularlo) y `node scripts/generar-logos.mjs`, que regenera `public/marca/` y `src/app/icon.svg`. Un test compara los archivos con el componente.
+El logo es la vectorización del archivo oficial del Colegio: huella con caduceo, gota con el mapa de Jujuy y la leyenda del nombre del Colegio con la ley de creación (5784/18) en tipografía condensada — la vectorización reproduce el arte oficial tal cual lo entregó la institución. Su verde propio es `#0D8B3D` y no reemplaza a los tokens del sitio. La fuente única es `src/components/marca/trazados-logo.json`: la usan `LogoColegio` (SVG en línea, para manipularlo) y `node scripts/generar-logos.mjs`, que regenera `public/marca/` y `src/app/icon.svg`. Un test compara los archivos con el componente.
 
 - Variantes: `isotipo`, `horizontal`, `vertical`, `insignia` (círculo blanco con el emblema verde, para superficies oscuras) y `sello`.
 - Tonos: `color` (verde oficial sobre fondo claro), `blanco` (fondos oscuros) y `negro` (impresión en blanco y negro). Los huecos del trazado dejan ver el fondo.

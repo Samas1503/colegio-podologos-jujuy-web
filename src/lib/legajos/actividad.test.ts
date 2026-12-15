@@ -12,6 +12,9 @@ function documento(id: string, nombre: string, presentadoEn: string | null): Doc
     estado: "presentado",
     anio: 2026,
     presentadoEn,
+    archivoId: null,
+    motivoRevision: null,
+    revisadoEn: null,
   };
 }
 

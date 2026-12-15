@@ -21,7 +21,7 @@ const CLASE_PIEZA =
 
 const AFIRMACIONES_DORSO = [
   "Profesional de la Salud Podológica.",
-  "Matriculación habilitante para el ejercicio de la Podología en la Provincia de Jujuy, conforme a la Ley 5784/13.",
+  `Matriculación habilitante para el ejercicio de la Podología en la Provincia de Jujuy, conforme a la ${SITIO.ley}.`,
   "Esta credencial es personal e intransferible y acredita la inscripción en la matrícula provincial.",
 ] as const;
 
@@ -70,7 +70,9 @@ function EncabezadoCredencial() {
         <p className="mt-[0.6cqw] text-[2.2cqw] font-medium tracking-wider">
           DE LA PROVINCIA DE JUJUY
         </p>
-        <p className="text-[2.2cqw] font-semibold tracking-wider text-oro">LEY 5784/13</p>
+        <p className="text-[2.2cqw] font-semibold tracking-wider text-oro">
+          {SITIO.ley.toUpperCase()}
+        </p>
       </div>
       <p className="shrink-0 self-center rounded-full border-[0.3cqw] border-oro px-[1.8cqw] py-[0.6cqw] text-[1.9cqw] leading-none font-bold tracking-wider text-oro whitespace-nowrap">
         CREDENCIAL PROFESIONAL
@@ -146,7 +148,7 @@ export function FrenteCredencial({
         </div>
       </div>
       <footer className="border-t-[0.3cqw] border-verde-200 bg-verde-100 px-[4cqw] py-[1cqw] text-center text-[2.1cqw] font-semibold tracking-wider text-verde-800">
-        COLEGIO DE PODÓLOGOS DE LA PROVINCIA DE JUJUY · LEY 5784/13 · CREDENCIAL PROFESIONAL
+        {`${SITIO.nombre.toUpperCase()} · ${SITIO.ley.toUpperCase()} · CREDENCIAL PROFESIONAL`}
       </footer>
     </article>
   );

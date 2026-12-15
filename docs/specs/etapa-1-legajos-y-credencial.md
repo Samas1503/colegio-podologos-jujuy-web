@@ -482,7 +482,7 @@ El token llega solo por la ruta. El servidor renderiza el marco `noindex`; el cl
 
 ## 8. Experiencia de uso
 
-La pantalla estrella es la verificación: una pieza de credencial reconocible, con encabezado verde oscuro, «Ley 5784/13» en oro, filete oro, resultado en `titulo-1` y matrícula en `cifra`. El resto del panel es sobrio y directo.
+La pantalla estrella es la verificación: una pieza de credencial reconocible, con encabezado verde oscuro, «Ley 5784/18» en oro, filete oro, resultado en `titulo-1` y matrícula en `cifra`. El resto del panel es sobrio y directo.
 
 Las listas privilegian búsqueda inmediata sobre paginación. La cantidad esperada de matriculados es baja; no se agrega complejidad innecesaria. Las acciones destructivas o de alto efecto usan confirmación. Los cambios de estado se comunican con palabras exactas, no solo con badges.
 

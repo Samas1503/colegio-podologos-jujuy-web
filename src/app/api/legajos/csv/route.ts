@@ -1,76 +1,79 @@
-import { apiServidor } from "@/lib/api/servidor";
-import { esErrorApi, mensajeDeError } from "@/lib/api/errores";
-import type { Profesional } from "@/lib/api/tipos";
+import { entornoPublico } from "@/config/entorno";
+import { entornoServidor } from "@/config/entorno-servidor";
 import { obtenerSesion } from "@/lib/auth/sesion";
 import { tienePermiso } from "@/lib/auth/permisos";
-import { leerFiltrosLegajos } from "@/lib/legajos/filtros";
-import { legajosACsv } from "@/lib/legajos/csv";
-
-const LIMITE_POR_PAGINA = 100;
-const MAXIMA_CANTIDAD_DE_PAGINAS = 20;
-
-/** `legajos-AAAA-MM-DD.csv` con la fecha del usuario (Jujuy), no la del servidor. */
-function nombreArchivoCsv(): string {
-  const fecha = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Argentina/Jujuy",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  return `legajos-${fecha}.csv`;
-}
+import { leerTokenSesion } from "@/lib/auth/cookie";
+import { nuevoRequestId } from "@/lib/api/cliente";
+import { cabecerasDelUsuario } from "@/lib/api/servidor";
 
 /**
- * Exportación CSV de los legajos con los filtros actuales de la lista.
- * Recorre hasta 20 páginas de a 100 (tope del backend): con más legajos el archivo
- * queda truncado en 2.000 filas — el resumen de la página ya avisa el alcance.
- * Devuelve JSON en los errores (401/403/400/5xx) y el archivo solo cuando hay datos.
+ * Descarga de la exportación CSV auditada del backend (`GET /v1/profesionales/exportacion`).
+ * El backend decide las columnas según los permisos de la cuenta (los datos personales solo
+ * entran si además tiene `datos_personales.leer`), aplica el formato y registra la acción;
+ * acá solo se reenvía el archivo con el token del lado del servidor (RN-1.23: la interfaz
+ * no muestra ni previsualiza el contenido). El filtro de habilitación activo se reenvía tal cual.
  */
 export async function GET(request: Request) {
   const sesion = await obtenerSesion();
   if (!sesion) {
     return Response.json({ mensaje: "Inicie sesión para exportar los legajos." }, { status: 401 });
   }
-  if (!tienePermiso(sesion, "profesionales.leer")) {
+  if (!tienePermiso(sesion, "profesionales.exportar")) {
     return Response.json(
       { mensaje: "No tiene permiso para exportar los legajos." },
       { status: 403 },
     );
   }
 
-  const filtros = leerFiltrosLegajos(
-    Object.fromEntries(new URL(request.url).searchParams.entries()),
+  const entrada = new URL(request.url);
+  const destino = new URL(
+    "/v1/profesionales/exportacion",
+    entornoServidor().urlApi.replace(/\/+$/, "") + "/",
   );
-  if (filtros.errorQ) {
-    return Response.json({ mensaje: filtros.errorQ }, { status: 400 });
-  }
+  destino.searchParams.set("formato", "csv");
+  const estadoHabilitacion = entrada.searchParams.get("estadoHabilitacion");
+  if (estadoHabilitacion) destino.searchParams.set("estadoHabilitacion", estadoHabilitacion);
 
-  const profesionales: Profesional[] = [];
+  const cabeceras: Record<string, string> = {
+    Accept: "text/csv",
+    "X-Tenant-Slug": entornoPublico().tenant,
+    "X-Request-Id": nuevoRequestId(),
+    // IP y agente del usuario para la auditoría de la exportación en el backend.
+    ...(await cabecerasDelUsuario()),
+  };
+  const token = await leerTokenSesion();
+  if (token) cabeceras.Authorization = `Bearer ${token}`;
+
+  let respuesta: Response;
   try {
-    let cursor: string | undefined;
-    for (let pagina = 0; pagina < MAXIMA_CANTIDAD_DE_PAGINAS; pagina++) {
-      const resultado = await apiServidor().listProfesionales({
-        q: filtros.q,
-        estadoHabilitacion: filtros.estadoHabilitacion,
-        limite: LIMITE_POR_PAGINA,
-        cursor,
-      });
-      profesionales.push(...resultado.datos);
-      if (!resultado.siguienteCursor) break;
-      cursor = resultado.siguienteCursor;
-    }
-  } catch (error) {
-    const estado = esErrorApi(error) && error.estado > 0 ? error.estado : 500;
+    respuesta = await fetch(destino, { headers: cabeceras, cache: "no-store" });
+  } catch {
     return Response.json(
-      { mensaje: mensajeDeError(error, "No pudimos exportar los legajos. Intente de nuevo.") },
-      { status: estado },
+      { mensaje: "No pudimos exportar los legajos. Intente de nuevo." },
+      { status: 502 },
     );
   }
 
-  return new Response(legajosACsv(profesionales), {
+  if (!respuesta.ok) {
+    const cuerpo = await respuesta.text().catch(() => "");
+    let mensaje = "No pudimos exportar los legajos. Intente de nuevo.";
+    if (respuesta.status === 403) mensaje = "No tiene permiso para exportar los legajos.";
+    try {
+      const problema = JSON.parse(cuerpo) as { detail?: string };
+      if (respuesta.status === 400 && problema.detail) mensaje = problema.detail;
+    } catch {
+      // El cuerpo no es JSON: queda el mensaje genérico.
+    }
+    return Response.json({ mensaje }, { status: respuesta.status });
+  }
+
+  // El archivo pasa tal cual: el nombre legajos-AAAAMMDD.csv y el BOM los arma el backend.
+  const contenido = await respuesta.arrayBuffer();
+  return new Response(contenido, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${nombreArchivoCsv()}"`,
+      "Content-Disposition":
+        respuesta.headers.get("Content-Disposition") ?? 'attachment; filename="legajos.csv"',
       "Cache-Control": "no-store",
     },
   });

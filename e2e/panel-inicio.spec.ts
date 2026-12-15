@@ -33,12 +33,16 @@ test.describe("inicio del panel", () => {
     await expect(indicadores.getByRole("link", { name: /documentación pendiente/i })).toBeVisible();
     await expect(indicadores.getByRole("link", { name: /Próximas actividades/ })).toBeVisible();
 
-    // Todas las secciones del tablero están presentes.
+    // El panel operativo de la reunión (H-1.27): conteos y actividad reciente.
+    await expect(encabezado(page, "Estado del padrón y la documentación")).toBeVisible();
+    await expect(encabezado(page, "Actividad reciente")).toBeVisible();
+
+    // Las secciones del tablero están presentes; «Especialidades» ya no existe en
+    // ninguna superficie (RN-3.22).
     for (const titulo of [
       "Estado de la matrícula",
       "Documentación faltante por tipo",
       "Altas por año",
-      "Especialidades",
       "Localidades",
       "Credenciales",
       "Actividades por mes",
@@ -47,9 +51,9 @@ test.describe("inicio del panel", () => {
     ]) {
       await expect(encabezado(page, titulo)).toBeVisible();
     }
+    await expect(encabezado(page, "Especialidades")).toHaveCount(0);
 
     // Actividad: movimientos recientes con acción legible, sin ids internos.
-    await expect(page.getByText("credencial.emitir").first()).toBeVisible();
     await expect(page.getByText(/registros pendientes de validar/)).toBeVisible();
   });
 
@@ -57,6 +61,7 @@ test.describe("inicio del panel", () => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel");
     await esperarCarga(page);
+    await expect(encabezado(page, "Estado del padrón y la documentación")).toBeVisible();
     await expect(encabezado(page, "Estado de la matrícula")).toBeVisible();
     await expect(encabezado(page, "Usuarios de la institución")).toBeVisible();
     await expect(encabezado(page, "Actividad de los últimos 30 días")).toHaveCount(0);
@@ -73,6 +78,10 @@ test.describe("inicio del panel", () => {
     await expect(indicadores.getByRole("link", { name: /Habilitados/ })).toBeVisible();
     await expect(indicadores.getByRole("link", { name: /documentación pendiente/i })).toBeVisible();
     await expect(indicadores.getByRole("link", { name: /Próximas actividades/ })).toHaveCount(0);
+
+    // Sin tarjetas operativas: tesorería no tiene `panel.leer` (H-1.27).
+    await expect(encabezado(page, "Estado del padrón y la documentación")).toHaveCount(0);
+    await expect(encabezado(page, "Actividad reciente")).toHaveCount(0);
 
     // Solo las secciones de legajos y documentación.
     await expect(encabezado(page, "Estado de la matrícula")).toBeVisible();
@@ -93,6 +102,7 @@ test.describe("inicio del panel", () => {
     await esperarCarga(page);
     await expect(encabezado(page, "Usuarios de la institución")).toBeVisible();
     await expect(encabezado(page, "Actividad de los últimos 30 días")).toBeVisible();
+    await expect(encabezado(page, "Estado del padrón y la documentación")).toHaveCount(0);
     await expect(encabezado(page, "Estado de la matrícula")).toHaveCount(0);
     await expect(page.getByRole("list", { name: "Indicadores principales" })).toHaveCount(0);
   });

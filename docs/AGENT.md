@@ -44,7 +44,7 @@ const cliente = crearClienteApi({
 - El cliente manda `Accept: application/json` y `X-Tenant-Slug` como selector de tenant, no como prueba de identidad.
 - El token, si existe, va en `Authorization: Bearer` solo del lado del servidor. No guardarlo en el repo.
 - Tiempo real: el único stream del contrato es el de afecciones y pasa por un route handler del servidor de Next que reenvía SSE con eventos mínimos; la disponibilidad de turnos se actualiza por sondeo y el 409 decide. Si PA-2.4 define otro stream, usa el mismo patrón de proxy.
-- Supabase queda solo para Auth con `@supabase/ssr` y cookies httpOnly. `crearClienteSupabaseNavegador()` ya no aplica como mecanismo de tiempo real; se retira o se reduce a Auth en una tarea de la etapa 0.
+- La autenticación es propia del backend (`POST /v1/auth/ingreso`); el token vive en la cookie httpOnly `cp_sesion` y solo lo lee el servidor de Next.
 - No congelar tipos de respuesta hasta que la API publique el esquema. Hoy los recursos devuelven `unknown` a propósito.
 
 ## Diseño y accesibilidad
@@ -104,7 +104,7 @@ Los de shadcn se instalan con `npx shadcn@latest add <nombre>` y después se rev
 - No implementar una etapa entera sin que se pida. Este esqueleto es la base.
 - No inventar campos, estados o permisos que la propuesta no nombra. Anotar la pregunta.
 - No poner secretos, precios, presupuestos, acuerdos ni datos personales.
-- No commitear un `.env` real ni la `service role` de Supabase.
+- No commitear un `.env` real ni credenciales de servicio.
 - No usar el proxy como si ya autenticara.
 - No mostrar en la verificación pública otra cosa que nombre, matrícula, habilitación y Colegio.
 - No mostrar el próximo turno de un DNI.

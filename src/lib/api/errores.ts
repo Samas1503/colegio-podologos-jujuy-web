@@ -45,6 +45,10 @@ export function leerProblema(cuerpo: unknown, estado: number): Problema | null {
     codigo: texto(c.codigo) ?? texto(c.code),
     requestId: texto(c.requestId),
     errores: Array.isArray(c.errores) ? (c.errores as Problema["errores"]) : undefined,
+    // Extensión del 409 DOCUMENTACION_INCOMPLETA (RN-1.19): la lista de tipos sin aprobar.
+    documentosFaltantes: Array.isArray(c.documentosFaltantes)
+      ? (c.documentosFaltantes as Problema["documentosFaltantes"])
+      : undefined,
   };
 }
 
@@ -65,6 +69,13 @@ const MENSAJES_POR_CODIGO: Record<string, string> = {
   TENANT_REQUERIDO: "No pudimos identificar la institución. Avísele a quien administra el sistema.",
   SOLICITUD_INVALIDA: "Revise los datos ingresados e intente de nuevo.",
   CREDENCIALES_INVALIDAS: "El correo o la contraseña no son correctos.",
+  DOCUMENTACION_INCOMPLETA:
+    "No se puede emitir la credencial: falta aprobar documentación obligatoria.",
+  TRANSICION_INVALIDA: "Este documento ya fue revisado. Se actualizó el estado.",
+  REFERENCIA_INVALIDA: "El archivo no se puede usar para este documento. Subilo de nuevo.",
+  RESPALDO_NO_APROBADO: "Primero tiene que estar aprobado el documento de respaldo.",
+  SOLICITUD_YA_RESUELTA: "Esta solicitud ya fue resuelta.",
+  ESTADO_INVALIDO: "Ese cambio de estado no corresponde. Actualice la página e intente de nuevo.",
   [SIN_CONEXION]: "No pudimos comunicarnos con el sistema. Revise su conexión e intente de nuevo.",
 };
 

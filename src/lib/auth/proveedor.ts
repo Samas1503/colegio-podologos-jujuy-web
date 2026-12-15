@@ -18,9 +18,8 @@ export type ResultadoIngreso = {
 };
 
 /**
- * Punto único de autenticación del frontend. Hoy hay un solo proveedor: el ingreso
- * propio del backend (`POST /v1/auth/ingreso`). El ingreso con Google (ADR 0023 del
- * backend) llega como flujo aparte, no por esta interfaz de contraseña.
+ * Punto único de autenticación del frontend. Hay un solo proveedor: el ingreso
+ * propio del backend (`POST /v1/auth/ingreso`) con identificador y contraseña.
  */
 export interface ProveedorAuth {
   readonly nombre: "propio";

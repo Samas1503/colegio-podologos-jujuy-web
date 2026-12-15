@@ -1,93 +1,38 @@
-import { CircleCheck, CircleX, FileCheck, FileX } from "lucide-react";
+import { FileCheck, FileX, Paperclip } from "lucide-react";
 import type { Documento } from "@/lib/api/tipos";
-import { formatearFecha } from "@/lib/formato";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { formatearFechaHora } from "@/lib/formato";
+import { accionesDeRevision } from "@/lib/documentacion/circuito";
+import { InsigniaEstadoDocumento } from "@/components/documentacion/insignia-estado-documento";
+import { RevisionDocumento } from "@/components/documentacion/revision-documento";
 
-function EstadoDocumentoTexto({ estado }: { estado: Documento["estado"] }) {
-  const presentado = estado === "presentado";
-  const Icono = presentado ? CircleCheck : CircleX;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 font-bold ${presentado ? "text-exito" : "text-error"}`}
-    >
-      <Icono aria-hidden="true" className="size-4" />
-      {presentado ? "Presentado" : "Faltante"}
-    </span>
-  );
-}
-
-function GrupoAnio({ anio, documentos }: { anio: string; documentos: Documento[] }) {
-  return (
-    <section aria-label={`Documentación de ${anio}`} className="flex flex-col gap-3">
-      <h3 className="text-xl font-bold">{anio}</h3>
-
-      {/* Mobile: lista apilada */}
-      <ul className="flex flex-col gap-3 md:hidden">
-        {documentos.map((doc) => (
-          <li key={doc.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-            <p className="font-bold">{doc.tipoDocumento.nombre}</p>
-            <p className="mt-1">
-              <EstadoDocumentoTexto estado={doc.estado} />
-            </p>
-            {doc.presentadoEn ? (
-              <p className="mt-1 text-base text-muted-foreground">
-                Presentado el {formatearFecha(doc.presentadoEn)}
-              </p>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-
-      {/* Desde md: tabla */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Documento</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Presentación</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {documentos.map((doc) => (
-              <TableRow key={doc.id}>
-                <TableCell className="font-bold">{doc.tipoDocumento.nombre}</TableCell>
-                <TableCell>
-                  <EstadoDocumentoTexto estado={doc.estado} />
-                </TableCell>
-                <TableCell>
-                  {doc.presentadoEn ? formatearFecha(doc.presentadoEn) : "Sin dato"}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </section>
-  );
-}
-
-/** Resumen de piezas presentadas y faltantes, y la documentación agrupada por año. */
+/**
+ * Documentación del legajo agrupada por tipo con la situación de cada fila (RN-1.26).
+ * Cada fila muestra estado con ícono y texto, fechas, motivo completo de la revisión
+ * y el respaldo con enlace de descarga autorizada. Las acciones de revisión solo se
+ * renderizan para quien tiene `documento.revisar` (tesorería las lee sin acciones, H-1.23).
+ */
 export function DocumentacionLegajo({
+  profesionalId,
   resumen,
   documentos,
+  puedeRevisar = false,
 }: {
+  profesionalId: string;
   resumen: { presentados: number; faltantes: number };
   documentos: Documento[];
+  puedeRevisar?: boolean;
 }) {
-  // Año descendente; las piezas sin año van al final como «Sin año».
+  // Agrupado por tipo, ordenado por nombre del tipo; dentro del tipo, lo más reciente primero.
   const grupos = new Map<string, Documento[]>();
-  for (const doc of [...documentos].sort((a, b) => (b.anio ?? -1) - (a.anio ?? -1))) {
-    const clave = doc.anio === null ? "Sin año" : String(doc.anio);
-    grupos.set(clave, [...(grupos.get(clave) ?? []), doc]);
+  for (const doc of documentos) {
+    grupos.set(doc.tipoDocumento.nombre, [...(grupos.get(doc.tipoDocumento.nombre) ?? []), doc]);
   }
+  const ordenados = [...grupos.entries()]
+    .map(([nombre, docs]) => ({
+      nombre,
+      docs: [...docs].sort((a, b) => (b.presentadoEn ?? "").localeCompare(a.presentadoEn ?? "")),
+    }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 
   return (
     <div className="flex flex-col gap-6">
@@ -97,15 +42,81 @@ export function DocumentacionLegajo({
           {resumen.presentados}{" "}
           {resumen.presentados === 1 ? "pieza presentada" : "piezas presentadas"}
         </span>
-        <span className="inline-flex items-center gap-2 rounded-full border border-error/40 bg-error-fondo px-3 py-1 text-base font-bold text-error">
-          <FileX aria-hidden="true" className="size-4" />
-          {resumen.faltantes} {resumen.faltantes === 1 ? "pieza faltante" : "piezas faltantes"}
-        </span>
+        {resumen.faltantes > 0 ? (
+          <span className="inline-flex items-center gap-2 rounded-full border border-error/40 bg-error-fondo px-3 py-1 text-base font-bold text-error">
+            <FileX aria-hidden="true" className="size-4" />
+            {resumen.faltantes}{" "}
+            {resumen.faltantes === 1 ? "obligatorio sin aprobar" : "obligatorios sin aprobar"}
+          </span>
+        ) : null}
       </div>
 
-      {[...grupos.entries()].map(([anio, docs]) => (
-        <GrupoAnio key={anio} anio={anio} documentos={docs} />
-      ))}
+      <ul className="flex flex-col gap-4">
+        {ordenados.map((grupo) => (
+          <li key={grupo.nombre} className="rounded-xl border border-border bg-card p-4">
+            <h3 className="text-xl font-bold">{grupo.nombre}</h3>
+            <ul className="mt-3 flex flex-col gap-3">
+              {grupo.docs.map((doc) => (
+                <li key={doc.id} className="flex flex-col gap-2 rounded-xl bg-muted/40 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <InsigniaEstadoDocumento estado={doc.estado} />
+                    {doc.anio ? (
+                      <span className="text-base text-muted-foreground cifra">Año {doc.anio}</span>
+                    ) : null}
+                  </div>
+                  <p className="text-base text-muted-foreground">
+                    {doc.presentadoEn
+                      ? `Presentado el ${formatearFechaHora(doc.presentadoEn)}`
+                      : "Sin fecha de presentación"}
+                    {doc.revisadoEn ? ` · revisado el ${formatearFechaHora(doc.revisadoEn)}` : ""}
+                  </p>
+                  {doc.motivoRevision ? (
+                    <div
+                      className={`rounded-xl border p-3 ${
+                        doc.estado === "rechazado"
+                          ? "border-error/40 bg-error-fondo"
+                          : "border-advertencia/40 bg-advertencia-fondo"
+                      }`}
+                    >
+                      <p
+                        className={`text-base font-bold ${
+                          doc.estado === "rechazado" ? "text-error" : "text-advertencia"
+                        }`}
+                      >
+                        {doc.estado === "rechazado"
+                          ? "Motivo del rechazo"
+                          : "Motivo de la observación"}
+                      </p>
+                      <p className="text-lg">{doc.motivoRevision}</p>
+                    </div>
+                  ) : null}
+                  {doc.archivoId ? (
+                    <p>
+                      <a
+                        href={`/api/archivos/${doc.archivoId}/contenido`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline underline-offset-4"
+                      >
+                        <Paperclip aria-hidden="true" className="size-4 shrink-0" />
+                        Ver el respaldo
+                        <span className="sr-only"> (abre en una pestaña nueva)</span>
+                      </a>
+                    </p>
+                  ) : (
+                    <p className="text-base text-muted-foreground">
+                      Sin respaldo digital: se presentó en papel.
+                    </p>
+                  )}
+                  {puedeRevisar && accionesDeRevision(doc.estado).length > 0 ? (
+                    <RevisionDocumento profesionalId={profesionalId} documento={doc} />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

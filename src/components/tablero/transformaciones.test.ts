@@ -7,7 +7,6 @@ import {
   etiquetaMesLargo,
   fechaDeClaveDia,
   fechaDeClaveMes,
-  filasEspecialidades,
   filasFaltantesPorTipo,
   filasLocalidades,
   recientesVisibles,
@@ -112,10 +111,7 @@ describe("filas de barras horizontales", () => {
     expect(filas.at(-1)).toEqual({ etiqueta: "Tipo 7", valor: 3 });
   });
 
-  it("especialidades y localidades mapean su campo de nombre", () => {
-    expect(filasEspecialidades([{ especialidad: "Pie diabético", cantidad: 5 }])).toEqual([
-      { etiqueta: "Pie diabético", valor: 5 },
-    ]);
+  it("localidades mapea su campo de nombre", () => {
     expect(filasLocalidades([{ localidad: "San Salvador de Jujuy", cantidad: 9 }])).toEqual([
       { etiqueta: "San Salvador de Jujuy", valor: 9 },
     ]);
