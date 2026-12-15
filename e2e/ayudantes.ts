@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 
-export const URL_API_SIMULADA = "http://127.0.0.1:3999";
+// Mismo puerto que playwright.config.ts: configurable porque varias sesiones comparten la máquina.
+export const URL_API_SIMULADA = `http://127.0.0.1:${process.env.E2E_PUERTO_API ?? 3999}`;
 
 /** Claves del driver dev del backend (plan del backend §5). */
 export type UsuarioDePrueba =
