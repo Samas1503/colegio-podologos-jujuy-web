@@ -352,7 +352,7 @@ export function crearEstado() {
       cuerpo:
         "## Presidencia\n\nNombre a confirmar (dato ficticio).\n\n## Secretaría\n\nNombre a confirmar (dato ficticio).",
     }),
-    contenido(2, "legislacion", "Ley 5784/13 del ejercicio de la podología", {
+    contenido(2, "legislacion", "Ley 5784/18 del ejercicio de la podología", {
       cuerpo: "Texto de ejemplo. [Fuente oficial](https://ejemplo.invalid/ley-5784)",
     }),
     contenido(3, "curso", "Curso de pie diabético", {
