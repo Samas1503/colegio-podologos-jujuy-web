@@ -57,8 +57,8 @@ function TarjetaKpi({
 }) {
   return (
     <Card className="h-full gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
-      <span className={cn("flex size-11 items-center justify-center rounded-full", estiloIcono)}>
-        <Icono aria-hidden="true" className="size-6" />
+      <span className={cn("flex size-11 items-center justify-center rounded-2xl", estiloIcono)}>
+        <Icono aria-hidden="true" className="size-5" />
       </span>
       <p className="cifra text-4xl font-bold">{cantidad}</p>
       <p className="text-base text-muted-foreground">{titulo}</p>
@@ -74,7 +74,7 @@ export function ResumenCredenciales({ filas }: { filas: FilaCredencial[] }) {
       titulo: "Habilitados",
       cantidad: filas.length,
       icono: Users,
-      estiloIcono: "bg-secondary text-primary",
+      estiloIcono: "bg-acento-1-suave text-acento-1-texto",
     },
     {
       titulo: "Con credencial",
@@ -116,7 +116,7 @@ export function ListaCredenciales({
         {filas.map((fila) => (
           <li
             key={fila.id}
-            className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
             <div className="flex items-center gap-3">
               <AvatarProfesional
@@ -142,7 +142,7 @@ export function ListaCredenciales({
         ))}
       </ul>
 
-      <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
         <Table>
           <TableCaption className="sr-only">
             Profesionales habilitados con foto, nombre, matrícula y estado de su credencial.

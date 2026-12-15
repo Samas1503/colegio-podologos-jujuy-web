@@ -253,7 +253,7 @@ function Ficha({
       {aviso ? (
         <p
           role="status"
-          className="rounded-xl border border-exito bg-exito-fondo px-4 py-3 font-bold text-exito"
+          className="rounded-2xl border border-exito bg-exito-fondo px-4 py-3 font-bold text-exito"
         >
           {aviso}
         </p>

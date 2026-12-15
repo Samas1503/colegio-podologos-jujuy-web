@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import { formatearNumero } from "./formato";
 
 /**
- * Indicador destacado del tablero: degradado del acento del tema, ícono, cifra grande y etiqueta.
- * El texto toma el color de contraste del tema (blanco o tinta oscura en el tema pastel).
+ * Indicador destacado del tablero: tarjeta neutra con el ícono en un chip del acento
+ * del tema (rota 1 a 4 desde la página), la cifra grande y su etiqueta.
  */
 export function TarjetaIndicador({
   etiqueta,
@@ -30,33 +30,28 @@ export function TarjetaIndicador({
     <>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-current opacity-10"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-12 right-10 size-24 rounded-full bg-current opacity-[0.07]"
-      />
-      <span
-        aria-hidden="true"
-        className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-current/15"
+        className={cn(
+          "flex size-11 shrink-0 items-center justify-center rounded-2xl",
+          CLASES_ACENTO[acento].suave,
+          CLASES_ACENTO[acento].texto,
+        )}
       >
-        <Icono className="size-6" />
+        <Icono className="size-5" />
       </span>
-      <span className="relative flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-col">
         <span className="cifra text-4xl leading-tight font-bold">
           {typeof valor === "number" ? formatearNumero(valor) : valor}
         </span>
         <span className="text-lg leading-snug font-bold hyphens-auto">{etiqueta}</span>
-        {detalle ? <span className="text-base opacity-90">{detalle}</span> : null}
+        {detalle ? <span className="text-base text-muted-foreground">{detalle}</span> : null}
       </span>
     </>
   );
 
   const clases = cn(
-    "animacion-entrada relative flex min-h-32 items-center gap-4 overflow-hidden rounded-3xl p-5 shadow-lg shadow-black/10",
-    CLASES_ACENTO[acento].degradado,
+    "animacion-entrada relative flex min-h-32 items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm",
     href &&
-      "transition-transform duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-current",
+      "transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-md focus-visible:outline-current",
   );
   const estilo = { animationDelay: `${retardo}s` };
 

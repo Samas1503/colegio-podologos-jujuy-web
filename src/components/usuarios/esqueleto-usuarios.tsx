@@ -12,13 +12,13 @@ export function EsqueletoUsuarios() {
       </div>
       <div className="flex flex-col gap-3 md:hidden">
         {[1, 2, 3].map((n) => (
-          <Skeleton key={n} className="h-56 rounded-xl" />
+          <Skeleton key={n} className="h-56 rounded-2xl" />
         ))}
       </div>
       <div className="hidden flex-col gap-2 md:flex">
-        <Skeleton className="h-12 rounded-xl" />
+        <Skeleton className="h-12 rounded-2xl" />
         {[1, 2, 3].map((n) => (
-          <Skeleton key={n} className="h-20 rounded-xl" />
+          <Skeleton key={n} className="h-20 rounded-2xl" />
         ))}
       </div>
     </ZonaCargando>

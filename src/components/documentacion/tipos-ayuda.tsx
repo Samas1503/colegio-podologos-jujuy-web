@@ -11,7 +11,7 @@ export function TiposDocumentoAyuda({ tipos }: { tipos: TipoDocumento[] }) {
   return (
     <section
       aria-labelledby="titulo-tipos-documento"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
     >
       <h2 id="titulo-tipos-documento" className="text-xl font-bold">
         Documentación que pide el Colegio

@@ -37,7 +37,7 @@ function IconoArchivo({ archivo }: { archivo: Archivo }) {
     : archivo.mimeType === "application/pdf"
       ? FileText
       : File;
-  return <Icono aria-hidden="true" className="size-6 shrink-0 text-muted-foreground" />;
+  return <Icono aria-hidden="true" className="size-6 shrink-0 text-acento-1-texto" />;
 }
 
 /**
@@ -87,18 +87,18 @@ export function ArchivosLegajo({
           {archivos.map((archivo) => (
             <li
               key={archivo.id}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:gap-4"
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:gap-4"
             >
               {esImagen(archivo) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- la sirve la API tal cual
                 <img
                   src={`/api/archivos/${archivo.id}/contenido`}
                   alt=""
-                  className="size-16 shrink-0 rounded-lg border border-border object-cover"
+                  className="size-16 shrink-0 rounded-xl border border-border object-cover"
                   loading="lazy"
                 />
               ) : (
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
+                <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-border bg-acento-1-suave">
                   <IconoArchivo archivo={archivo} />
                 </span>
               )}

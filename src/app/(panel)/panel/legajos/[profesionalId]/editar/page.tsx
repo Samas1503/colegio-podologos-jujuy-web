@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Page(props: PageProps<"/panel/legajos/[profesionalId]/editar">) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Editar legajo</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Editar legajo</h1>
       <Suspense fallback={<EsqueletoFormularioLegajo />}>
         <SeccionEditarLegajo params={props.params} />
       </Suspense>

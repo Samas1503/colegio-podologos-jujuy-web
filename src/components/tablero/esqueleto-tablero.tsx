@@ -9,16 +9,16 @@ export function EsqueletoTablero() {
   return (
     <ZonaCargando etiqueta="Cargando las estadísticas del panel…">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Skeleton className="h-32 w-full rounded-3xl" />
-        <Skeleton className="h-32 w-full rounded-3xl" />
-        <Skeleton className="h-32 w-full rounded-3xl" />
-        <Skeleton className="h-32 w-full rounded-3xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Skeleton className="h-80 w-full rounded-3xl" />
-        <Skeleton className="h-80 w-full rounded-3xl" />
-        <Skeleton className="h-80 w-full rounded-3xl" />
-        <Skeleton className="h-80 w-full rounded-3xl" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
       </div>
     </ZonaCargando>
   );

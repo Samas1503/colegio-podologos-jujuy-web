@@ -38,7 +38,7 @@ export function DatosPersonalesLegajo({
       <h2 id="datos-personales" className="text-2xl font-bold">
         Datos personales
       </h2>
-      <p className="flex items-start gap-2 rounded-xl border border-advertencia/40 bg-advertencia-fondo p-4 text-base text-advertencia">
+      <p className="flex items-start gap-2 rounded-2xl border border-advertencia/40 bg-advertencia-fondo p-4 text-base text-advertencia">
         <ShieldAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         <span>Datos personales: uso interno del Colegio. El acceso queda registrado.</span>
       </p>

@@ -143,7 +143,7 @@ export function AccionesUsuario({
                 value={rolEfectivo ?? ""}
                 onChange={(evento) => setRolElegido(evento.target.value as RolAsignable)}
                 disabled={pendiente || faltantes.length === 0}
-                className="h-12 w-full rounded-lg border border-input bg-card px-3.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="h-12 w-full rounded-xl border border-input bg-card px-3.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {faltantes.length === 0 ? <option value="">Sin roles disponibles</option> : null}
                 {faltantes.map((rol) => (
@@ -222,7 +222,7 @@ export function AccionesUsuario({
                   rows={3}
                   value={motivo}
                   onChange={(evento) => setMotivo(evento.target.value)}
-                  className="min-h-24 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="min-h-24 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 />
               </div>
             ) : null}

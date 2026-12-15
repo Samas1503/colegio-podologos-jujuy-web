@@ -14,10 +14,17 @@ export function PaginaPendiente({
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Badge className="h-auto min-h-8 px-3 py-1 text-base">Etapa {etapa}</Badge>
+        {/* Etiqueta informativa (número de etapa): acento 1 del tema. */}
         <Badge
           variant="outline"
-          className="h-auto min-h-8 border-oro px-3 py-1 text-base text-foreground"
+          className="h-auto min-h-8 border-acento-1-borde bg-acento-1-suave px-3 py-1 text-base text-acento-1-texto"
+        >
+          Etapa {etapa}
+        </Badge>
+        {/* «Pendiente» es un aviso: acento 4 del tema. */}
+        <Badge
+          variant="outline"
+          className="h-auto min-h-8 border-acento-4-borde bg-acento-4-suave px-3 py-1 text-base text-acento-4-texto"
         >
           Pendiente
         </Badge>

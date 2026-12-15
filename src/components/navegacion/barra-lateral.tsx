@@ -31,7 +31,7 @@ function BotonContraer({ contraida, alAlternar }: { contraida: boolean; alAltern
         aria-expanded={!contraida}
         aria-controls="barra-lateral"
         onPress={alAlternar}
-        className="size-12 min-w-12 rounded-xl text-white/80 hover:bg-white/10 hover:text-white"
+        className="size-12 min-w-12 rounded-full text-white/80 hover:bg-white/10 hover:text-white"
       >
         {contraida ? (
           <ChevronsRight aria-hidden="true" className="size-5" />
@@ -117,7 +117,7 @@ export function BarraLateral({
           aria-haspopup="dialog"
           aria-expanded={abierto}
           onPress={() => setAbierto(true)}
-          className="h-12 min-w-12 gap-2 rounded-xl px-3 text-lg font-semibold text-white hover:bg-white/10"
+          className="h-12 min-w-12 gap-2 rounded-full px-3 text-lg font-semibold text-white hover:bg-white/10"
         >
           <Menu aria-hidden="true" className="size-6" />
           Menú
@@ -143,7 +143,7 @@ export function BarraLateral({
                   </div>
                   <Drawer.CloseTrigger
                     aria-label="Cerrar menú"
-                    className="static size-12 min-w-12 rounded-xl bg-white/10 text-white hover:bg-white/20 [&_svg]:size-5 [&_svg]:text-white"
+                    className="static size-12 min-w-12 rounded-full bg-white/10 text-white hover:bg-white/20 [&_svg]:size-5 [&_svg]:text-white"
                   />
                 </div>
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 py-5">

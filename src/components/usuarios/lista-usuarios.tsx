@@ -21,7 +21,7 @@ function RolesUsuario({ usuario }: { usuario: UsuarioInstitucion }) {
       {usuario.roles.map((rol: Rol) => (
         <li
           key={rol}
-          className="rounded-full border border-border bg-verde-50 px-3 py-1 text-base font-bold whitespace-nowrap text-foreground"
+          className="rounded-full border-acento-1-borde bg-acento-1-suave px-3 py-1 text-base font-bold whitespace-nowrap text-acento-1-texto"
         >
           {ETIQUETA_ROL[rol]}
         </li>
@@ -42,7 +42,7 @@ function TarjetaUsuario({
   return (
     <li
       data-usuario-id={usuario.id}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm"
     >
       <div className="flex flex-col gap-1">
         <p className="text-xl font-bold break-words">{usuario.nombreVisible}</p>
@@ -94,7 +94,7 @@ export function ListaUsuarios({
         ))}
       </ul>
 
-      <div className="hidden md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
         <Table>
           <TableCaption className="sr-only">
             Usuarios con nombre, correo, estado del registro, roles y acciones.

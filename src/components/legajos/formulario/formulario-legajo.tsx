@@ -76,7 +76,7 @@ export function FormularioLegajo({
           ref={resumenRef}
           tabIndex={-1}
           role="alert"
-          className="flex flex-col gap-2 rounded-xl border border-error bg-error-fondo p-4 outline-none"
+          className="flex flex-col gap-2 rounded-2xl border border-error bg-error-fondo p-4 outline-none"
         >
           <p className="text-lg font-bold text-error">{estado.mensaje}</p>
           {errores ? (
@@ -152,7 +152,7 @@ export function FormularioLegajo({
         </div>
       ) : null}
 
-      <fieldset className="flex flex-col gap-6 rounded-xl border border-border bg-card p-4">
+      <fieldset className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-4 shadow-sm">
         <legend className="px-2 text-lg font-bold">
           Datos complementarios (opcionales, se ajustarán con el padrón oficial)
         </legend>

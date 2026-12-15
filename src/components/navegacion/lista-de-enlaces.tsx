@@ -22,7 +22,7 @@ export function ListaDeEnlaces({
           <li key={enlace.href}>
             <Link
               href={enlace.href}
-              className="flex min-h-12 items-center rounded-lg px-3 text-lg font-semibold text-inherit underline-offset-4 hover:underline"
+              className="flex min-h-12 items-center rounded-full px-4 text-lg font-semibold text-inherit underline-offset-4 hover:underline"
             >
               {enlace.etiqueta}
             </Link>

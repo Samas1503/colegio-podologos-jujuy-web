@@ -82,7 +82,7 @@ async function EncabezadoLegajos({ searchParams }: { searchParams: SearchParams 
     return (
       <header className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">Documentación pendiente</h1>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Documentación pendiente</h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
             Qué documentación debe cada matriculado y acceso directo a su legajo.
           </p>
@@ -102,7 +102,7 @@ async function EncabezadoLegajos({ searchParams }: { searchParams: SearchParams 
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">Legajos</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Legajos</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Matriculados del Colegio: datos, habilitación y documentación.
         </p>
@@ -118,8 +118,8 @@ async function EncabezadoLegajos({ searchParams }: { searchParams: SearchParams 
 function EsqueletoAcciones() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row" aria-hidden="true">
-      <Skeleton className="h-12 w-full rounded-3xl sm:w-40" />
-      <Skeleton className="h-12 w-full rounded-lg sm:w-36" />
+      <Skeleton className="h-12 w-full rounded-full sm:w-40" />
+      <Skeleton className="h-12 w-full rounded-full sm:w-36" />
     </div>
   );
 }
@@ -242,9 +242,9 @@ function EnlaceDocumentacionPendiente({
   return (
     <Link
       href={hrefConFiltrosDocumentacion({ anio })}
-      className="flex min-h-12 w-fit items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="flex min-h-12 w-fit items-center gap-3 rounded-2xl border border-border bg-card px-4 py-2 shadow-sm transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <FileWarning aria-hidden="true" className="size-6 shrink-0 text-primary" />
+      <FileWarning aria-hidden="true" className="size-6 shrink-0 text-acento-3-texto" />
       <span className="flex flex-col leading-snug">
         <span className="font-bold">Documentación pendiente</span>
         <span className="text-base text-muted-foreground">
