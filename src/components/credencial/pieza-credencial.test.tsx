@@ -46,7 +46,7 @@ describe("CredencialProfesional", () => {
     expect(dorso).toHaveTextContent("ACREDITACIÓN PROFESIONAL");
     expect(dorso).toHaveTextContent("Profesional de la Salud Podológica.");
     expect(dorso).toHaveTextContent(
-      "Matriculación habilitante para el ejercicio de la Podología en la Provincia de Jujuy, conforme a la Ley 5784/13.",
+      "Matriculación habilitante para el ejercicio de la Podología en la Provincia de Jujuy, conforme a la Ley 5784/18.",
     );
     expect(dorso).toHaveTextContent("En caso de extravío, comunicarse con el Colegio.");
     expect(dorso).toHaveTextContent("VERIFICACIÓN DE MATRÍCULA");

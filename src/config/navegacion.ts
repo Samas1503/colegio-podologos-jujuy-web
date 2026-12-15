@@ -64,7 +64,7 @@ export const enlacesPublicosSecundarios = [
   {
     href: "/legislacion",
     etiqueta: "Legislación",
-    descripcion: "Normas del ejercicio, incluida la Ley 5784/13.",
+    descripcion: "Normas del ejercicio, incluida la Ley 5784/18.",
   },
 ] as const satisfies readonly EnlaceNav[];
 
@@ -84,6 +84,13 @@ export const enlacesPanel = [
     permiso: "profesionales.leer",
     etiqueta: "Legajos",
     descripcion: "Datos y habilitación de cada matriculado.",
+    icono: "legajos",
+  },
+  {
+    href: "/panel/solicitudes-matriculacion",
+    permiso: "solicitudes_matriculacion.leer",
+    etiqueta: "Solicitudes de matriculación",
+    descripcion: "Solicitudes de personas recién egresadas.",
     icono: "legajos",
   },
   {

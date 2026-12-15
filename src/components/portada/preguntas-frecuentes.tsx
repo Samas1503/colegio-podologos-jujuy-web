@@ -57,7 +57,7 @@ const PREGUNTAS: Pregunta[] = [
       </>
     ),
     respuestaTexto:
-      "Es el organismo que regula el ejercicio de la podología en la provincia de Jujuy, creado en el marco de la Ley 5784/13.",
+      "Es el organismo que regula el ejercicio de la podología en la provincia de Jujuy, creado en el marco de la Ley 5784/18.",
   },
   {
     pregunta: "¿Cómo me matriculo?",

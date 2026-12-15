@@ -520,7 +520,7 @@ export type SolicitudMatriculacion = {
   motivoResolucion: string | null;
   /** Legajo creado al aprobar, o null. */
   profesionalId: Uuid | null;
-  creadaEn: FechaHora;
+  creadoEn: FechaHora;
   resueltaEn: FechaHora | null;
 };
 
@@ -551,6 +551,6 @@ export type Sugerencia = {
   /** El autor lo decide la configuración del tenant en el backend; puede venir omitido. */
   autor?: { nombreCompleto: string; matricula: string } | null;
   respuesta: string | null;
-  creadaEn: FechaHora;
+  creadoEn: FechaHora;
   respondidaEn: FechaHora | null;
 };

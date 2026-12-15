@@ -599,7 +599,7 @@ async function atender(req, res) {
       motivoResolucion: null,
       profesionalId: null,
       claveIdempotencia: clave,
-      creadaEn: new Date().toISOString(),
+      creadoEn: new Date().toISOString(),
       resueltaEn: null,
     };
     estado.solicitudesMatriculacion.push(nueva);
@@ -1126,7 +1126,7 @@ async function atender(req, res) {
       const estadoF = url.searchParams.get("estado");
       const filas = estado.solicitudesMatriculacion
         .filter((x) => !estadoF || x.estado === estadoF)
-        .sort((a, b) => b.creadaEn.localeCompare(a.creadaEn))
+        .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
         .map(({ claveIdempotencia, ...resto }) => resto);
       return paginar(res, filas, url);
     }
@@ -1207,7 +1207,7 @@ async function atender(req, res) {
     estado: x.estado,
     autor: autorDe(x.autorProfesionalId),
     respuesta: x.respuesta,
-    creadaEn: x.creadaEn,
+    creadoEn: x.creadoEn,
     respondidaEn: x.respondidaEn,
   });
 
@@ -1231,7 +1231,7 @@ async function atender(req, res) {
         estado: "nueva",
         autorProfesionalId: sesion.profesionalId,
         respuesta: null,
-        creadaEn: new Date().toISOString(),
+        creadoEn: new Date().toISOString(),
         respondidaEn: null,
       };
       estado.sugerencias.push(nueva);
@@ -1243,7 +1243,7 @@ async function atender(req, res) {
       const estadoF = url.searchParams.get("estado");
       const filas = estado.sugerencias
         .filter((x) => !estadoF || x.estado === estadoF)
-        .sort((a, b) => b.creadaEn.localeCompare(a.creadaEn))
+        .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
         .map(sugerenciaDto);
       return paginar(res, filas, url);
     }

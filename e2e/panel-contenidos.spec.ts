@@ -60,7 +60,7 @@ test.describe("sitio público del panel", () => {
     await expect(page).toHaveURL(/\/panel\/sitio-publico\?tipo=legislacion/, {
       timeout: 20_000,
     });
-    await expect(page.getByText("Ley 5784/13 del ejercicio de la podología")).toBeVisible();
+    await expect(page.getByText("Ley 5784/18 del ejercicio de la podología")).toBeVisible();
 
     // «Ver eliminados» conserva la pestaña activa.
     await page.getByRole("link", { name: "Ver eliminados" }).click();

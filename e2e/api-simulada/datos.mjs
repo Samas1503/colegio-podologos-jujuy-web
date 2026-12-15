@@ -463,7 +463,7 @@ export function crearEstado() {
       estado: "nueva",
       motivoResolucion: null,
       profesionalId: null,
-      creadaEn: "2026-12-10T13:00:00.000Z",
+      creadoEn: "2026-12-10T13:00:00.000Z",
       resueltaEn: null,
     },
     {
@@ -475,7 +475,7 @@ export function crearEstado() {
       estado: "observada",
       motivoResolucion: "Falta acreditar el diploma.",
       profesionalId: null,
-      creadaEn: "2026-12-08T13:00:00.000Z",
+      creadoEn: "2026-12-08T13:00:00.000Z",
       resueltaEn: null,
     },
   ];
@@ -489,7 +489,7 @@ export function crearEstado() {
       estado: "nueva",
       autorProfesionalId: ID_PROFESIONAL_VINCULADO,
       respuesta: null,
-      creadaEn: "2026-12-11T13:00:00.000Z",
+      creadoEn: "2026-12-11T13:00:00.000Z",
       respondidaEn: null,
     },
     {
@@ -499,7 +499,7 @@ export function crearEstado() {
       estado: "en_revision",
       autorProfesionalId: ID_PROFESIONAL_VINCULADO,
       respuesta: null,
-      creadaEn: "2026-12-09T13:00:00.000Z",
+      creadoEn: "2026-12-09T13:00:00.000Z",
       respondidaEn: null,
     },
   ];

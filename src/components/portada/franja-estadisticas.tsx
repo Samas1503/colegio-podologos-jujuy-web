@@ -48,7 +48,7 @@ function Cifra({ valor, mas }: { valor: number | null; mas: boolean }) {
   );
 }
 
-/** Dato simbólico (no es una cifra medida): «Gratuita», «Ley 5784/13». */
+/** Dato simbólico (no es una cifra medida): «Gratuita», «Ley 5784/18». */
 function DatoSimbolico({ texto }: { texto: string }) {
   return (
     <span className="cifra text-3xl font-bold tracking-tight text-primary md:text-4xl">
