@@ -4,7 +4,7 @@
 
 Estado: planificada, sin implementar. Fecha: 2026-12-14.
 
-Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-7-dictado-por-voz-con-ia-propia.md). Referencias: [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md), ADR 0025 del backend (dictado por voz con IA propia después de la etapa 6), [etapa 4 — historia clínica](etapa-4-historia-clinica.md), [etapa 6 — comisión por uso](etapa-6-comision-por-uso.md). Base transversal: [etapa 0](etapa-0-fundacion-ux-y-sistema-de-diseno.md).
+Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-7-dictado-por-voz-con-ia-propia.md). Referencias: [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md), ADR 0025 del backend (dictado por voz con IA propia después de la etapa 6), [etapa 4 — historia clínica](etapa-4-historia-clinica.md), [etapa 6 — comisión por uso](etapa-6-comision-por-uso.md). Base transversal: [etapa 0](etapa-0-fundacion-ux-y-sistema-de-diseno.md).
 
 ## 1. Qué es esta etapa
 

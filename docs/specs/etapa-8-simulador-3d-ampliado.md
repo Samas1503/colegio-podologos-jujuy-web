@@ -4,7 +4,7 @@
 
 Estado: planificada, sin implementar. Fecha: 2026-12-14.
 
-Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-8-simulador-3d-ampliado.md). Referencias: [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md), [etapa 4 — historia clínica](etapa-4-historia-clinica.md), [anexo A — mapa corporal interactivo y afecciones](etapa-4-anexo-mapa-corporal-y-afecciones.md), [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md).
+Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-8-simulador-3d-ampliado.md). Referencias: [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md), [etapa 4 — historia clínica](etapa-4-historia-clinica.md), [anexo A — mapa corporal interactivo y afecciones](etapa-4-anexo-mapa-corporal-y-afecciones.md), [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md).
 
 ## 1. Qué es esta etapa
 

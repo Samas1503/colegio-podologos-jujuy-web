@@ -4,7 +4,7 @@
 
 Estado: planificada, sin implementar. Fecha: 2026-12-14.
 
-Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-9-especialidades-en-perfiles.md). Referencias: [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md), ADR 0022 del backend (especialidades diferidas en los perfiles), [etapa 1 — legajos y credencial](etapa-1-legajos-y-credencial.md), [etapa 3 — portal público](etapa-3-portal-publico.md).
+Spec equivalente del backend: [spec del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-9-especialidades-en-perfiles.md). Referencias: [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md), ADR 0022 del backend (especialidades diferidas en los perfiles), [etapa 1 — legajos y credencial](etapa-1-legajos-y-credencial.md), [etapa 3 — portal público](etapa-3-portal-publico.md).
 
 ## 1. Qué es esta etapa
 

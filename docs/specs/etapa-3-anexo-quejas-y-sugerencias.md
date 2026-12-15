@@ -4,7 +4,7 @@
 
 **Fecha de la especificación:** 2026-12-14, por lo decidido en la [reunión del 2026-12-13](../referencias/reunion-2026-12-13.md) (requerimiento 1).
 
-Referencias: [spec de la etapa 3](etapa-3-portal-publico.md), [anexo de quejas y sugerencias del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-3-anexo-quejas-y-sugerencias.md) (manda en contrato y reglas: RN-3Q.1 a RN-3Q.10 y HU-3Q.1 a HU-3Q.8), [ADR 0024 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/adr/0024-quejas-y-sugerencias-solo-directivos.md) y [ADR 0010 de este repositorio](../adr/0010-quejas-y-sugerencias-solo-para-directivos.md).
+Referencias: [spec de la etapa 3](etapa-3-portal-publico.md), [anexo de quejas y sugerencias del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-3-anexo-quejas-y-sugerencias.md) (manda en contrato y reglas: RN-3Q.1 a RN-3Q.10 y HU-3Q.1 a HU-3Q.8), [ADR 0024 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/adr/0024-quejas-y-sugerencias-solo-directivos.md) y [ADR 0010 de este repositorio](../adr/0010-quejas-y-sugerencias-solo-para-directivos.md).
 
 ## 1. Decisiones de interfaz del 2026-12-14
 

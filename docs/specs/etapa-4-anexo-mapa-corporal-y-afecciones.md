@@ -4,7 +4,7 @@ Estado: spec, sin implementar. Fecha: 2026-12-08. Actualizado el 2026-12-08: el 
 
 Complemento: [anexo C — código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md), simbología propia del Colegio que no reemplaza el CIE-10 y solo ven los profesionales.
 
-Etapa base: [etapa 4 — historia clínica](etapa-4-historia-clinica.md). Spec equivalente del backend: [anexo A del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md). Decisiones del backend: ADR 0010 (CIE-10) y ADR 0011 (SSE), en el mismo repositorio.
+Etapa base: [etapa 4 — historia clínica](etapa-4-historia-clinica.md). Spec equivalente del backend: [anexo A del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md). Decisiones del backend: ADR 0010 (CIE-10) y ADR 0011 (SSE), en el mismo repositorio.
 
 Convenciones del anexo: `H-4A.n` historia, `RN-4A.n` regla visible, `T-4A.Fn` tarea del frontend, `PA-4A.n` pregunta abierta (compartida con el backend). Ejemplos ficticios: paciente `Ana Ejemplo`, documento `00000000`.
 
@@ -418,7 +418,7 @@ Accesibilidad objetivo: WCAG 2.2 AA (1.1.1, 1.3.1, 1.4.1, 1.4.3, 1.4.4, 1.4.10, 
 
 ## 14. Preguntas abiertas
 
-- PA-4A.1 a PA-4A.8: las mismas del [anexo del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md) (codificación que usa hoy, manos y otras zonas, lista de códigos, escala de severidad, advertir o bloquear, informe al paciente, uso en tablet durante la consulta, auditoría de lecturas).
+- PA-4A.1 a PA-4A.8: las mismas del [anexo del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-4-anexo-mapa-corporal-y-afecciones.md) (codificación que usa hoy, manos y otras zonas, lista de códigos, escala de severidad, advertir o bloquear, informe al paciente, uso en tablet durante la consulta, auditoría de lecturas).
 - **PA-4A.9** Una captura o descripción del ejemplo de referencia `pin.it/2XY5jemA8` (no se pudo abrir) y qué le gusta de él.
 - **PA-4A.10** Si prefiere ilustración realista o esquemática, y si necesita vista lateral del pie. _Parcialmente resuelta el 2026-12-08:_ el usuario aprobó el prototipo 3D con acabado tipo arcilla y vistas medial y lateral.
 - **PA-4A.11** Validación de la anatomía del modelo 3D (pie y mano) por la podóloga.
