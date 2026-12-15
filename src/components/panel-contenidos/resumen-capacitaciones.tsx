@@ -1,5 +1,4 @@
 import { CalendarClock, FileEdit, Globe, Trash2 } from "lucide-react";
-import { Card } from "@heroui/react";
 import type { Contenido } from "@/lib/api/tipos";
 import { claveDiaIso, clavesDias } from "@/components/capacitaciones/formato-fechas";
 import { ahoraMs } from "@/lib/formato";
@@ -7,33 +6,7 @@ import {
   CalendarioActividades,
   type MarcaDia,
 } from "@/components/capacitaciones/calendario-actividades";
-
-function TarjetaKpi({
-  titulo,
-  cantidad,
-  icono,
-  claseBadge,
-}: {
-  titulo: string;
-  cantidad: number;
-  icono: React.ReactNode;
-  claseBadge: string;
-}) {
-  return (
-    <Card className="flex-row items-center gap-4 p-4">
-      <span
-        aria-hidden="true"
-        className={`flex size-11 shrink-0 items-center justify-center rounded-full ${claseBadge}`}
-      >
-        {icono}
-      </span>
-      <div className="flex flex-col">
-        <span className="text-3xl font-bold leading-none cifra">{cantidad}</span>
-        <span className="text-base text-muted-foreground">{titulo}</span>
-      </div>
-    </Card>
-  );
-}
+import { TarjetaIndicador } from "@/components/graficos/tarjeta-indicador";
 
 /**
  * Resumen de cursos y eventos del panel: tarjetas KPI sobre los datos ya cargados
@@ -68,35 +41,26 @@ export function ResumenCapacitaciones({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
-        <TarjetaKpi
-          titulo="Publicados"
-          cantidad={publicados}
-          icono={<Globe className="size-5" aria-hidden="true" />}
-          claseBadge="bg-exito-fondo text-exito"
-        />
-        <TarjetaKpi
-          titulo="Borradores"
-          cantidad={borradores}
-          icono={<FileEdit className="size-5" aria-hidden="true" />}
-          claseBadge="bg-info-fondo text-info"
-        />
-        <TarjetaKpi
-          titulo="Próximos"
-          cantidad={proximos}
-          icono={<CalendarClock className="size-5" aria-hidden="true" />}
-          claseBadge="bg-secondary text-primary"
-        />
+      <ul
+        aria-label="Indicadores de contenidos"
+        className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2"
+      >
+        <li>
+          <TarjetaIndicador etiqueta="Publicados" valor={publicados} icono={Globe} acento={1} />
+        </li>
+        <li>
+          <TarjetaIndicador etiqueta="Borradores" valor={borradores} icono={FileEdit} acento={2} />
+        </li>
+        <li>
+          <TarjetaIndicador etiqueta="Próximos" valor={proximos} icono={CalendarClock} acento={3} />
+        </li>
         {eliminados !== null ? (
-          <TarjetaKpi
-            titulo="Eliminados"
-            cantidad={eliminados}
-            icono={<Trash2 className="size-5" aria-hidden="true" />}
-            claseBadge="bg-error-fondo text-error"
-          />
+          <li>
+            <TarjetaIndicador etiqueta="Eliminados" valor={eliminados} icono={Trash2} acento={4} />
+          </li>
         ) : null}
-      </div>
-      <aside className="flex w-full shrink-0 flex-col gap-2 rounded-xl border border-border bg-card p-4 lg:w-80">
+      </ul>
+      <aside className="flex w-full shrink-0 flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm lg:w-80">
         <CalendarioActividades
           ariaLabel="Calendario de cursos y eventos"
           marcas={marcas}
@@ -110,7 +74,7 @@ export function ResumenCapacitaciones({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-1.5 rounded-full border-[1.5px] border-oro-600"
+              className="size-1.5 rounded-full border-[1.5px] border-acento-3"
             />
             Borrador
           </span>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { CircleCheck, FileEdit, Globe, RotateCcw, Trash2 } from "lucide-react";
 import { Chip } from "@heroui/react";
-import type { Contenido } from "@/lib/api/tipos";
+import type { Contenido, TipoContenido } from "@/lib/api/tipos";
 import { formatearFechaHora } from "@/lib/formato";
 import { PortadaIlustrada } from "@/components/capacitaciones/portada-ilustrada";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,14 @@ import {
   restaurarContenido,
 } from "@/lib/contenidos/acciones";
 import { ETIQUETA_TIPO_CONTENIDO } from "@/lib/contenidos/validacion";
+
+/** Acento del tema por tipo de contenido: curso 1, evento 2, resto 3 (como la portada ilustrada). */
+const ACENTO_POR_TIPO: Record<TipoContenido, 1 | 2 | 3> = {
+  curso: 1,
+  evento: 2,
+  autoridad: 3,
+  legislacion: 3,
+};
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -147,13 +155,20 @@ export function ListaContenidos({
         {contenidos.map((contenido) => (
           <li
             key={contenido.id}
-            className="flex flex-col overflow-hidden rounded-xl border border-border bg-card sm:flex-row"
+            className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:flex-row"
           >
             <MiniaturaContenido contenido={contenido} />
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-bold">{contenido.titulo}</h2>
-                <Chip variant="soft" className="min-h-8 text-base">
+                <Chip
+                  variant="soft"
+                  className="min-h-8 text-base"
+                  style={{
+                    backgroundColor: `var(--acento-${ACENTO_POR_TIPO[contenido.tipo]}-suave)`,
+                    color: `var(--acento-${ACENTO_POR_TIPO[contenido.tipo]}-texto)`,
+                  }}
+                >
                   {ETIQUETA_TIPO_CONTENIDO[contenido.tipo]}
                 </Chip>
                 <InsigniaEstado contenido={contenido} />

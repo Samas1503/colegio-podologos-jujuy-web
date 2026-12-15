@@ -17,9 +17,12 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="flex flex-col gap-6 py-8">
+    <div className="tarjeta-flotante flex flex-col gap-6 p-5 md:p-8">
       <header className="flex max-w-prose flex-col gap-3">
-        <h1 className="text-3xl font-bold">Autoridades</h1>
+        <p className="text-sm font-bold tracking-[0.22em] text-acento-3-texto uppercase">
+          El Colegio
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">Autoridades</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
           Integración de las autoridades del Colegio según el material que publica la institución.
         </p>

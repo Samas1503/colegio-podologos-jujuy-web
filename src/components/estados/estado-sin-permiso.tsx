@@ -11,6 +11,7 @@ export function EstadoSinPermiso({ mensaje = MENSAJE_SIN_PERMISO }: { mensaje?: 
         titulo="Sin permiso"
         descripcion={mensaje}
         icono={<ShieldAlert aria-hidden="true" />}
+        acento={4}
       />
     </div>
   );

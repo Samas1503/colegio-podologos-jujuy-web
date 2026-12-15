@@ -37,7 +37,7 @@ export default function Page(props: PageProps<"/profesionales/[profesionalId]">)
 function EsqueletoPerfil() {
   return (
     <ZonaCargando etiqueta="Cargando el perfil profesional…">
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:gap-6 sm:p-6">
+      <div className="tarjeta-flotante flex flex-col gap-4 p-5 sm:flex-row sm:gap-6 sm:p-6">
         <Skeleton className="size-16 shrink-0 rounded-full sm:size-32" />
         <div className="flex flex-1 flex-col gap-3">
           <Skeleton className="h-9 w-64 max-w-full" />
@@ -61,7 +61,7 @@ function EsqueletoPerfil() {
 
 function NoEncontrado() {
   return (
-    <div className="py-8">
+    <div className="tarjeta-flotante p-5 md:p-8">
       <EstadoVacio
         titulo="Perfil no disponible"
         descripcion="No encontramos ese profesional en el padrón público."
@@ -88,7 +88,7 @@ async function Contenido({
   } catch (error) {
     if (claseDeError(error) === "no-encontrado") return <NoEncontrado />;
     return (
-      <div className="py-8">
+      <div className="tarjeta-flotante p-5 md:p-8">
         <EstadoPorError error={error} textoError="No pudimos cargar el perfil profesional." />
       </div>
     );
@@ -102,7 +102,7 @@ async function Contenido({
   const conRespaldo = items.filter((item) => item.respaldoDocumental).length;
 
   return (
-    <article className="flex flex-col gap-8 py-8">
+    <article className="tarjeta-flotante flex flex-col gap-8 p-5 md:p-8">
       {/* Cabecera de perfil pública: sin datos privados, contacto ni acciones. */}
       <CabeceraPerfil
         nombreCompleto={perfil.nombreCompleto}
@@ -119,7 +119,7 @@ async function Contenido({
       />
 
       <section aria-labelledby="titulo-formacion" className="flex flex-col gap-4">
-        <h2 id="titulo-formacion" className="text-2xl font-bold">
+        <h2 id="titulo-formacion" className="text-2xl font-bold tracking-tight">
           Formación
         </h2>
         <LineaDeTiempoFormacion items={items} />

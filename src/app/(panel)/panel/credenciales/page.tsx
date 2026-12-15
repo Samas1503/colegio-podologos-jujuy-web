@@ -48,7 +48,7 @@ async function ContenidoCredenciales() {
   } catch (error) {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="font-heading text-3xl font-bold text-balance">Credenciales</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Credenciales</h1>
         <EstadoPorError
           error={error}
           textoError="No pudimos cargar las credenciales. Revise su conexión e intente de nuevo."
@@ -63,7 +63,7 @@ async function ContenidoCredenciales() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-heading text-3xl font-bold text-balance">Credenciales</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Credenciales</h1>
       <ResumenCredenciales filas={filas} />
       {filas.length === 0 ? (
         <EstadoVacio

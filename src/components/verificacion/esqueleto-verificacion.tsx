@@ -5,7 +5,7 @@ import { ZonaCargando } from "@/components/estados/zona-cargando";
 export function EsqueletoVerificacion() {
   return (
     <ZonaCargando etiqueta="Verificando la credencial…">
-      <div className="mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-card">
+      <div className="mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card">
         <div className="flex flex-col gap-2 bg-marca-oscura px-5 pt-4 pb-3">
           <Skeleton className="h-4 w-24 bg-primary-foreground/30" />
           <Skeleton className="h-6 w-56 bg-primary-foreground/30" />

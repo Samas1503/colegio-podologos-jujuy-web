@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Nuevo legajo</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Nuevo legajo</h1>
       <Suspense fallback={<EsqueletoFormularioLegajo />}>
         <SeccionNuevoLegajo />
       </Suspense>

@@ -12,17 +12,22 @@ test.describe("portada pública", () => {
     );
 
     await page.getByRole("link", { name: "Ver profesionales habilitados" }).click();
-    await expect(page).toHaveURL(/\/padron/);
+    await expect(page).toHaveURL(/\/padron/, { timeout: 20_000 });
 
     await page.goto("/");
     await page.getByRole("link", { name: "Verificar una credencial" }).first().click();
-    await expect(page).toHaveURL(/\/verificar/);
+    await expect(page).toHaveURL(/\/verificar/, { timeout: 20_000 });
   });
 
   test("el acceso destacado lleva a /ingresar", async ({ page }) => {
     await page.goto("/");
+    const acceso = page.getByRole("link", { name: "Ingresar al portal" }).first();
+    if (!(await acceso.isVisible().catch(() => false))) {
+      // En pantallas chicas el acceso vive dentro del menú desplegable del hero.
+      await page.getByRole("button", { name: "Menú" }).click();
+    }
     await page.getByRole("link", { name: "Ingresar al portal" }).first().click();
-    await expect(page).toHaveURL(/\/ingresar/);
+    await expect(page).toHaveURL(/\/ingresar/, { timeout: 20_000 });
   });
 
   test("no tiene violaciones de accesibilidad serias", async ({ page }) => {

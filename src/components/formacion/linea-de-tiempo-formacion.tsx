@@ -1,5 +1,6 @@
 import { Award, BookOpen, FileCheck2, FileX2, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CLASES_ACENTO, acentoPorIndice } from "@/lib/tema/acentos";
 import type { ItemFormacion } from "@/lib/legajos/perfil";
 
 /**
@@ -44,7 +45,7 @@ export function LineaDeTiempoFormacion({
 }) {
   if (items.length === 0) {
     return (
-      <p className={cn("rounded-xl border border-dashed border-input bg-card p-6", className)}>
+      <p className={cn("rounded-2xl border border-dashed border-input bg-card p-6", className)}>
         Todavía no hay formación registrada.
       </p>
     );
@@ -55,11 +56,12 @@ export function LineaDeTiempoFormacion({
       {/* Riel vertical continuo, centrado en los marcadores (size-11 → centro 1.375rem). */}
       <span
         aria-hidden="true"
-        className="absolute top-[1.375rem] bottom-[1.375rem] left-[1.375rem] w-0.5 -translate-x-1/2 rounded-full bg-verde-300"
+        className="absolute top-[1.375rem] bottom-[1.375rem] left-[1.375rem] w-0.5 -translate-x-1/2 rounded-full bg-acento-1-borde"
       />
       {items.map((item, indice) => {
         const Icono = ICONO_TIPO[item.tipo];
         const fecha = fechaVisible(item);
+        const acento = CLASES_ACENTO[acentoPorIndice(indice)];
         return (
           <li
             key={`${item.tipo}-${item.titulo}-${indice}`}
@@ -68,13 +70,22 @@ export function LineaDeTiempoFormacion({
             {/* Marcador del riel: círculo de marca con ícono por tipo. */}
             <span
               aria-hidden="true"
-              className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-oro bg-primary text-primary-foreground"
+              className={cn(
+                "relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full border-2",
+                acento.borde,
+                acento.base,
+              )}
             >
               <Icono className="size-5" />
             </span>
 
             {/* Tarjeta suave del antecedente. */}
-            <div className="min-w-0 flex-1 rounded-xl border border-border bg-secondary/50 p-4 sm:p-5">
+            <div
+              className={cn(
+                "min-w-0 flex-1 rounded-2xl border border-border p-4 shadow-sm sm:p-5",
+                acento.suave,
+              )}
+            >
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
                 <span>{ETIQUETA_TIPO[item.tipo]}</span>
                 {fecha ? (

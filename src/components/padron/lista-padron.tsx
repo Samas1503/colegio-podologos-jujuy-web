@@ -17,7 +17,7 @@ import {
 
 function TarjetaPadron({ profesional }: { profesional: PadronItem }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-lg font-bold">{profesional.nombreCompleto}</p>
         <EstadoHabilitacionInsignia estado="habilitado" />
@@ -99,7 +99,7 @@ export function ListaPadron({
         ))}
       </ul>
 
-      <div className="hidden md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
         <Table>
           <TableCaption className="sr-only">
             Profesionales habilitados con nombre y matrícula.

@@ -24,7 +24,7 @@ export function SeccionPortada({
   return (
     <section
       aria-labelledby="titulo-portada"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm"
     >
       <div className="flex flex-col gap-1">
         <h2 id="titulo-portada" className="text-2xl font-bold">

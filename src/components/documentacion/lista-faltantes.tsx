@@ -19,7 +19,10 @@ function ChipsFaltantes({ faltante }: { faltante: FaltanteProfesional }) {
     <ul className="flex flex-wrap gap-2">
       {faltante.tiposFaltantes.map((tipo) => (
         <li key={tipo.id}>
-          <Badge variant="outline" className="h-auto px-3 py-1 text-base font-normal">
+          <Badge
+            variant="outline"
+            className="h-auto border-acento-4-borde bg-acento-4-suave px-3 py-1 text-base font-normal text-acento-4-texto"
+          >
             {tipo.nombre}
           </Badge>
         </li>
@@ -56,7 +59,7 @@ export function ListaFaltantes({ faltantes }: { faltantes: FaltanteProfesional[]
         {faltantes.map((faltante) => (
           <li
             key={faltante.profesional.id}
-            className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4"
+            className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
             <Link
               href={hrefDocumentacionLegajo(faltante.profesional.id)}
@@ -70,7 +73,7 @@ export function ListaFaltantes({ faltantes }: { faltantes: FaltanteProfesional[]
         ))}
       </ul>
 
-      <div className="hidden md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
         <Table>
           <TableCaption className="sr-only">
             Profesionales con documentación pendiente, con nombre, matrícula y piezas faltantes.

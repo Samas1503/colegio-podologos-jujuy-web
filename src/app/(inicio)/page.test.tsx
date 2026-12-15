@@ -1,15 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Page from "@/app/(publico)/page";
+import Page from "@/app/(inicio)/page";
 
 // Los bloques async de la portada usan la caché del servidor de Next (`use cache`),
 // que no existe en Vitest: se reemplazan por placeholders y se prueban en e2e.
 vi.mock("@/components/portada/lista-proximas", () => ({
   ListaProximasCapacitaciones: () => <p>Próximas capacitaciones de prueba</p>,
 }));
-vi.mock("@/components/portada/franja-estadisticas", () => ({
-  FranjaEstadisticas: () => <p>Cifras del Colegio de prueba</p>,
-  EsqueletoEstadisticas: () => null,
+vi.mock("@/components/portada/tarjetas-vidrio", () => ({
+  TarjetasVidrioCifras: () => <p>Cifras del Colegio de prueba</p>,
 }));
 
 afterEach(cleanup);

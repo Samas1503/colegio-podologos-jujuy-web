@@ -33,11 +33,11 @@ export function leerFiltros(searchParams: Record<string, string | string[] | und
 export function EsqueletoListado() {
   return (
     <ZonaCargando etiqueta="Cargando capacitaciones…">
-      <Skeleton className="h-14 w-full rounded-xl" />
-      <Skeleton className="h-52 w-full rounded-xl" />
+      <Skeleton className="h-14 w-full rounded-2xl" />
+      <Skeleton className="h-52 w-full rounded-2xl" />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Skeleton className="h-64 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     </ZonaCargando>
   );

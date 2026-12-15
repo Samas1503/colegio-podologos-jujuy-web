@@ -31,7 +31,7 @@ function GrupoAnio({ anio, documentos }: { anio: string; documentos: Documento[]
       {/* Mobile: lista apilada */}
       <ul className="flex flex-col gap-3 md:hidden">
         {documentos.map((doc) => (
-          <li key={doc.id} className="rounded-xl border border-border bg-card p-4">
+          <li key={doc.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
             <p className="font-bold">{doc.tipoDocumento.nombre}</p>
             <p className="mt-1">
               <EstadoDocumentoTexto estado={doc.estado} />
@@ -46,7 +46,7 @@ function GrupoAnio({ anio, documentos }: { anio: string; documentos: Documento[]
       </ul>
 
       {/* Desde md: tabla */}
-      <div className="hidden md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
         <Table>
           <TableHeader>
             <TableRow>

@@ -16,7 +16,7 @@ export function EsqueletoListaLegajos() {
       </div>
       <Skeleton className="h-5 w-56" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <Skeleton key={i} className="h-24 w-full rounded-xl md:h-16" />
+        <Skeleton key={i} className="h-24 w-full rounded-2xl md:h-16" />
       ))}
     </ZonaCargando>
   );

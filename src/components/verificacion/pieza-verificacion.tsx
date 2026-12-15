@@ -18,7 +18,7 @@ export function PiezaVerificacion({
   consultadoEn: Date;
 }) {
   return (
-    <article className="mx-auto w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-md">
+    <article className="mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-lg shadow-verde-950/8">
       <header className="superficie-oscura flex items-center gap-4 bg-marca-oscura px-5 pt-4 pb-3 text-primary-foreground">
         <ImagenLogo archivo="insignia" className="size-12 shrink-0" />
         <div>

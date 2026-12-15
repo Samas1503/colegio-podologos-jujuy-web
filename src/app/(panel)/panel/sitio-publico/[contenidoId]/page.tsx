@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Page(props: PageProps<"/panel/sitio-publico/[contenidoId]">) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Editar contenido</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Editar contenido</h1>
       <Suspense fallback={<EsqueletoFormularioContenido />}>
         <ContenidoEdicion params={props.params} />
       </Suspense>

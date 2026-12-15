@@ -25,7 +25,7 @@ export function FiltroEstadoUsuarios({ estadoActual }: { estadoActual: EstadoReg
                   "flex min-h-12 items-center justify-center rounded-full border px-5 py-2 text-lg font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   activa
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-input bg-card text-foreground hover:bg-verde-50",
+                    : "border-input bg-card text-foreground hover:bg-acento-1-suave",
                 )}
               >
                 {pestana.etiqueta}

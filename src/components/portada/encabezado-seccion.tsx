@@ -31,7 +31,7 @@ export function EncabezadoSeccion({
       >
         {rotulo}
       </p>
-      <h2 className="text-balance text-3xl font-bold tracking-tight md:text-4xl">{titulo}</h2>
+      <h2 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">{titulo}</h2>
       {descripcion ? (
         <p className="text-lg leading-relaxed text-muted-foreground">{descripcion}</p>
       ) : null}

@@ -49,9 +49,9 @@ export function TarjetasResumen({ resumen }: { resumen: ResumenLegajos }) {
           <li key={clave}>
             <Card className="h-full gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
               <span
-                className={cn("flex size-11 items-center justify-center rounded-full", estiloIcono)}
+                className={cn("flex size-11 items-center justify-center rounded-2xl", estiloIcono)}
               >
-                <Icono aria-hidden="true" className="size-6" />
+                <Icono aria-hidden="true" className="size-5" />
               </span>
               <p className="cifra text-4xl font-bold">
                 {resumen[clave]}

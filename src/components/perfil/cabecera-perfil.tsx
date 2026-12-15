@@ -31,7 +31,7 @@ function FilaDato({
 }) {
   return (
     <li className="flex items-start gap-3">
-      <Icono aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+      <Icono aria-hidden="true" className="mt-1 size-5 shrink-0 text-acento-1-texto" />
       <div className="min-w-0">
         <p className="text-base text-muted-foreground">{termino}</p>
         <div className="text-lg wrap-break-word">{children}</div>
@@ -111,10 +111,10 @@ export function CabeceraPerfil({
       <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
         {/* Avatar: lg en mobile, xl desde sm. El aro es marca suave. */}
         <div className="shrink-0">
-          <span className="inline-flex rounded-full ring-4 ring-secondary sm:hidden">
+          <span className="inline-flex rounded-full ring-4 ring-acento-1-borde sm:hidden">
             <AvatarProfesional nombre={nombreCompleto} fotoUrl={fotoUrl} tamano="lg" />
           </span>
-          <span className="hidden rounded-full ring-8 ring-secondary sm:inline-flex">
+          <span className="hidden rounded-full ring-8 ring-acento-1-borde sm:inline-flex">
             <AvatarProfesional nombre={nombreCompleto} fotoUrl={fotoUrl} tamano="xl" />
           </span>
         </div>
@@ -122,7 +122,9 @@ export function CabeceraPerfil({
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-2">
-              <Titulo className="text-3xl font-bold text-balance">{nombreCompleto}</Titulo>
+              <Titulo className="text-3xl font-bold tracking-tight text-balance">
+                {nombreCompleto}
+              </Titulo>
               <div className="flex flex-wrap items-center gap-2">
                 <EstadoHabilitacionInsignia estado={estadoHabilitacion} />
                 <Badge variant="secondary" className="cifra min-h-8 px-3 text-base font-bold">
@@ -155,7 +157,10 @@ export function CabeceraPerfil({
             <ul className="flex flex-wrap gap-2" aria-label="Especialidades">
               {especialidades.map((especialidad) => (
                 <li key={especialidad}>
-                  <Badge variant="secondary" className="min-h-8 px-3 text-base">
+                  <Badge
+                    variant="secondary"
+                    className="min-h-8 border-acento-1-borde bg-acento-1-suave px-3 text-base text-acento-1-texto"
+                  >
                     {especialidad}
                   </Badge>
                 </li>

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 const CLASE_SELECT =
-  "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-12 w-full rounded-xl border border-input bg-card px-3.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /**
  * Filtros GET de la vista «Documentación pendiente» dentro de Legajos: el año, el
@@ -38,7 +38,7 @@ function FormularioFiltros({
     <form
       action="/panel/legajos"
       method="get"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 md:flex-row md:items-end"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm md:flex-row md:items-end"
     >
       <input type="hidden" name="vista" value="documentacion" />
       <div className="flex flex-1 flex-col gap-2">
