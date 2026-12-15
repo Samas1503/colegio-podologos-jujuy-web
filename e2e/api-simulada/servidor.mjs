@@ -113,7 +113,20 @@ async function leerFormulario(req) {
 function sesionDe(req) {
   const auth = req.headers.authorization ?? "";
   const m = /^Bearer simulado\.([a-z-]+)$/.exec(auth);
-  if (!m || !USUARIOS[m[1]]) return null;
+  if (!m) return null;
+  // Estados de cuenta del ingreso con Google (H-0.11/H-0.12): `google-sin-acceso` se
+  // resuelve como 403 uniforme en /me y `google-pendiente` como membresía en revisión.
+  if (m[1] === "google-sin-acceso") return { sinAcceso: true };
+  if (m[1] === "google-pendiente") {
+    return {
+      userId: "29000000-0000-4000-8000-000000000099",
+      tenant: TENANT,
+      roles: [],
+      profesionalId: null,
+      membresia: { estadoValidacion: "pendiente" },
+    };
+  }
+  if (!USUARIOS[m[1]]) return null;
   const u = USUARIOS[m[1]];
   return { userId: u.userId, tenant: TENANT, roles: u.roles, profesionalId: u.profesionalId };
 }
@@ -618,7 +631,10 @@ async function atender(req, res) {
 
   const sesion = sesionDe(req);
   if (!sesion) return problema(res, 401, "NO_AUTENTICADO");
-  if (ruta === "/v1/auth/me" && metodo === "GET") return enviar(res, 200, sesion);
+  if (ruta === "/v1/auth/me" && metodo === "GET") {
+    if (sesion.sinAcceso) return problema(res, 403, "SIN_ACCESO");
+    return enviar(res, 200, sesion);
+  }
 
   if (ruta === "/v1/estadisticas" && metodo === "GET") {
     if (!permitido(sesion, ROLES_TABLERO)) return problema(res, 403, "SIN_PERMISO");

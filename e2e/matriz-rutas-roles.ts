@@ -86,6 +86,12 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
   { ruta: "/legislacion", nombre: "Legislación", esperado: todosPermitidos() },
   { ruta: "/ingresar", nombre: "Ingreso", esperado: todosPermitidos() },
   {
+    ruta: "/matricularme",
+    nombre: "Solicitud de matriculación",
+    // H-3.12: formulario público sin cuenta; nunca pide ingreso.
+    esperado: todosPermitidos(),
+  },
+  {
     ruta: `/profesionales/${idLegajo(1)}`,
     nombre: "Perfil público del profesional",
     esperado: todosPermitidos(),
@@ -164,6 +170,18 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
     // administración de la institución; presidencia no (la spec dice «A definir» = denegar).
     esperado: zonaPrivada(["secretaria", "administrador-institucion"]),
   },
+  {
+    ruta: "/panel/solicitudes-matriculacion",
+    nombre: "Solicitudes de matriculación",
+    // Guardia: requerirPermiso("solicitudes_matriculacion.leer"); la tienen presidencia y secretaría.
+    esperado: zonaPrivada(["presidencia", "secretaria"]),
+  },
+  {
+    ruta: "/panel/sugerencias",
+    nombre: "Quejas y sugerencias",
+    // Guardia: requerirPermiso("sugerencias.leer"); hoy solo presidencia (PA-3.15 abierta).
+    esperado: zonaPrivada(["presidencia"]),
+  },
 
   // --- Espacio del profesional (etapa 1). ---
   {
@@ -182,6 +200,18 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
     ruta: "/profesional/mi-credencial",
     nombre: "Mi credencial",
     // Igual: permitido por rol; sin credencial vigente la página muestra el estado vacío.
+    esperado: zonaPrivada(ZONA_PROFESIONAL),
+  },
+  {
+    ruta: "/profesional/mi-documentacion",
+    nombre: "Mi documentación",
+    // Guardia: requerirPermiso("documentos.presentar"); la tiene el profesional por rol.
+    esperado: zonaPrivada(ZONA_PROFESIONAL),
+  },
+  {
+    ruta: "/profesional/sugerencias",
+    nombre: "Enviar queja o sugerencia",
+    // Guardia: requerirPermiso("sugerencias.registrar"); la tiene el profesional por rol.
     esperado: zonaPrivada(ZONA_PROFESIONAL),
   },
 ];
