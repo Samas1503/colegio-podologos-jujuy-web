@@ -75,7 +75,6 @@ describe("TableroEstadisticas", () => {
       "Estado de la matrícula",
       "Documentación faltante por tipo",
       "Altas por año",
-      "Especialidades",
       "Localidades",
       "Credenciales",
       "Actividades por mes",
@@ -138,13 +137,12 @@ describe("TableroEstadisticas", () => {
           contenidos: null,
           usuarios: null,
           actividad: null,
-          legajos: { ...base.legajos!, especialidades: [], porLocalidad: [] },
+          legajos: { ...base.legajos!, porLocalidad: [] },
         }}
       />,
     );
-    expect(
-      screen.getByText("Todavía no hay especialidades registradas en los legajos."),
-    ).toBeInTheDocument();
+    // RN-3.22: el tablero ya no tiene sección de especialidades hasta la etapa 9.
+    expect(screen.queryByText(/especialidades registradas/i)).not.toBeInTheDocument();
     expect(
       screen.getByText("Todavía no hay localidades de atención registradas."),
     ).toBeInTheDocument();

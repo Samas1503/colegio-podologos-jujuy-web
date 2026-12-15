@@ -85,7 +85,6 @@ export function CabeceraPerfil({
   tituloProfesional,
   fechaAltaMatricula,
   lugarAtencion,
-  especialidades = [],
   datosPrivados,
   acciones,
   nivelTitulo = 1,
@@ -97,7 +96,6 @@ export function CabeceraPerfil({
   tituloProfesional?: string | null;
   fechaAltaMatricula?: string | null;
   lugarAtencion?: string | null;
-  especialidades?: string[];
   datosPrivados?: DatosPrivadosPerfil | null;
   acciones?: React.ReactNode;
   nivelTitulo?: 1 | 2;
@@ -148,18 +146,6 @@ export function CabeceraPerfil({
                   {lugarAtencion}
                 </FilaDato>
               ) : null}
-            </ul>
-          ) : null}
-
-          {especialidades.length > 0 ? (
-            <ul className="flex flex-wrap gap-2" aria-label="Especialidades">
-              {especialidades.map((especialidad) => (
-                <li key={especialidad}>
-                  <Badge variant="secondary" className="min-h-8 px-3 text-base">
-                    {especialidad}
-                  </Badge>
-                </li>
-              ))}
             </ul>
           ) : null}
 

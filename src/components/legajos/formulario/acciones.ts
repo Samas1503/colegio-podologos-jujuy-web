@@ -41,7 +41,6 @@ function leerBorrador(formData: FormData): BorradorLegajo {
     nombre: texto("nombre"),
     apellido: texto("apellido"),
     fechaAltaMatricula: texto("fechaAltaMatricula"),
-    especialidades: texto("especialidades"),
     lugarAtencion: texto("lugarAtencion"),
   };
 }
@@ -110,16 +109,6 @@ export type DatosInicialesEdicion = {
   datos: Record<string, unknown>;
 };
 
-function mismasEspecialidades(a: string, b: string) {
-  const lista = (texto: string) =>
-    texto
-      .split(",")
-      .map((parte) => parte.trim())
-      .filter(Boolean)
-      .join(",");
-  return lista(a) === lista(b);
-}
-
 /** Edición del legajo: envía solo los campos que cambiaron (ProfesionalCambios). */
 export async function guardarCambiosLegajo(
   profesionalId: string,
@@ -154,20 +143,15 @@ export async function guardarCambiosLegajo(
     borrador.nombre.trim() !== iniciales.valores.nombre.trim() ||
     borrador.apellido.trim() !== iniciales.valores.apellido.trim() ||
     borrador.fechaAltaMatricula !== iniciales.valores.fechaAltaMatricula ||
-    !mismasEspecialidades(borrador.especialidades, iniciales.valores.especialidades) ||
     borrador.lugarAtencion.trim() !== iniciales.valores.lugarAtencion.trim();
 
   if (adendaCambio) {
     // Fusión con los datos existentes para no perder claves ajenas a la adenda.
+    // `especialidades` no es una clave gestionada (RN-3.22, ADR 0011): si existe en
+    // `datos` queda inerte y sobrevive la ida y vuelta sin mostrarse nunca.
     const datosFusionados: Record<string, unknown> = { ...iniciales.datos };
     const adenda = armarDatosAdenda(borrador);
-    for (const clave of [
-      "nombre",
-      "apellido",
-      "fechaAltaMatricula",
-      "especialidades",
-      "lugarAtencion",
-    ]) {
+    for (const clave of ["nombre", "apellido", "fechaAltaMatricula", "lugarAtencion"]) {
       if (clave in adenda) datosFusionados[clave] = adenda[clave];
       else delete datosFusionados[clave];
     }

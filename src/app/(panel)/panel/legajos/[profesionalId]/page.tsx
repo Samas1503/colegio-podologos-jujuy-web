@@ -12,7 +12,7 @@ import { hrefConFiltrosDocumentacion } from "@/lib/documentacion/filtros";
 import { actividadDeLegajo } from "@/lib/legajos/actividad";
 import { entradasDeDatos } from "@/lib/legajos/datos";
 import { fotoEnArchivos } from "@/lib/legajos/fotos";
-import { formacionUnificada, tituloPrincipal } from "@/lib/legajos/perfil";
+import { ordenarFormacion, tituloPrincipal } from "@/lib/legajos/perfil";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoError } from "@/components/estados/estado-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
@@ -114,7 +114,7 @@ async function ContenidoFicha({
     resultadoDocumentos.status === "fulfilled" ? resultadoDocumentos.value.datos : null;
   const archivos: Archivo[] =
     resultadoArchivos.status === "fulfilled" ? resultadoArchivos.value.datos : [];
-  const formacion: Formacion | null = profesional.formacion ?? null;
+  const formacion: Formacion[] = profesional.formacion ?? [];
   const puedeEditar = tienePermiso(sesion, "profesionales.editar");
   const puedeSubirArchivos = tienePermiso(sesion, "archivos.subir");
   const puedeVerArchivos = tienePermiso(sesion, "archivos.leer");
@@ -195,7 +195,7 @@ function Ficha({
   errorDocumentos: unknown;
   archivos: Archivo[] | null;
   errorArchivos: unknown;
-  formacion: Formacion | null;
+  formacion: Formacion[];
   actividad: ReturnType<typeof actividadDeLegajo>;
   ahora: Date;
   puedeEditar: boolean;
@@ -208,22 +208,16 @@ function Ficha({
 }) {
   const entradas = entradasDeDatos(profesional.datos ?? {});
   const rutaCredencial = `/panel/legajos/${profesional.id}/credencial`;
-  const itemsFormacion = formacion ? formacionUnificada(formacion) : [];
+  const itemsFormacion = ordenarFormacion(formacion);
 
-  // Tarjeta de documentación: con la lista de documentos se cuenta pieza por
-  // pieza; si esa sección falló, se recurre al resumen embebido del legajo.
-  const documentosPresentados = documentos?.filter((doc) => doc.estado === "presentado");
-  const documentosFaltantes = documentos?.filter((doc) => doc.estado === "faltante");
-  const faltantesTarjeta = (documentosFaltantes ?? []).map((doc) => ({
-    clave: doc.id,
-    nombre: doc.tipoDocumento.nombre,
-  }));
-  const presentadosTarjeta = documentosPresentados?.length ?? profesional.documentacion.presentados;
-  const totalTarjeta =
-    documentos?.length ??
-    profesional.documentacion.presentados + profesional.documentacion.faltantes;
-  const cantidadFaltantesTarjeta =
-    documentosFaltantes?.length ?? profesional.documentacion.faltantes;
+  // Tarjeta de documentación: las filas ya no tienen estado «faltante» (RN-1.18);
+  // el conteo de faltantes sale del resumen embebido del legajo hasta rehacer la tarjeta.
+  const faltantesTarjeta: { clave: string; nombre: string }[] = [];
+  const presentadosTarjeta =
+    documentos?.filter((doc) => doc.estado === "presentado" || doc.estado === "aprobado").length ??
+    profesional.documentacion.presentados;
+  const totalTarjeta = presentadosTarjeta + profesional.documentacion.faltantes;
+  const cantidadFaltantesTarjeta = profesional.documentacion.faltantes;
 
   // Índice interno: la ficha es larga y las anclas saltan a cada sección visible.
   const seccionesFicha = [
@@ -267,7 +261,6 @@ function Ficha({
         tituloProfesional={tituloPrincipal(formacion)}
         fechaAltaMatricula={profesional.fechaAltaMatricula}
         lugarAtencion={profesional.lugarAtencion}
-        especialidades={profesional.especialidades ?? []}
         datosPrivados={
           verDatosPersonales && profesional.datosPersonales
             ? {

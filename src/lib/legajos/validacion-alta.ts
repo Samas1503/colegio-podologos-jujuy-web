@@ -6,10 +6,13 @@ import { ESTADOS_HABILITACION, type ProfesionalDetalle } from "@/lib/api/tipos";
  * `^[A-Za-z0-9./-]+$` después del trim y `estadoHabilitacion` dentro del enum.
  * El backend vuelve a validar; acá adelantamos los errores en español.
  *
- * Los campos de la adenda (nombre, apellido, fechaAltaMatricula, especialidades y
- * lugarAtencion) son provisionales hasta que el padrón oficial cierre los campos (P-46)
- * y se guardan dentro de `datos`, el objeto plano que el contrato de alta ya acepta.
- * TODO(adenda-P-46): cuando el backend publique los DTOs de la adenda, moverlos ahí.
+ * Los campos de la adenda (nombre, apellido, fechaAltaMatricula y lugarAtencion) son
+ * provisionales hasta que el padrón oficial cierre los campos (P-46) y se guardan dentro
+ * de `datos`, el objeto plano que el contrato de alta ya acepta.
+ * Las especialidades se retiraron de toda la interfaz hasta la etapa 9 (RN-3.22, ADR 0011):
+ * el formulario no las muestra ni las gestiona, y la edición preserva la clave inerte de
+ * `datos` sin tocarla. TODO(adenda-P-46): cuando el backend publique los DTOs de la adenda,
+ * moverlos ahí.
  */
 
 export const FORMATO_MATRICULA = /^[A-Za-z0-9./-]+$/;
@@ -23,8 +26,6 @@ export type BorradorLegajo = {
   apellido: string;
   /** Fecha en formato `date` del input (aaaa-mm-dd) o cadena vacía. */
   fechaAltaMatricula: string;
-  /** Especialidades separadas por coma en un solo texto. */
-  especialidades: string;
   lugarAtencion: string;
 };
 
@@ -36,7 +37,6 @@ export type ErroresLegajo = Partial<
     | "nombre"
     | "apellido"
     | "fechaAltaMatricula"
-    | "especialidades"
     | "lugarAtencion",
     string
   >
@@ -49,21 +49,12 @@ export const BORRADOR_LEGAJO_VACIO: BorradorLegajo = {
   nombre: "",
   apellido: "",
   fechaAltaMatricula: "",
-  especialidades: "",
   lugarAtencion: "",
 };
 
 /** La matrícula se normaliza solo con trim, como manda el contrato del backend. */
 export function normalizarMatricula(valor: string): string {
   return valor.trim();
-}
-
-/** Convierte el texto de especialidades separadas por coma en una lista limpia. */
-export function dividirEspecialidades(texto: string): string[] {
-  return texto
-    .split(",")
-    .map((parte) => parte.trim())
-    .filter((parte) => parte.length > 0);
 }
 
 export function validarBorradorLegajo(borrador: BorradorLegajo): ErroresLegajo {
@@ -110,8 +101,6 @@ export function armarDatosAdenda(borrador: BorradorLegajo): Record<string, unkno
   if (borrador.nombre.trim()) datos.nombre = borrador.nombre.trim();
   if (borrador.apellido.trim()) datos.apellido = borrador.apellido.trim();
   if (borrador.fechaAltaMatricula) datos.fechaAltaMatricula = borrador.fechaAltaMatricula;
-  const especialidades = dividirEspecialidades(borrador.especialidades);
-  if (especialidades.length > 0) datos.especialidades = especialidades;
   if (borrador.lugarAtencion.trim()) datos.lugarAtencion = borrador.lugarAtencion.trim();
   return datos;
 }
@@ -127,9 +116,6 @@ function textoDe(valor: unknown): string {
  */
 export function valoresInicialesDeLegajo(detalle: ProfesionalDetalle): BorradorLegajo {
   const datos = (detalle.datos ?? {}) as Record<string, unknown>;
-  const especialidades =
-    detalle.especialidades ??
-    (Array.isArray(datos.especialidades) ? (datos.especialidades as string[]) : []);
   return {
     nombreCompleto: detalle.nombreCompleto ?? "",
     matricula: detalle.matricula ?? "",
@@ -137,7 +123,6 @@ export function valoresInicialesDeLegajo(detalle: ProfesionalDetalle): BorradorL
     nombre: detalle.nombre ?? textoDe(datos.nombre),
     apellido: detalle.apellido ?? textoDe(datos.apellido),
     fechaAltaMatricula: detalle.fechaAltaMatricula ?? textoDe(datos.fechaAltaMatricula),
-    especialidades: especialidades.join(", "),
     lugarAtencion: detalle.lugarAtencion ?? textoDe(datos.lugarAtencion),
   };
 }

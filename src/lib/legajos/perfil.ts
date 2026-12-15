@@ -1,23 +1,11 @@
-import type { Formacion, FormacionPublica, PerfilPublico } from "@/lib/api/tipos";
+import type { Formacion, FormacionPublica, PerfilPublico, TipoFormacion } from "@/lib/api/tipos";
 import { esEstadoHabilitacion } from "@/lib/legajos/estado-habilitacion";
 
 /**
- * Selección explícita de campos públicos (adenda §7.1): aunque la API devolviera
- * DNI, fecha de nacimiento, contacto o identificadores de documentos, acá se copian
+ * Selección explícita de campos públicos: aunque la API devolviera DNI, fecha de
+ * nacimiento, contacto, especialidades o identificadores de documentos, acá se copian
  * campo por campo solo los que puede ver el público. Nunca usar spread sobre la respuesta.
  */
-
-/** Ítem de formación unificado para la línea de tiempo y las tarjetas. */
-export type ItemFormacion = {
-  tipo: "titulo" | "certificacion" | "curso";
-  titulo: string;
-  institucion: string;
-  anio: number | null;
-  fecha: string | null;
-  horas?: number | null;
-  detalle?: string | null;
-  respaldoDocumental: boolean;
-};
 
 type Registro = Record<string, unknown>;
 
@@ -37,102 +25,73 @@ function textoOUndefined(valor: unknown): string | undefined {
   return typeof valor === "string" && valor.length > 0 ? valor : undefined;
 }
 
-/** El respaldo nunca expone el id del documento: solo si el Colegio registró uno. */
-function respaldoDe(item: Registro): boolean {
-  if (typeof item.respaldoDocumental === "boolean") return item.respaldoDocumental;
-  return item.documentoId != null;
-}
-
 function itemsDe(lista: unknown): Registro[] {
   return Array.isArray(lista) ? lista.filter(esRegistro) : [];
 }
 
-/** El backend runtime devuelve la formación como lista plana discriminada por `tipo`. */
-export function formacionInternaDe(valor: unknown): Formacion {
-  const formacion: Formacion = { cursos: [], titulos: [], certificaciones: [] };
-  for (const item of itemsDe(valor)) {
-    const base = {
-      id: textoOUndefined(item.id) ?? "",
-      institucion: textoOUndefined(item.institucion) ?? "",
-      documentoId: textoONulo(item.documentoId),
-    };
-    if (item.tipo === "titulo") {
-      formacion.titulos.push({
-        ...base,
-        titulo: textoOUndefined(item.titulo) ?? "",
-        anio: numeroONulo(item.anio),
-      });
-    } else if (item.tipo === "certificacion") {
-      formacion.certificaciones.push({
-        ...base,
-        nombre: textoOUndefined(item.titulo) ?? textoOUndefined(item.nombre) ?? "",
-        fecha: textoONulo(item.fecha),
-        anio: numeroONulo(item.anio),
-        detalle: textoONulo(item.detalle),
-      });
-    } else if (item.tipo === "curso") {
-      formacion.cursos.push({
-        ...base,
-        nombre: textoOUndefined(item.titulo) ?? textoOUndefined(item.nombre) ?? "",
-        fecha: textoONulo(item.fecha),
-        horas: numeroONulo(item.horas),
-      });
-    }
+/**
+ * Enum de la reunión 2026-12-13 (RN-1.21 del backend). Los valores heredados se toleran
+ * en la ventana de migración: `titulo` migra a `diploma`; `certificacion` y lo
+ * desconocido van a `otro`, porque no se puede suponer una especialización.
+ */
+function tipoFormacionDe(valor: unknown): TipoFormacion {
+  if (valor === "especializacion" || valor === "diploma" || valor === "curso" || valor === "otro") {
+    return valor;
   }
-  return formacion;
+  if (valor === "titulo") return "diploma";
+  return "otro";
 }
 
-function formacionPublicaPlana(valor: unknown): FormacionPublica {
-  const interna = formacionInternaDe(valor);
-  const publicaItem = <T extends { documentoId: string | null }>(item: T) => {
-    const { documentoId, ...resto } = item;
+/** Normaliza un ítem de la lista plana del backend; null si no tiene la forma mínima. */
+export function formacionItemDe(valor: unknown): Formacion | null {
+  if (!esRegistro(valor)) return null;
+  const id = textoOUndefined(valor.id);
+  const titulo = textoOUndefined(valor.titulo) ?? textoOUndefined(valor.nombre);
+  if (!id || !titulo) return null;
+  return {
+    id,
+    tipo: tipoFormacionDe(valor.tipo),
+    titulo,
+    institucion: textoOUndefined(valor.institucion) ?? "",
+    fecha: textoONulo(valor.fecha),
+    anio: numeroONulo(valor.anio),
+    horas: numeroONulo(valor.horas),
+    detalle: textoONulo(valor.detalle),
+    documentoId: textoONulo(valor.documentoId),
+    tieneRespaldo:
+      typeof valor.tieneRespaldo === "boolean" ? valor.tieneRespaldo : valor.documentoId != null,
+    estadoValidacion: valor.estadoValidacion === "validada" ? "validada" : "pendiente",
+    validadaEn: textoONulo(valor.validadaEn),
+  };
+}
+
+/** El backend runtime devuelve la formación como lista plana discriminada por `tipo`. */
+export function formacionInternaDe(valor: unknown): Formacion[] {
+  return itemsDe(valor)
+    .map(formacionItemDe)
+    .filter((item): item is Formacion => item !== null);
+}
+
+/**
+ * Versión pública: sin `documentoId` ni estado de validación (el backend solo expone
+ * ítems validados; el adaptador descarta las claves igual, por defensa).
+ */
+export function formacionPublicaDe(valor: unknown): FormacionPublica[] {
+  return formacionInternaDe(valor).map((item) => {
+    const { documentoId, estadoValidacion, validadaEn, ...publica } = item;
     void documentoId;
-    return { ...resto, respaldoDocumental: item.documentoId != null };
-  };
-  return {
-    titulos: interna.titulos.map(publicaItem),
-    certificaciones: interna.certificaciones.map(publicaItem),
-    cursos: interna.cursos.map(publicaItem),
-  };
-}
-
-function formacionPublicaDe(valor: unknown): FormacionPublica {
-  if (Array.isArray(valor)) return formacionPublicaPlana(valor);
-  const origen = esRegistro(valor) ? valor : {};
-  return {
-    titulos: itemsDe(origen.titulos).map((t) => ({
-      id: textoOUndefined(t.id) ?? "",
-      titulo: textoOUndefined(t.titulo) ?? "",
-      institucion: textoOUndefined(t.institucion) ?? "",
-      anio: numeroONulo(t.anio),
-      respaldoDocumental: respaldoDe(t),
-    })),
-    certificaciones: itemsDe(origen.certificaciones).map((c) => ({
-      id: textoOUndefined(c.id) ?? "",
-      nombre: textoOUndefined(c.nombre) ?? "",
-      institucion: textoOUndefined(c.institucion) ?? "",
-      fecha: textoONulo(c.fecha),
-      anio: numeroONulo(c.anio),
-      detalle: textoONulo(c.detalle),
-      respaldoDocumental: respaldoDe(c),
-    })),
-    cursos: itemsDe(origen.cursos).map((c) => ({
-      id: textoOUndefined(c.id) ?? "",
-      nombre: textoOUndefined(c.nombre) ?? "",
-      institucion: textoOUndefined(c.institucion) ?? "",
-      fecha: textoONulo(c.fecha),
-      horas: numeroONulo(c.horas),
-      respaldoDocumental: respaldoDe(c),
-    })),
-  };
+    void estadoValidacion;
+    void validadaEn;
+    return publica;
+  });
 }
 
 /**
  * Copia campo por campo solo lo público: id, nombreCompleto, fotoUrl, matricula,
- * estadoHabilitacion, especialidades y formación pública. Descarta cualquier otra
- * cosa que venga en la respuesta (dni, fechaNacimiento, telefono, email, domicilio,
- * datosPersonales, documentoId, lugarAtencion, datos...). Devuelve null si la
- * respuesta no tiene la forma mínima esperada.
+ * estadoHabilitacion y formación pública. Descarta cualquier otra cosa que venga en la
+ * respuesta (dni, fechaNacimiento, telefono, email, domicilio, datosPersonales,
+ * documentoId, lugarAtencion, especialidades, datos...). Devuelve null si la respuesta
+ * no tiene la forma mínima esperada.
  */
 export function aPerfilPublico(respuesta: unknown): PerfilPublico | null {
   if (!esRegistro(respuesta)) return null;
@@ -148,14 +107,25 @@ export function aPerfilPublico(respuesta: unknown): PerfilPublico | null {
     fotoUrl: textoONulo(respuesta.fotoUrl),
     matricula,
     estadoHabilitacion: respuesta.estadoHabilitacion,
-    especialidades: Array.isArray(respuesta.especialidades)
-      ? respuesta.especialidades.filter((e): e is string => typeof e === "string")
-      : [],
     formacion: formacionPublicaDe(respuesta.formacion),
   };
 }
 
-function claveDeFecha(item: ItemFormacion): number {
+const ORDEN_TIPO: Record<TipoFormacion, number> = {
+  especializacion: 0,
+  diploma: 1,
+  curso: 2,
+  otro: 3,
+};
+
+type ItemOrdenable = {
+  tipo: TipoFormacion;
+  fecha: string | null;
+  anio: number | null;
+  titulo: string;
+};
+
+function claveDeFecha(item: ItemOrdenable): number {
   if (item.fecha) {
     const tiempo = Date.parse(item.fecha);
     if (!Number.isNaN(tiempo)) return tiempo;
@@ -166,65 +136,36 @@ function claveDeFecha(item: ItemFormacion): number {
 }
 
 /**
- * Une títulos, certificaciones y cursos en una sola lista ordenada por fecha
- * descendente (por fecha exacta si hay, si no por año; los ítems sin fecha van al
- * final). Acepta la formación interna (`Formacion`: el respaldo sale de `documentoId`)
- * y la pública (`FormacionPublica`: `respaldoDocumental`). El orden es estable:
- * a igual fecha se respeta títulos, certificaciones y cursos, y dentro el orden original.
+ * Orden de exhibición de la reunión (RN-1.21): primero especializaciones, después
+ * diplomas, cursos y otros; dentro de cada tipo por fecha descendente con nulos al
+ * final y desempate por título. Estable y sin mutar la entrada.
  */
-export function formacionUnificada(formacion: Formacion | FormacionPublica): ItemFormacion[] {
-  const items: ItemFormacion[] = [];
-  for (const t of formacion.titulos ?? []) {
-    const registro = t as unknown as Registro;
-    items.push({
-      tipo: "titulo",
-      titulo: t.titulo,
-      institucion: t.institucion,
-      anio: t.anio,
-      fecha: null,
-      respaldoDocumental: respaldoDe(registro),
-    });
-  }
-  for (const c of formacion.certificaciones ?? []) {
-    const registro = c as unknown as Registro;
-    items.push({
-      tipo: "certificacion",
-      titulo: c.nombre,
-      institucion: c.institucion,
-      anio: c.anio,
-      fecha: c.fecha,
-      detalle: c.detalle,
-      respaldoDocumental: respaldoDe(registro),
-    });
-  }
-  for (const curso of formacion.cursos ?? []) {
-    const registro = curso as unknown as Registro;
-    items.push({
-      tipo: "curso",
-      titulo: curso.nombre,
-      institucion: curso.institucion,
-      anio: null,
-      fecha: curso.fecha,
-      horas: curso.horas,
-      respaldoDocumental: respaldoDe(registro),
-    });
-  }
+export function ordenarFormacion<T extends ItemOrdenable>(items: readonly T[]): T[] {
   return items
     .map((item, indice) => ({ item, indice }))
-    .sort((a, b) => claveDeFecha(b.item) - claveDeFecha(a.item) || a.indice - b.indice)
+    .sort(
+      (a, b) =>
+        ORDEN_TIPO[a.item.tipo] - ORDEN_TIPO[b.item.tipo] ||
+        claveDeFecha(b.item) - claveDeFecha(a.item) ||
+        a.item.titulo.localeCompare(b.item.titulo, "es") ||
+        a.indice - b.indice,
+    )
     .map(({ item }) => item);
 }
 
 /**
- * Título de base del profesional para la cabecera del perfil y la credencial: el de
- * año más antiguo (los títulos sin año van después); null si no hay títulos cargados.
+ * Título de base del profesional para la cabecera del perfil y la credencial: el diploma
+ * de año más antiguo (los diplomas sin año van después); null si no hay diplomas cargados.
  */
 export function tituloPrincipal(
-  formacion: Formacion | FormacionPublica | null | undefined,
+  formacion:
+    | readonly { tipo: TipoFormacion; titulo: string; anio: number | null }[]
+    | null
+    | undefined,
 ): string | null {
-  const titulos = formacion?.titulos ?? [];
-  if (titulos.length === 0) return null;
-  const ordenados = [...titulos].sort(
+  const diplomas = (formacion ?? []).filter((item) => item.tipo === "diploma");
+  if (diplomas.length === 0) return null;
+  const ordenados = [...diplomas].sort(
     (a, b) => (a.anio ?? Number.POSITIVE_INFINITY) - (b.anio ?? Number.POSITIVE_INFINITY),
   );
   return ordenados[0]?.titulo ?? null;

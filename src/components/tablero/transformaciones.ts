@@ -147,16 +147,6 @@ export function filasFaltantesPorTipo(
   return faltantes.slice(0, tope).map((f) => ({ etiqueta: f.nombre, valor: f.cantidad }));
 }
 
-/** Top `tope` de especialidades declaradas, como filas de barras horizontales. */
-export function filasEspecialidades(
-  especialidades: Bloque<"legajos">["especialidades"],
-  tope = 8,
-): FilaBarra[] {
-  return especialidades
-    .slice(0, tope)
-    .map((e) => ({ etiqueta: e.especialidad, valor: e.cantidad }));
-}
-
 /** Top `tope` de localidades de atención, como filas de barras horizontales. */
 export function filasLocalidades(
   localidades: Bloque<"legajos">["porLocalidad"],
