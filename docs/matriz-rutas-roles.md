@@ -47,18 +47,18 @@ Todo el mundo entra, con o sin sesión.
 Zona para presidencia, secretaría, tesorería y administración de la institución; cada página
 vuelve a validar su permiso específico.
 
-| Ruta                                 | Guardia                | Sin sesión | Presidencia | Secretaría | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
-| ------------------------------------ | ---------------------- | ---------- | ----------- | ---------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
-| `/panel`                             | roles de zona          | Ingreso    | Sí          | Sí         | Sí          | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos`                     | roles lectura legajos  | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos/<id>`                | `profesionales.leer`   | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos/<id>/credencial`     | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos?vista=documentacion` | `panel.leer`           | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/credenciales`                | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/sitio-publico`               | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/usuarios`                    | `usuarios.validar`     | Ingreso    | Sin permiso | Sí         | Sin permiso | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/solicitudes-matriculacion`   | `solicitudes_matriculacion.leer` | Ingreso | Sí     | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/sugerencias`                 | `sugerencias.leer`     | Ingreso    | Sí          | Sin permiso | Sin permiso | Sin permiso   | Sin permiso | Sin permiso            | Sin permiso |
+| Ruta                                 | Guardia                          | Sin sesión | Presidencia | Secretaría  | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
+| ------------------------------------ | -------------------------------- | ---------- | ----------- | ----------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
+| `/panel`                             | roles de zona                    | Ingreso    | Sí          | Sí          | Sí          | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos`                     | roles lectura legajos            | Ingreso    | Sí          | Sí          | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos/<id>`                | `profesionales.leer`             | Ingreso    | Sí          | Sí          | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos/<id>/credencial`     | roles gestión legajos            | Ingreso    | Sí          | Sí          | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos?vista=documentacion` | `panel.leer`                     | Ingreso    | Sí          | Sí          | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/credenciales`                | roles gestión legajos            | Ingreso    | Sí          | Sí          | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/sitio-publico`               | `contenidos.gestionar`           | Ingreso    | Sí          | Sí          | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/usuarios`                    | `usuarios.validar`               | Ingreso    | Sin permiso | Sí          | Sin permiso | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/solicitudes-matriculacion`   | `solicitudes_matriculacion.leer` | Ingreso    | Sí          | Sí          | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/sugerencias`                 | `sugerencias.leer`               | Ingreso    | Sí          | Sin permiso | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
 
 Las direcciones viejas siguen funcionando como redirección permanente y después aplican la
 guardia de la ruta de destino (la tabla muestra la misma columna para cada una):
@@ -93,13 +93,13 @@ Notas:
 
 Zona exclusiva del rol `profesional`.
 
-| Ruta                         | Guardia              | Sin sesión | Presidencia | Secretaría  | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
-| ---------------------------- | -------------------- | ---------- | ----------- | ----------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
-| `/profesional`               | roles de zona        | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
-| `/profesional/mi-legajo`     | `legajo_propio.leer` | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
-| `/profesional/mi-credencial` | roles de zona        | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
-| `/profesional/mi-documentacion` | `documentos.presentar` | Ingreso | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
-| `/profesional/sugerencias`   | `sugerencias.registrar` | Ingreso | Sin permiso | Sin permiso | Sin permiso | Sin permiso         | Sí          | Sí                     | Sin permiso |
+| Ruta                            | Guardia                 | Sin sesión | Presidencia | Secretaría  | Tesorería   | Admin. institución | Profesional | Profesional sin legajo | Paciente    |
+| ------------------------------- | ----------------------- | ---------- | ----------- | ----------- | ----------- | ------------------ | ----------- | ---------------------- | ----------- |
+| `/profesional`                  | roles de zona           | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/mi-legajo`        | `legajo_propio.leer`    | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/mi-credencial`    | roles de zona           | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/mi-documentacion` | `documentos.presentar`  | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/sugerencias`      | `sugerencias.registrar` | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
 
 Notas:
 

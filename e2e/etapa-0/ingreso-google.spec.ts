@@ -30,10 +30,7 @@ test.describe("ingreso con Google", () => {
     await expect(page.getByText(/cuenta de Google registrada en el Colegio/)).toBeVisible();
   });
 
-  test("muestra aviso uniforme cuando la cuenta no tiene acceso", async ({
-    page,
-    context,
-  }) => {
+  test("muestra aviso uniforme cuando la cuenta no tiene acceso", async ({ page, context }) => {
     await cookieGoogle(context, "google-sin-acceso");
     await page.goto("/ingresar");
     await esperarCarga(page);
@@ -42,9 +39,7 @@ test.describe("ingreso con Google", () => {
       page.getByRole("heading", { level: 2, name: "Esta cuenta no tiene acceso" }),
     ).toBeVisible();
     await expect(page.getByText(/no tiene acceso al sistema del Colegio/)).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Ingresar con otra cuenta" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ingresar con otra cuenta" })).toBeVisible();
     // Uniforme: no dice si el correo existe, ni muestra legajo ni botón de Google alternativo.
     await expect(page.getByText(/correo no registrado|no existe/)).toHaveCount(0);
   });
@@ -54,9 +49,7 @@ test.describe("ingreso con Google", () => {
     await page.goto("/ingresar");
     await esperarCarga(page);
 
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Cuenta en revisión" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Cuenta en revisión" })).toBeVisible();
     await expect(page.getByText(/Cuando secretaría la valide/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
 

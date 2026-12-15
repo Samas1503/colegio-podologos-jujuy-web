@@ -116,7 +116,9 @@ export default function Page(props: PageProps<"/panel/solicitudes-matriculacion"
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Solicitudes de matriculación</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+          Solicitudes de matriculación
+        </h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Solicitudes de personas recién egresadas que quieren matricularse en el Colegio.
         </p>

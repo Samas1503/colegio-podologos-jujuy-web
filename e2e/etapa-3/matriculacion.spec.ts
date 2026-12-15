@@ -25,7 +25,10 @@ test.describe("solicitud de matriculación", () => {
     await page.getByLabel("Nombre completo").fill("Egresada Ficticia Prueba");
     await page.getByLabel("Correo electrónico").fill("prueba@ejemplo.invalid");
     await page.getByLabel("Teléfono", { exact: true }).fill("388123456");
-    await page.getByLabel(/Tipo de documento/).first().fill("Título habilitante");
+    await page
+      .getByLabel(/Tipo de documento/)
+      .first()
+      .fill("Título habilitante");
 
     await page.getByRole("button", { name: "Enviar solicitud" }).click();
     await expect(page.getByText(/código de país/)).toBeVisible();
@@ -36,7 +39,10 @@ test.describe("solicitud de matriculación", () => {
     await page.getByLabel("Nombre completo").fill("Egresada Ficticia Prueba");
     await page.getByLabel("Correo electrónico").fill("prueba@ejemplo.invalid");
     await page.getByLabel("Teléfono", { exact: true }).fill("+540000000099");
-    await page.getByLabel(/Tipo de documento/).first().fill("Título habilitante");
+    await page
+      .getByLabel(/Tipo de documento/)
+      .first()
+      .fill("Título habilitante");
 
     await page.getByRole("button", { name: "Enviar solicitud" }).click();
 
@@ -54,7 +60,10 @@ test.describe("solicitud de matriculación", () => {
     await page.getByLabel("Nombre completo").fill("Egresada Ficticia Clave");
     await page.getByLabel("Correo electrónico").fill("clave@ejemplo.invalid");
     await page.getByLabel("Teléfono", { exact: true }).fill("+540000000098");
-    await page.getByLabel(/Tipo de documento/).first().fill("Título habilitante");
+    await page
+      .getByLabel(/Tipo de documento/)
+      .first()
+      .fill("Título habilitante");
 
     const claves: string[] = [];
     await page.route("**/v1/publico/**/solicitudes-matriculacion", async (route) => {
@@ -85,7 +94,10 @@ test.describe("solicitud de matriculación", () => {
     await page.getByLabel("Nombre completo").fill("Egresada Ficticia Otra");
     await page.getByLabel("Correo electrónico").fill("otra@ejemplo.invalid");
     await page.getByLabel("Teléfono", { exact: true }).fill("+540000000097");
-    await page.getByLabel(/Tipo de documento/).first().fill("Título habilitante");
+    await page
+      .getByLabel(/Tipo de documento/)
+      .first()
+      .fill("Título habilitante");
 
     const claves: string[] = [];
     await page.route("**/v1/publico/**/solicitudes-matriculacion", async (route) => {

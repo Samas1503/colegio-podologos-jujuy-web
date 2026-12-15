@@ -13,9 +13,7 @@ test.describe("mi documentación", () => {
     await page.goto("/profesional/mi-documentacion");
     await esperarCarga(page);
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: /mi documentación/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /mi documentación/i })).toBeVisible();
     // Situaciones visibles con texto, no solo color: aprobado, presentado y observado.
     await expect(page.getByText(/aprobado/i).first()).toBeVisible();
     await expect(page.getByText(/presentado|en revisión/i).first()).toBeVisible();
@@ -54,9 +52,9 @@ test.describe("revisión de documentos en la ficha", () => {
     // La ficha muestra la sección de documentación con las acciones del circuito.
     const seccion = page.locator("#documentacion");
     await expect(seccion.getByText(/documentación/i).first()).toBeVisible();
-    await expect(
-      seccion.getByRole("button", { name: "Aprobar" }).first(),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(seccion.getByRole("button", { name: "Aprobar" }).first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test("observar exige motivo y queda registrado", async ({ page, context }) => {
@@ -91,10 +89,7 @@ test.describe("revisión de documentos en la ficha", () => {
 });
 
 test.describe("bloqueo de emisión por documentación incompleta", () => {
-  test("emitir con faltantes muestra el aviso con la lista enlazada", async ({
-    page,
-    context,
-  }) => {
+  test("emitir con faltantes muestra el aviso con la lista enlazada", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     // El legajo 3 tiene un documento rechazado y le faltan piezas del año en curso.
     await page.goto(`/panel/legajos/${idLegajo(3)}/credencial`);

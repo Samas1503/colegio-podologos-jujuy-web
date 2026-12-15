@@ -22,7 +22,10 @@ test.describe("solicitudes de matriculación internas", () => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/solicitudes-matriculacion");
     await esperarCarga(page);
-    await page.getByRole("link", { name: /Egresada Ficticia Nueva/ }).first().click();
+    await page
+      .getByRole("link", { name: /Egresada Ficticia Nueva/ })
+      .first()
+      .click();
 
     await expect(page).toHaveURL(/\/panel\/solicitudes-matriculacion\//);
     await expect(page.getByText("egresada@ejemplo.invalid")).toBeVisible();

@@ -169,7 +169,9 @@ export default async function Page(
             ← Solicitudes de matriculación
           </Link>
         </nav>
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Solicitud de matriculación</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+          Solicitud de matriculación
+        </h1>
       </div>
       <Suspense
         fallback={
