@@ -50,7 +50,7 @@ test.describe("revisión de documentos en la ficha", () => {
     await esperarCarga(page);
 
     // La ficha muestra la sección de documentación con las acciones del circuito.
-    const seccion = page.locator("#documentacion");
+    const seccion = page.getByRole("region", { name: "Documentación" });
     await expect(seccion.getByText(/documentación/i).first()).toBeVisible();
     await expect(seccion.getByRole("button", { name: "Aprobar" }).first()).toBeVisible({
       timeout: 15_000,
@@ -62,7 +62,7 @@ test.describe("revisión de documentos en la ficha", () => {
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
     await esperarCarga(page);
 
-    const seccion = page.locator("#documentacion");
+    const seccion = page.getByRole("region", { name: "Documentación" });
     const botonObservar = seccion.getByRole("button", { name: "Observar" }).first();
     if (!(await botonObservar.isVisible())) {
       test.skip(true, "no hay documento presentado para observar en este legajo");
@@ -79,7 +79,7 @@ test.describe("revisión de documentos en la ficha", () => {
     await page.goto(`/panel/legajos/${idLegajo(1)}`);
     await esperarCarga(page);
 
-    const seccion = page.locator("#documentacion");
+    const seccion = page.getByRole("region", { name: "Documentación" });
     await expect(seccion.getByText(/aprobado|presentado/i).first()).toBeVisible({
       timeout: 15_000,
     });

@@ -90,20 +90,27 @@ test.describe("lista de legajos", () => {
     await expect(resumen.getByText("Pendientes de revisión")).toBeVisible();
   });
 
-  test("«Exportar CSV» es un enlace de descarga con los filtros actuales", async ({
+  test("«Exportar CSV» confirma el aviso de datos personales y descarga con los filtros", async ({
     page,
     context,
   }) => {
     await ingresarComo(context, "secretaria");
     await page.goto("/panel/legajos?q=MP-0&estadoHabilitacion=habilitado");
     await esperarCarga(page);
-    const exportar = page.getByRole("link", { name: "Exportar CSV" });
-    await expect(exportar).toBeVisible();
-    await expect(exportar).toHaveAttribute(
+
+    // RN-1.23: la exportación sale del endpoint auditado del backend y el aviso se
+    // confirma antes de descargar; el archivo puede traer datos personales.
+    await page.getByRole("button", { name: "Exportar CSV" }).click();
+    await expect(page.getByText(/puede incluir datos personales/)).toBeVisible();
+    await expect(page.getByText(/queda registrada/)).toBeVisible();
+    await expect(page.getByText(/filtro actual/)).toBeVisible();
+
+    const confirmar = page.getByRole("link", { name: "Confirmar descarga" });
+    await expect(confirmar).toHaveAttribute(
       "href",
       "/api/legajos/csv?q=MP-0&estadoHabilitacion=habilitado",
     );
-    await expect(exportar).toHaveAttribute("download", "");
+    await expect(confirmar).toHaveAttribute("download", "");
   });
 
   test("una búsqueda sin resultados muestra el estado vacío", async ({ page, context }) => {

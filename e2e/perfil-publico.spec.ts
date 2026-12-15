@@ -17,10 +17,10 @@ test.describe("perfil público del profesional", () => {
     await expect(page.getByRole("heading", { name: "Podóloga" })).toBeVisible();
     await expect(page.getByText("Instituto Ficticio de Podología")).toBeVisible();
     await expect(page.getByText("2019")).toBeVisible();
-    await expect(page.getByText("Curso de ortesis plantares")).toBeVisible();
-    await expect(
-      page.getByText("Colegio de Podólogos de la Provincia de Jujuy").first(),
-    ).toBeVisible();
+    // Los cursos del legajo ficticio están pendientes de validación: el perfil
+    // público solo expone ítems validados, así que no aparecen.
+    await expect(page.getByText("Curso de ortesis plantares")).toHaveCount(0);
+    await expect(page.getByText("Especialización en pie diabético")).toBeVisible();
 
     // El chip de respaldo aparece en los ítems con documento registrado (título y bioseguridad).
     // La insignia de cantidad («N antecedentes con respaldo…») no es un chip: se exige el

@@ -37,17 +37,14 @@ test.describe("solicitudes de matriculación internas", () => {
     await page.goto("/panel/solicitudes-matriculacion/a0000000-0000-4000-8000-000000000001");
     await esperarCarga(page);
 
-    await page.getByRole("button", { name: /aprobar/i }).click();
-    const campoMatricula = page.getByLabel(/matrícula/i);
-    if (await campoMatricula.isVisible()) {
-      await campoMatricula.fill("MP-9001");
-    }
-    await page
-      .getByRole("button", { name: /confirmar|aprobar/i })
-      .last()
-      .click();
+    // La matrícula va en el formulario y la aprobación confirma en diálogo (RN-3.15).
+    await page.getByLabel("Matrícula para el legajo").fill("MP-9001");
+    await page.getByRole("button", { name: "Aprobar e iniciar el legajo" }).click();
+    await page.getByRole("button", { name: "Confirmar aprobación" }).click();
 
-    await expect(page.getByText(/aprobada|legajo creado|resuelta/i)).toBeVisible({
+    await expect(
+      page.getByText("Solicitud aprobada. El legajo quedó creado en estado pendiente."),
+    ).toBeVisible({
       timeout: 15_000,
     });
   });
@@ -57,12 +54,9 @@ test.describe("solicitudes de matriculación internas", () => {
     await page.goto("/panel/solicitudes-matriculacion/a0000000-0000-4000-8000-000000000001");
     await esperarCarga(page);
 
-    await page.getByRole("button", { name: /observar/i }).click();
-    await page
-      .getByRole("button", { name: /confirmar|observar/i })
-      .last()
-      .click();
-    await expect(page.getByText(/motivo/i).first()).toBeVisible();
+    // Observar sin motivo no envía: el error aparece junto al campo.
+    await page.getByRole("button", { name: "Observar y pedir correcciones" }).click();
+    await expect(page.getByText("Escriba el motivo para contactar a la persona.")).toBeVisible();
   });
 
   test("tesorería no tiene acceso a la bandeja", async ({ page, context }) => {

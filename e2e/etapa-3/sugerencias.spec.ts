@@ -19,6 +19,7 @@ test.describe("quejas y sugerencias", () => {
     await expect(page.getByText("Tu nombre queda registrado en el envío.")).toBeVisible();
     await expect(page.getByText("No escribas datos de pacientes ni de terceros.")).toBeVisible();
 
+    await page.getByRole("radio", { name: /Sugerencia/ }).check();
     await page
       .getByLabel("Escriba el texto")
       .fill("Sería útil tener el calendario anual completo de cursos.");
@@ -36,6 +37,7 @@ test.describe("quejas y sugerencias", () => {
   test("menos de 10 caracteres no envía", async ({ page, context }) => {
     await ingresarComo(context, "profesional");
     await page.goto("/profesional/sugerencias");
+    await page.getByRole("radio", { name: /Queja/ }).check();
     await page.getByLabel("Escriba el texto").fill("Corta");
     await page.getByRole("button", { name: "Enviar" }).click();
     await expect(page.getByText(/al menos 10 caracteres/)).toBeVisible();
