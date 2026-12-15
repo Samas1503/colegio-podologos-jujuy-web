@@ -1,23 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { TriangleAlert, UserRound } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Eye, EyeOff, TriangleAlert } from "lucide-react";
 import { useFormStatus } from "react-dom";
-import { USUARIOS_DEV, type UsuarioDev } from "@/lib/api/tipos";
 import { ingresar } from "@/lib/auth/ingresar";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
-/** Etiquetas humanas del selector de usuario de prueba (solo desarrollo). */
-const ETIQUETA_USUARIO_DEV: Record<UsuarioDev, string> = {
-  presidencia: "Presidencia",
-  secretaria: "Secretaría",
-  tesoreria: "Tesorería",
-  profesional: "Profesional matriculado",
-  "profesional-sin-legajo": "Profesional sin legajo vinculado",
-  paciente: "Paciente (sin acceso al portal)",
-  "administrador-institucion": "Administración de la institución",
-};
 
 function BotonIngresar() {
   const { pending } = useFormStatus();
@@ -28,19 +15,17 @@ function BotonIngresar() {
   );
 }
 
+const CLASE_CAMPO =
+  "min-h-12 w-full rounded-xl border border-input bg-card px-4 py-3 text-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+
 /**
- * Selector de usuario de prueba del modo desarrollo. Tarjetas seleccionables grandes (radio).
- * El formulario de correo y contraseña llega con Supabase Auth (etapa 1).
+ * Ingreso con credenciales propias: usuario, DNI o correo y contraseña.
+ * El backend detecta el tipo de identificador; el 401 es uniforme y la interfaz
+ * tampoco revela qué parte falló.
  */
-export function FormularioIngreso({
-  volver = "",
-  pedirClave = false,
-}: {
-  volver?: string;
-  /** En el sandbox desplegado el backend exige la clave compartida del entorno. */
-  pedirClave?: boolean;
-}) {
+export function FormularioIngreso({ volver = "" }: { volver?: string }) {
   const [estado, accion] = useActionState(ingresar, null);
+  const [mostrarContrasena, setMostrarContrasena] = useState(false);
   const referenciaError = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,44 +48,54 @@ export function FormularioIngreso({
 
       <input type="hidden" name="volver" value={volver} />
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-lg font-bold">Usuario de prueba</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {USUARIOS_DEV.map((clave) => (
-            <label
-              key={clave}
-              className={cn(
-                "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 text-lg",
-                "has-checked:border-primary has-checked:bg-primary/10 has-checked:font-bold",
-                "has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-              )}
-            >
-              <input type="radio" name="usuario" value={clave} required className="size-5" />
-              <UserRound aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              {ETIQUETA_USUARIO_DEV[clave]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="identificador" className="text-lg font-bold">
+          Usuario, DNI o correo
+        </label>
+        <input
+          id="identificador"
+          name="identificador"
+          type="text"
+          required
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          className={CLASE_CAMPO}
+          aria-describedby="pista-identificador"
+        />
+        <p id="pista-identificador" className="text-base text-muted-foreground">
+          Por ejemplo mpardo, su DNI con o sin puntos, o su correo.
+        </p>
+      </div>
 
-      {pedirClave ? (
-        <div className="flex flex-col gap-2">
-          <label htmlFor="clave" className="text-lg font-bold">
-            Clave del entorno
-          </label>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contrasena" className="text-lg font-bold">
+          Contraseña
+        </label>
+        <div className="relative">
           <input
-            id="clave"
-            name="clave"
-            type="password"
+            id="contrasena"
+            name="contrasena"
+            type={mostrarContrasena ? "text" : "password"}
             required
-            autoComplete="off"
-            className="min-h-12 rounded-xl border border-input bg-card px-4 py-3 text-lg outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            autoComplete="current-password"
+            className={`${CLASE_CAMPO} pr-14`}
           />
-          <p className="text-base text-muted-foreground">
-            La demo es compartida: la clave la tiene quien la presenta.
-          </p>
+          <button
+            type="button"
+            onClick={() => setMostrarContrasena((valor) => !valor)}
+            aria-label={mostrarContrasena ? "Ocultar la contraseña" : "Mostrar la contraseña"}
+            aria-pressed={mostrarContrasena}
+            className="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-acento-1-fondo hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {mostrarContrasena ? (
+              <EyeOff aria-hidden="true" className="size-5" />
+            ) : (
+              <Eye aria-hidden="true" className="size-5" />
+            )}
+          </button>
         </div>
-      ) : null}
+      </div>
 
       <BotonIngresar />
     </form>

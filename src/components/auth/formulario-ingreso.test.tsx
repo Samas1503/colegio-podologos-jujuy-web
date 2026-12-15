@@ -1,5 +1,4 @@
-import { USUARIOS_DEV } from "@/lib/api/tipos";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FormularioIngreso } from "@/components/auth/formulario-ingreso";
@@ -11,41 +10,42 @@ vi.mock("@/lib/auth/ingresar", () => ({
   ingresar: async () => null,
 }));
 
-describe("formulario de ingreso (modo desarrollo)", () => {
-  it("ofrece un radio por cada usuario de prueba con su etiqueta humana", () => {
+describe("formulario de ingreso con credenciales", () => {
+  it("pide usuario, DNI o correo con su pista y la contraseña", () => {
     render(<FormularioIngreso volver="/panel/legajos" />);
 
-    const etiquetasEsperadas = [
-      "Presidencia",
-      "Secretaría",
-      "Tesorería",
-      "Profesional matriculado",
-      "Profesional sin legajo vinculado",
-      "Paciente (sin acceso al portal)",
-      "Administración de la institución",
-    ];
+    const identificador = screen.getByLabelText("Usuario, DNI o correo");
+    expect(identificador).toBeRequired();
+    expect(identificador).toHaveAttribute("autocomplete", "username");
+    expect(screen.getByText(/por ejemplo mpardo/i)).toBeInTheDocument();
 
-    expect(screen.getByRole("group", { name: "Usuario de prueba" })).toBeInTheDocument();
-    for (const etiqueta of etiquetasEsperadas) {
-      expect(screen.getByRole("radio", { name: etiqueta })).toBeInTheDocument();
-    }
-    // Las etiquetas renderizadas son exactamente las esperadas: solo usuarios de esta institución.
-    expect(
-      screen.getAllByRole("radio").map((radio) => radio.closest("label")?.textContent),
-    ).toEqual(etiquetasEsperadas);
-    expect(screen.getAllByRole("radio")).toHaveLength(USUARIOS_DEV.length);
+    const contrasena = screen.getByLabelText("Contraseña");
+    expect(contrasena).toBeRequired();
+    expect(contrasena).toHaveAttribute("type", "password");
+    expect(contrasena).toHaveAttribute("autocomplete", "current-password");
   });
 
-  it("no muestra el campo de clave por defecto", () => {
+  it("no muestra el selector de usuarios de prueba", () => {
     render(<FormularioIngreso volver="" />);
-    expect(screen.queryByLabelText("Clave del entorno")).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByText(/usuario de prueba/i)).not.toBeInTheDocument();
   });
 
-  it("con pedirClave muestra el campo de clave obligatorio", () => {
-    render(<FormularioIngreso volver="" pedirClave />);
-    const campo = screen.getByLabelText("Clave del entorno");
-    expect(campo).toBeInTheDocument();
-    expect(campo).toBeRequired();
+  it("alterna mostrar y ocultar la contraseña", () => {
+    render(<FormularioIngreso volver="" />);
+
+    const campo = screen.getByLabelText("Contraseña");
+    const alternar = screen.getByRole("button", { name: "Mostrar la contraseña" });
+    expect(campo).toHaveAttribute("type", "password");
+
+    fireEvent.click(alternar);
+    expect(campo).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: "Ocultar la contraseña" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar la contraseña" }));
     expect(campo).toHaveAttribute("type", "password");
   });
 

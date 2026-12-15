@@ -544,6 +544,26 @@ async function atender(req, res) {
     }
   }
 
+  // Ingreso real: identificador + contraseña (contrato de feat/login-dni-usuarios-iniciales).
+  // El identificador de cada usuario ficticio es su clave dev. La contraseña «prueba123!» entra
+  // directo; «inicial123!» entra pero con la marca de primer ingreso sin resolver. El 401 es
+  // uniforme como en el backend: no distingue usuario desconocido de contraseña errada.
+  if (ruta === "/v1/auth/ingreso" && metodo === "POST") {
+    const cuerpo = await leerCuerpo(req).catch(() => undefined);
+    const identificador =
+      typeof cuerpo?.identificador === "string" ? cuerpo.identificador.trim().toLowerCase() : "";
+    const clave = Object.keys(USUARIOS).find((k) => k === identificador);
+    const contrasena = cuerpo?.contrasena;
+    if (!clave || (contrasena !== "prueba123!" && contrasena !== "inicial123!")) {
+      return problema(res, 401, "NO_AUTENTICADO");
+    }
+    return enviar(res, 200, {
+      accessToken: `simulado.${clave}`,
+      expiraEn: new Date(Date.now() + 8 * 3600 * 1000).toISOString(),
+      debeOfrecerCambio: contrasena === "inicial123!",
+    });
+  }
+
   if (ruta === "/v1/auth/dev/sesion" && metodo === "POST") {
     const cuerpo = await leerCuerpo(req).catch(() => undefined);
     if (!cuerpo || !USUARIOS[cuerpo.usuario]) return problema(res, 400, "SOLICITUD_INVALIDA");
@@ -556,6 +576,29 @@ async function atender(req, res) {
   const sesion = sesionDe(req);
   if (!sesion) return problema(res, 401, "NO_AUTENTICADO");
   if (ruta === "/v1/auth/me" && metodo === "GET") return enviar(res, 200, sesion);
+
+  if (ruta === "/v1/auth/cambiar-contrasena" && metodo === "POST") {
+    const cuerpo = await leerCuerpo(req).catch(() => undefined);
+    const actual = cuerpo?.contrasenaActual;
+    const nueva = cuerpo?.contrasenaNueva;
+    if (typeof actual !== "string" || typeof nueva !== "string") {
+      return problema(res, 400, "SOLICITUD_INVALIDA");
+    }
+    if (actual !== "prueba123!" && actual !== "inicial123!")
+      return problema(res, 401, "NO_AUTENTICADO");
+    const valida =
+      nueva.length >= 8 &&
+      /[a-zA-Z]/.test(nueva) &&
+      /[0-9]/.test(nueva) &&
+      /[!@#$%&*?_-]/.test(nueva) &&
+      nueva !== actual;
+    if (!valida) return problema(res, 422, "REGLA_DE_NEGOCIO");
+    return enviar(res, 204, undefined);
+  }
+
+  if (ruta === "/v1/auth/mantener-contrasena-inicial" && metodo === "POST") {
+    return enviar(res, 204, undefined);
+  }
 
   if (ruta === "/v1/estadisticas" && metodo === "GET") {
     if (!permitido(sesion, ROLES_TABLERO)) return problema(res, 403, "SIN_PERMISO");

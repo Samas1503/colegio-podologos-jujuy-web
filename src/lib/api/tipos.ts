@@ -227,21 +227,12 @@ export type LegajoPropio = CamposAdendaLegajo & {
   formacion?: Formacion;
 };
 
-/** Respuesta pública del QR: exactamente estos cuatro campos. */
-/** Respuesta de `POST /v1/auth/dev/sesion` (solo `AUTH_DRIVER=dev`, `x-solo-desarrollo`). */
-export type SesionDev = { accessToken: string; expiraEn: FechaHora };
-
-/** Claves de usuarios ficticios del driver dev (plan del backend, §5). */
-export const USUARIOS_DEV = [
-  "presidencia",
-  "secretaria",
-  "tesoreria",
-  "profesional",
-  "profesional-sin-legajo",
-  "paciente",
-  "administrador-institucion",
-] as const;
-export type UsuarioDev = (typeof USUARIOS_DEV)[number];
+/** Respuesta de `POST /v1/auth/ingreso` (identificador + contraseña propia). */
+export type SesionIngreso = {
+  accessToken: string;
+  expiraEn: FechaHora;
+  debeOfrecerCambio: boolean;
+};
 
 export type Verificacion = {
   nombreCompleto: string;
