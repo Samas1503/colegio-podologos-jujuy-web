@@ -85,7 +85,7 @@ export function PiePublico() {
               <div aria-hidden="true" className="h-1 w-28 rounded-full bg-oro" />
             </div>
             <nav aria-label="Información del Colegio" className="md:justify-self-end">
-              <p className="px-4 text-sm font-bold tracking-[0.22em] text-oro uppercase">
+              <p className="px-4 text-sm font-bold tracking-[0.22em] text-oro-300 uppercase">
                 El sitio
               </p>
               <ul className="mt-2 flex flex-col gap-1">
@@ -104,7 +104,7 @@ export function PiePublico() {
           </div>
 
           <div className="flex flex-col gap-4 border-t border-white/15 pt-6">
-            <p className="text-sm font-bold tracking-[0.22em] text-oro uppercase">Contacto</p>
+            <p className="text-sm font-bold tracking-[0.22em] text-oro-300 uppercase">Contacto</p>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <li>
                 <a
