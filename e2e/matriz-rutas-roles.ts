@@ -124,14 +124,15 @@ export const MATRIZ_RUTAS_ROLES: FilaMatriz[] = [
   {
     ruta: "/panel/legajos?vista=documentacion",
     nombre: "Documentación pendiente (vista de legajos)",
-    // Guardia: requerirPermiso("documentos.leer") dentro de la vista.
-    esperado: zonaPrivada(LECTURA_LEGAJOS),
+    // Guardia: requerirPermiso("panel.leer"); la bandeja es parte del panel operativo
+    // (H-1.27) y tesorería no la ve hasta que PA-1.15 se cierre.
+    esperado: zonaPrivada(["presidencia", "secretaria"]),
   },
   {
     ruta: "/panel/documentacion",
     nombre: "Documentación pendiente (dirección vieja)",
-    // Redirige a /panel/legajos?vista=documentacion y ahí se aplica documentos.leer.
-    esperado: zonaPrivada(LECTURA_LEGAJOS),
+    // Redirige a /panel/legajos?vista=documentacion y ahí se aplica panel.leer.
+    esperado: zonaPrivada(["presidencia", "secretaria"]),
   },
   {
     ruta: "/panel/credenciales",

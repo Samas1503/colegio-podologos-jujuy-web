@@ -288,7 +288,7 @@ export function LlamadoMatriculacion() {
     <section aria-labelledby="titulo-matriculacion" className="py-16 md:py-24">
       <div className="flex flex-col gap-6 rounded-[2rem] border border-border bg-acento-2-suave/60 px-6 py-10 md:px-12">
         <div className="flex flex-col gap-3">
-          <span className="text-sm font-bold tracking-[0.22em] uppercase text-acento-2">
+          <span className="text-sm font-bold tracking-[0.22em] uppercase text-acento-2-texto">
             Matriculación
           </span>
           <h2 id="titulo-matriculacion" className="text-3xl font-bold text-balance md:text-4xl">

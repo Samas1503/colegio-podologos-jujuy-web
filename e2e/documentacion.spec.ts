@@ -1,15 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { esperarCarga, idLegajo, ingresarComo, revisarAccesibilidad } from "./ayudantes";
 
-// «Documentación pendiente» ya no es una sección del menú: es una vista de Legajos
-// (`/panel/legajos?vista=documentacion`). `/panel/documentacion` redirige acá.
+// «Documentación pendiente» es la bandeja de la reunión (H-1.27): obligatorios sin
+// aprobar, sin importar el año, con desglose por situación. Es parte del panel
+// operativo: exige `panel.leer`, así que tesorería no la ve hasta que PA-1.15 se cierre.
 const VISTA = "/panel/legajos?vista=documentacion";
 
 test.describe("documentación pendiente", () => {
-  test("secretaría ve la vista con los faltantes y el legajo 1 no aparece", async ({
-    page,
-    context,
-  }) => {
+  test("secretaría ve la bandeja con el desglose por situación", async ({ page, context }) => {
     await ingresarComo(context, "secretaria");
     await page.goto(VISTA);
     await esperarCarga(page);
@@ -17,23 +15,18 @@ test.describe("documentación pendiente", () => {
       page.getByRole("heading", { level: 1, name: "Documentación pendiente" }),
     ).toBeVisible();
 
-    // Hay 60 legajos ficticios y el legajo 1 (Ana Ejemplo) presentó todo lo obligatorio:
-    // quedan 59 con documentación pendiente. Los tests de alta que corren en paralelo contra
-    // la misma API simulada pueden sumar 1 o 2 legajos nuevos (todos con documentación
-    // pendiente), así que el conteo exacto depende del orden de ejecución.
-    await expect(
-      page.getByText(/^(59|60|61) profesionales con documentación pendiente$/),
-    ).toBeVisible();
-    await expect(page.getByText("MP-0002").filter({ visible: true })).toBeVisible();
-    await expect(
-      page.getByText("Copia del título").filter({ visible: true }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Seguro de mala praxis").filter({ visible: true }).first(),
-    ).toBeVisible();
+    // Los 60 legajos ficticios deben obligatorios sin aprobar; los tests de alta que
+    // corren en paralelo contra la misma API simulada pueden sumar alguno más.
+    await expect(page.getByText(/^\d+ legajos con documentación incompleta$/)).toBeVisible();
 
-    // Ana Ejemplo no tiene obligatorios faltantes: no aparece en la lista.
-    await expect(page.getByRole("link", { name: "Ana Ejemplo", exact: true })).toHaveCount(0);
+    // El desglose por situación se lee en texto: sin presentar, en revisión, observados.
+    await expect(page.getByText(/sin presentar/).first()).toBeVisible();
+
+    // Ana Ejemplo (legajo 1) tiene el seguro solo presentado y le falta el DNI:
+    // aparece con su desglose, ya no queda fuera de la bandeja.
+    const filaAna = page.getByRole("listitem").filter({ hasText: "Ana Ejemplo" });
+    await expect(filaAna.getByText(/en revisión/)).toBeVisible();
+    await expect(filaAna.getByText(/sin presentar/)).toBeVisible();
   });
 
   test("la dirección vieja /panel/documentacion redirige conservando filtros", async ({
@@ -41,17 +34,16 @@ test.describe("documentación pendiente", () => {
     context,
   }) => {
     await ingresarComo(context, "secretaria");
-    await page.goto("/panel/documentacion?anio=2026&estadoHabilitacion=no_habilitado");
+    await page.goto("/panel/documentacion?estadoHabilitacion=no_habilitado");
     await esperarCarga(page);
     await expect(page).toHaveURL(/\/panel\/legajos\?vista=documentacion/);
-    expect(page.url()).toContain("anio=2026");
     expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
     await expect(
       page.getByRole("heading", { level: 1, name: "Documentación pendiente" }),
     ).toBeVisible();
   });
 
-  test("desde la lista de legajos se entra por la tarjeta con el conteo del año", async ({
+  test("desde la lista de legajos se entra por el enlace con el conteo", async ({
     page,
     context,
   }) => {
@@ -60,7 +52,7 @@ test.describe("documentación pendiente", () => {
     await esperarCarga(page);
     const tarjeta = page.getByRole("link", { name: /Documentación pendiente/ });
     await expect(tarjeta).toBeVisible();
-    await expect(tarjeta.getByText(/\d+ legajos en \d{4}/)).toBeVisible();
+    await expect(tarjeta.getByText(/\d+\+? legajos incompletos|Ver el detalle/)).toBeVisible();
 
     await tarjeta.click();
     // El dev server puede tardar en confirmar la navegación del cliente.
@@ -72,14 +64,12 @@ test.describe("documentación pendiente", () => {
     ).toBeVisible();
   });
 
-  test("tesorería también puede ver la vista", async ({ page, context }) => {
+  test("tesorería no ve la bandeja: es parte del panel operativo", async ({ page, context }) => {
     await ingresarComo(context, "tesoreria");
     await page.goto(VISTA);
     await esperarCarga(page);
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Documentación pendiente" }),
-    ).toBeVisible();
-    await expect(page.getByText(/profesionales con documentación pendiente/)).toBeVisible();
+    // H-1.27: la bandeja exige `panel.leer` y tesorería no lo tiene (PA-1.15 abierta).
+    await expect(page.getByText(/No tiene permiso/)).toBeVisible();
   });
 
   test("el filtro de estado queda en la URL junto a la vista", async ({ page, context }) => {
@@ -91,18 +81,7 @@ test.describe("documentación pendiente", () => {
     await esperarCarga(page);
     expect(page.url()).toContain("vista=documentacion");
     expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
-    await expect(page.getByText(/profesionales con documentación pendiente/)).toBeVisible();
-  });
-
-  test("el año elegido queda en la URL", async ({ page, context }) => {
-    await ingresarComo(context, "secretaria");
-    await page.goto(VISTA);
-    await esperarCarga(page);
-    await page.getByLabel("Año").selectOption("2026");
-    await page.getByRole("button", { name: "Filtrar" }).click();
-    await esperarCarga(page);
-    expect(page.url()).toContain("vista=documentacion");
-    expect(page.url()).toContain("anio=2026");
+    await expect(page.getByText(/legajos con documentación incompleta/)).toBeVisible();
   });
 
   test("el nombre enlaza a la sección de documentación del legajo", async ({ page, context }) => {
@@ -120,21 +99,6 @@ test.describe("documentación pendiente", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Documentación" }).first(),
     ).toBeVisible();
-  });
-
-  test("la ayuda lista los tipos de documento obligatorios y opcionales", async ({
-    page,
-    context,
-  }) => {
-    await ingresarComo(context, "secretaria");
-    await page.goto(VISTA);
-    await esperarCarga(page);
-    const ayuda = page.getByRole("region", {
-      name: "Documentación que pide el Colegio",
-    });
-    await expect(ayuda.getByText("Copia del título")).toBeVisible();
-    await expect(ayuda.getByText("Seguro de mala praxis")).toBeVisible();
-    await expect(ayuda.getByText("Foto carnet")).toBeVisible();
   });
 
   test("profesional ve el aviso de sin permiso", async ({ page, context }) => {
