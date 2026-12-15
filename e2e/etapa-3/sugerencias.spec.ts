@@ -87,7 +87,7 @@ test.describe("quejas y sugerencias", () => {
     await expect(respuesta).toBeVisible();
     await respuesta.fill("Gracias por avisar: ya corregimos el envío de circulares.");
     await page.getByRole("button", { name: "Guardar respuesta" }).click();
-    await expect(page.getByText(/respondida|respuesta registrada/i)).toBeVisible({
+    await expect(page.getByText("Respondida el", { exact: false })).toBeVisible({
       timeout: 15_000,
     });
   });

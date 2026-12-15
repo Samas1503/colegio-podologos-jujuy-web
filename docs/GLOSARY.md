@@ -4,7 +4,7 @@ Términos del Colegio y de este repositorio. Si una palabra no está acá ni en 
 
 ## Del Colegio
 
-**Colegio.** Colegio de Podólogos de la Provincia de Jujuy, creado en el marco de la Ley 5784/13.
+**Colegio.** Colegio de Podólogos de la Provincia de Jujuy, creado en el marco de la Ley 5784/18.
 
 **Matrícula.** Inscripción de un profesional en el Colegio. En la credencial se muestra destacada; no es el DNI ni el token del QR.
 

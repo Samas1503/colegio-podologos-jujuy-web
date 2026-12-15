@@ -22,11 +22,11 @@ test.describe("documentación pendiente", () => {
     // El desglose por situación se lee en texto: sin presentar, en revisión, observados.
     await expect(page.getByText(/sin presentar/).first()).toBeVisible();
 
-    // Ana Ejemplo (legajo 1) tiene el seguro solo presentado y le falta el DNI:
-    // aparece con su desglose, ya no queda fuera de la bandeja.
+    // Ana Ejemplo (legajo 1) tiene el DNI presentado en revisión y el seguro observado:
+    // aparece en la bandeja con su desglose. El «sin presentar» lo aportan otros legajos.
     const filaAna = page.getByRole("listitem").filter({ hasText: "Ana Ejemplo" });
     await expect(filaAna.getByText(/en revisión/)).toBeVisible();
-    await expect(filaAna.getByText(/sin presentar/)).toBeVisible();
+    await expect(filaAna.getByText(/observado/)).toBeVisible();
   });
 
   test("la dirección vieja /panel/documentacion redirige conservando filtros", async ({

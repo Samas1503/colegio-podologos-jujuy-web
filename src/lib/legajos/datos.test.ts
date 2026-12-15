@@ -81,10 +81,8 @@ describe("entradasDeDatos", () => {
     expect(porClave.fechaDeIngreso.valor).toMatchObject({ tipo: "texto" });
     expect(porClave.observaciones.valor).toEqual({ tipo: "texto", texto: "Sin dato" });
     expect(porClave.aceptaTurnosEnLinea.valor).toEqual({ tipo: "texto", texto: "Sí" });
-    expect(porClave.especialidades.valor).toEqual({
-      tipo: "lista",
-      items: ["Pie diabético", "Ortesis"],
-    });
+    // RN-3.22/ADR 0011: la clave inerte no se humaniza ni se muestra en ninguna superficie.
+    expect(porClave.especialidades).toBeUndefined();
     expect(porClave.domicilio.valor.tipo).toBe("subentradas");
   });
 

@@ -20,7 +20,7 @@ Usar esta habilidad al inicio y al final de cada sesión de trabajo en este repo
 
 ## Contexto fijo del proyecto
 
-- Este repo es el frontend del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/13) y un tenant de la API multi-tenant `gestion-profesionales-api`.
+- Este repo es el frontend del Colegio de Podólogos de la Provincia de Jujuy (Ley 5784/18) y un tenant de la API multi-tenant `gestion-profesionales-api`.
 - El tenant es `colegio-podologos-jujuy`. Toda ruta de API cuelga de `/v1` y el cliente envía `X-Tenant-Slug` como selector de tenant, no como credencial.
 - El backend concentra las reglas de negocio. El frontend no reimplementa habilitación, legajos, turnos, historia clínica ni finanzas si eso corresponde al servidor.
 - El producto es mobile-first, para personal administrativo y pacientes que usan el teléfono; hay adultos mayores entre los usuarios.

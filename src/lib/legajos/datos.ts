@@ -83,10 +83,12 @@ function valorDeEntrada(valor: unknown, profundidad: number): ValorEntrada {
 /**
  * Lista ordenada de entradas para pintar `datos`: sin claves `_`, orden alfabético
  * estable por etiqueta en español y objetos anidados como subentradas (máximo 3 niveles).
+ * `especialidades` nunca se muestra: la clave queda inerte en la planilla hasta la
+ * etapa 9 (RN-3.22, ADR 0011) y ninguna superficie la pinta, ni siquiera humanizada.
  */
 export function entradasDeDatos(datos: Record<string, unknown>, profundidad = 1): EntradaDato[] {
   return Object.keys(datos)
-    .filter((clave) => !clave.startsWith("_"))
+    .filter((clave) => !clave.startsWith("_") && clave !== "especialidades")
     .map((clave) => ({
       clave,
       etiqueta: humanizarClave(clave),

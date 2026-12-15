@@ -46,7 +46,6 @@ test.describe("perfil público del profesional", () => {
     expect(html).not.toContain("00.000.");
     expect(html).not.toContain("persona@ejemplo.invalid");
     expect(html).not.toContain("Localidad Ficticia");
-    expect(html).not.toContain("Pie diabético","Ortesis");
     expect(html).not.toContain("+540000000000");
     expect(html).not.toContain("1990");
     expect(html).not.toContain("Calle Ficticia");

@@ -6,7 +6,7 @@ Dibujos de baja fidelidad para las pantallas principales. No son el diseño fina
 
 ```text
 ┌─────────────────────────────┐
-│ LEY 5784/13                 │
+│ LEY 5784/18                 │
 │ Colegio de Podólogos de     │
 │ la Provincia de Jujuy       │
 │ [ Profesionales habilitados ]│
@@ -101,7 +101,7 @@ credencial impresa, 85 × 55 mm
 │ verde oscuro                │
 │ COLEGIO DE PODÓLOGOS        │
 │ DE LA PROVINCIA DE JUJUY    │
-│ Ley 5784/13     [Credencial]│
+│ Ley 5784/18     [Credencial]│
 │ foto          Nombre        │
 │               Título        │
 │ MP-0000                     │

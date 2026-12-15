@@ -227,13 +227,14 @@ export function crearEstado() {
       },
     }))
     .concat(
-      // El resto de los legajos ficticios (salvo el 1 y el 3, incompletos a propósito
-      // para el circuito y el bloqueo) tiene los tres obligatorios aprobados: la
-      // emisión de credencial en los tests de credenciales usa estos legajos.
+      // El resto de los legajos ficticios tiene los tres obligatorios aprobados, así la
+      // emisión de credencial de los tests no se bloquea. Quedan incompletos a propósito:
+      // el 1 (circuito completo de Ana), el 2 (todo sin presentar y no habilitado, para
+      // la bandeja y su filtro) y el 3 (con un rechazado, para el bloqueo de emisión).
       profesionales
         .filter((p) => {
           const n = Number(p.matricula.replace("MP-", ""));
-          return p.id !== ID_PROFESIONAL_CON_ERROR && n >= 2 && n <= 60 && n !== 3;
+          return p.id !== ID_PROFESIONAL_CON_ERROR && n >= 2 && n <= 60 && n !== 2 && n !== 3;
         })
         .flatMap((p) => {
           const n = Number(p.matricula.replace("MP-", ""));
