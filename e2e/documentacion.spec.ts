@@ -81,7 +81,7 @@ test.describe("documentación pendiente", () => {
     await esperarCarga(page);
     expect(page.url()).toContain("vista=documentacion");
     expect(page.url()).toContain("estadoHabilitacion=no_habilitado");
-    await expect(page.getByText(/legajos con documentación incompleta/)).toBeVisible();
+    await expect(page.getByText(/legajos? con documentación incompleta/)).toBeVisible();
   });
 
   test("el nombre enlaza a la sección de documentación del legajo", async ({ page, context }) => {
