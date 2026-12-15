@@ -320,3 +320,15 @@ Qué se aplicó (26 parches de la tabla del auditor, salvo desvíos anotados):
 - No se toca (verificado correcto): riel lateral, credencial/verificación (documento oficial de identidad fija), tokens semánticos, series de gráficos (ya en `var(--grafico-N)`), selección de controles en `primary`, skeletons neutros.
 
 Integración de la estandarización completa (4 subagentes en paralelo: público+footer, panel núcleo, panel resto+profesional, tematización): se limpiaron los artefactos `.next-310*` de los dev servers paralelos (eslint los recorría y daba ~900 falsos errores) y se revirtió el churn de `tsconfig.json` (next dev le agrega los distdir de cada server — no commitear eso). Verificación visual de la tematización: `/padron` vacío en carnaval muestra eyebrow y chip magenta (azules en quebrada) y `/verificar` en salinas rota lavanda/menta/rosa en los pasos. Gate: typecheck, lint, 354 unitarios y build en verde; e2e completa (924) en corrida de integración.
+
+### 2026-12-15 — Encabezado público en la clave clara de la landing
+
+A pedido del responsable, el encabezado del sitio público abandona la banda oscura al ras y adopta el diseño del nav de la portada: **barra flotante clara tipo píldora** (`rounded-full bg-card/90 backdrop-blur` con margen, espejo del pie oscuro flotante), enlaces en píldoras con texto oscuro e «Ingresar al portal» como píldora verde primaria (el dorado sobre claro no da AA). La fila de navegación se extrajo a `src/components/marca/nav-publica.tsx` y la comparten el hero y el encabezado para que nunca diverjan.
+
+Decisiones y trampas:
+
+- **El nav completo entra recién en xl (1280)**: medido en el DOM, logo + 3 enlaces + CTA suman ~1100px — ni siquiera en lg caben en una línea (la barra envolvía feo). Entre móvil y xl se usa el botón Menú. El hero de la portada tenía el mismo desborde latente y quedó corregido de paso.
+- `MenuMovil` quedó solo en la variante clara (la oscura murió con la banda vieja) y el componente mismo controla su visibilidad con `xl:hidden` — ojo: la visibilidad responsive vive DENTRO del componente, no solo en el wrapper.
+- La barra es full-width con margen como el pie (sin max-w interior): con max-w-6xl el contenido envuelve por apenas 4px a 1440px.
+- En desarrollo el indicador «N» de devtools de Next tapa el botón Menú en las capturas — no es un defecto del diseño; verificar midiendo el DOM u ocultando `nextjs-portal` al capturar.
+- Verificación: 274/274 e2e de las suites tocadas (portada, accesibilidad, responsive, ingresar, padrón) + gate completo en verde.

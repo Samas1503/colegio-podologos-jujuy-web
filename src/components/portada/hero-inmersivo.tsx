@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, BadgeCheck, ScanLine, ShieldCheck } from "lucide-react";
-import { ImagenLogo } from "@/components/marca/imagen-logo";
-import { MenuMovil } from "@/components/marca/menu-mobile";
+import { NavPublica } from "@/components/marca/nav-publica";
 import { PieGirando } from "@/components/portada/pie-girando";
 import { TarjetasVidrioCifras } from "@/components/portada/tarjetas-vidrio";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { enlacesPublicosPrincipales, enlaceIngreso } from "@/config/navegacion";
 import { SITIO } from "@/config/sitio";
 
 /**
@@ -16,51 +14,6 @@ import { SITIO } from "@/config/sitio";
  * inmensa con la navegación dentro, titular descomunal, el pie 3D girando y
  * tarjetas de vidrio con cifras reales flotando sobre él.
  */
-
-function NavHero() {
-  return (
-    <div className="relative z-20 flex items-center justify-between gap-4">
-      <Link
-        href="/"
-        className="flex items-center gap-3 self-start"
-        aria-label="Colegio de Podólogos Ley 5784/13"
-      >
-        <ImagenLogo archivo="insignia" prioridad className="size-11 shrink-0 md:size-13" />
-        <span className="hidden flex-col sm:flex">
-          <span className="text-base leading-tight font-bold md:text-lg">Colegio de Podólogos</span>{" "}
-          <span className="text-sm font-semibold tracking-wide text-muted-foreground">
-            {SITIO.ley}
-          </span>
-        </span>
-      </Link>
-      <nav aria-label="Navegación principal" className="hidden md:block">
-        <ul className="flex flex-wrap items-center gap-1">
-          {enlacesPublicosPrincipales.map((enlace) => (
-            <li key={enlace.href}>
-              <Link
-                href={enlace.href}
-                className="flex min-h-11 items-center rounded-full px-4 text-base font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                {enlace.etiqueta}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link
-              href={enlaceIngreso.href}
-              className="ml-1 flex min-h-11 items-center rounded-full bg-primary px-5 text-base font-bold text-primary-foreground shadow-md shadow-verde-900/20 transition-transform hover:-translate-y-0.5"
-            >
-              {enlaceIngreso.etiqueta}
-            </Link>
-          </li>
-        </ul>
-      </nav>
-      <div className="md:hidden">
-        <MenuMovil enlaces={enlacesPublicosPrincipales} enlaceIngreso={enlaceIngreso} claro />
-      </div>
-    </div>
-  );
-}
 
 function EsqueletoCifras() {
   return (
@@ -85,7 +38,7 @@ export function HeroInmersivo() {
           className="absolute -bottom-36 -left-24 size-96 rounded-full bg-acento-3-borde/40 blur-3xl"
         />
         <div className="relative flex flex-col gap-5 p-5 md:gap-5 md:p-8 lg:px-10">
-          <NavHero />
+          <NavPublica className="relative z-20" />
 
           <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_.92fr]">
             {/* columna de texto */}
