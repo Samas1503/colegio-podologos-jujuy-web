@@ -150,6 +150,8 @@ Trazabilidad: sin CA directa. Pantalla o pieza: patrón de error 501.
 
 ## 6. Pantallas y rutas
 
+> **Nota 2026-12-14:** la pantalla `/ingresar`, especificada en la etapa 1, queda rediseñada por la sección 16 de esta spec (ingreso con cuenta de Google). Donde la especificación anterior difiera, manda la sección 16.
+
 **Tokens primitivos calculados.** Los valores se copian de la escala calculada; no se recalculan en implementación.
 
 | paso | verde     | contraste sobre blanco | contraste sobre `#F4F7F4` | contraste sobre `#06402A` |
@@ -485,6 +487,8 @@ La base objetivo del backend es Neon por ADR 0008; Supabase Realtime no aplica. 
 
 ### Flujo de sesión
 
+> **Nota 2026-12-14:** el ingreso ya no es con correo y contraseña: es con cuenta de Google según la sección 16 y el [ADR 0007](../adr/0007-ingreso-con-cuenta-de-google.md). Lo que sigue se mantiene: cookie httpOnly, barrera real en el servidor y 401/403 de la API.
+
 El ingreso será con correo y contraseña de Supabase Auth en la etapa 1. La cookie es httpOnly, Secure y SameSite=Lax. `src/proxy.ts` solo hace una redirección optimista si no hay cookie; la barrera real es `requerirRol()` en layout, página y action, más el 401/403 de la API. Ocultar botones no es control de acceso.
 
 ### Confirmación destructiva
@@ -613,3 +617,224 @@ Antes de implementar cualquier API de framework hay que leer `node_modules/next/
 | T-0.24 | Crear helper de `Idempotency-Key` y de llamadas públicas desde el navegador sin credenciales.                                                                                                                                                                                                                                                                                    | Tests muestran reintento con la misma clave y `credentials: false` en la llamada pública.                                                           |
 | T-0.25 | Implementar `TarjetaCategoria`, `TarjetaFlotante`, halo y navegación lateral con chevrones según «Referencias visuales de interfaz», solo con tokens del Colegio.                                                                                                                                                                                                                | Revisión visual en tres viewports; `rg` sin colores fuera de los tokens; contraste verificado.                                                      |
 | T-0.26 | Retirar `src/lib/supabase/navegador.ts` como cliente de tiempo real y dejar Supabase solo para Auth; actualizar `.env.example` y README.                                                                                                                                                                                                                                         | No quedan referencias al cliente como mecanismo de tiempo real; las variables documentadas corresponden a Supabase Auth y `npm run typecheck` pasa. |
+
+## 16. Actualización 2026-12-14 — ingreso con Google, aviso de dominio y subida de archivos
+
+Salida de la reunión con el Colegio del 2026-12-13. Decisiones del backend: ADR 0023 (cuenta de Google por matriculado), ADR 0027 (dominio propio requerido para credenciales reales) y el anexo de lanzamiento, dominio y almacenamiento. Decisión de interfaz: [ADR 0007](../adr/0007-ingreso-con-cuenta-de-google.md). **Esta sección manda sobre cualquier sección anterior que difiera**; en particular reemplaza el ingreso con correo y contraseña del «Flujo de sesión» y actualiza la pantalla «Ingreso» de la spec de etapa 1 (H-1.1, su ficha de pantalla y T-1.01).
+
+### 16.1 Ingreso con cuenta de Google
+
+El matriculado no se registra ni elige contraseña: su cuenta nace de la precarga automática que el backend genera al aprobar el legajo, y entra con la cuenta de Google cuyo correo verificado coincide con el declarado en el legajo. El flujo OAuth/OIDC lo ejecuta el proveedor externo de identidad; el frontend nunca recibe contraseñas, códigos de Google en formularios propios ni tokens para la API en el navegador.
+
+#### H-0.10 — ingresar con Google y llegar a la zona propia
+
+Trazabilidad: CA-1.1. Pantalla o pieza: /ingresar.
+
+- **Dado** una persona abre `/ingresar` en el entorno productivo simulado
+- **Cuando** elige «Continuar con Google» usando el locator accesible `getByRole('button', { name: 'Continuar con Google' })` y el retorno simulado de OAuth es correcto.
+- **Y** la API simulada responde 200 en `/v1/auth/me` con `{ userId: '<uuid>', tenant: { id: '<uuid>', slug: '<slug>', nombre: '<colegio>' }, membresia: { estadoValidacion: 'validada' }, roles: ['profesional'], permisos: [{ codigo: 'profesional.leer', alcance: 'propio' }], profesionalId: '<uuid>' }`.
+- **Entonces** la persona llega a `/profesional` (o al valor seguro de `volver`) y en el HTML de `/ingresar` nunca apareció un formulario de contraseña.
+- Test e2e: `e2e/etapa-0/ingreso-google.spec.ts › «ingresa con Google y llega a su zona»`.
+
+#### H-0.11 — cuenta de Google sin acceso al sistema
+
+Trazabilidad: CA-1.1. Pantalla o pieza: /ingresar.
+
+- **Dado** una persona completó el retorno de Google con una cuenta sin precarga, sin membresía o con la vinculación bloqueada
+- **Cuando** el servidor consulta `/v1/auth/me`.
+- **Y** la API simulada responde 403 con `{ type: 'about:blank', title: 'Sin permiso', status: 403, detail: '<sin acceso>', instance: '<instancia>', codigo: 'SIN_PERMISO', requestId: '<uuid>' }`.
+- **Entonces** se lee «Esta cuenta de Google no tiene acceso al sistema del Colegio. Si es profesional matriculado, verifique que sea el correo que declaró en su legajo; si el problema sigue, avísele a secretaría.» junto con la acción «Ingresar con otra cuenta», sin revelar si el correo existe ni mostrar datos del legajo. La aserción accesible principal es `getByRole('heading', { name: 'Esta cuenta no tiene acceso' })`.
+- Test e2e: `e2e/etapa-0/ingreso-google.spec.ts › «muestra aviso uniforme cuando la cuenta no tiene acceso»`.
+
+#### H-0.12 — cuenta en validación institucional
+
+Trazabilidad: CA-1.1. Pantalla o pieza: /ingresar.
+
+- **Dado** una persona con registro manual pendiente de validación completó el ingreso con Google
+- **Cuando** el servidor consulta `/v1/auth/me`.
+- **Y** la API simulada responde 200 con `{ userId: '<uuid>', tenant: { id: '<uuid>', slug: '<slug>', nombre: '<colegio>' }, membresia: { estadoValidacion: 'pendiente' }, roles: [], permisos: [] }`.
+- **Entonces** se lee «Su cuenta está en revisión. Cuando secretaría la valide, va a poder ingresar.» con la acción «Cerrar sesión», y ninguna ruta de negocio queda accesible. La aserción accesible principal es `getByRole('heading', { name: 'Cuenta en revisión' })`.
+- Test e2e: `e2e/etapa-0/ingreso-google.spec.ts › «muestra cuenta en revisión sin acceso a negocio»`.
+
+#### H-0.13 — error o cancelación del ingreso con Google
+
+Trazabilidad: sin CA directa. Pantalla o pieza: /ingresar y /ingresar/callback.
+
+- **Dado** el retorno de Google llega con error o la persona canceló la elección de cuenta
+- **Cuando** el callback procesa el resultado.
+- **Y** la API simulada no recibe ningún pedido con token porque no hay sesión.
+- **Entonces** `/ingresar` muestra «No pudimos completar el ingreso con Google. Intente de nuevo.» con el botón «Continuar con Google» disponible otra vez, sin trazas ni códigos técnicos visibles, y el foco queda en el aviso.
+- Test e2e: `e2e/etapa-0/ingreso-google.spec.ts › «muestra error claro y permite reintentar el ingreso»`.
+
+#### H-0.14 — el selector de desarrollo nunca sale en producción
+
+Trazabilidad: sin CA directa. Pantalla o pieza: /ingresar.
+
+- **Dado** un build de producción contra el dominio real
+- **Cuando** cualquier persona abre `/ingresar`.
+- **Y** la configuración de entorno tiene el proveedor externo de identidad (no `dev`).
+- **Entonces** el HTML no contiene el selector de usuarios ficticios, ni sus claves, ni el separador de entorno de prueba; la única acción de ingreso es «Continuar con Google». **Y dado** el desarrollo local o el sandbox de demostración, **cuando** se abre la misma ruta, **entonces** el selector aparece debajo del separador «Solo para pruebas» con su aviso de datos ficticios.
+- Test e2e: `e2e/etapa-0/ingreso-google.spec.ts › «no renderiza el selector dev en producción»` más test unitario de la condición de entorno.
+
+#### Reglas de negocio visibles del ingreso
+
+- **RN-0.15.** El ingreso productivo es únicamente con cuenta de Google. No existe formulario de correo y contraseña en ninguna pantalla: la plataforma no guarda contraseñas. La cuenta del matriculado nace validada por la aprobación del legajo (precarga automática del backend); el registro manual pendiente de validación sigue existiendo para las demás personas y muestra el estado «en revisión».
+- **RN-0.16.** El botón «Continuar con Google» sigue los lineamientos de marca de Google: logo oficial multicolor sin modificar, fondo claro, borde visible, texto oscuro y altura mínima de 48px. El logo es la única excepción de paleta del sistema por ser marca de un tercero; nunca se usa el logo solo, sin texto, y la marca lleva `translate="no"`.
+- **RN-0.17.** El selector de usuarios de desarrollo existe solo en desarrollo local y en el sandbox de demostración con datos ficticios, controlado por la configuración de entorno (`AUTH_PROVEEDOR`), nunca por una condición del navegador. En producción real no se renderiza ni llegan las claves al HTML; el aviso «Entorno de demostración: usuarios y datos ficticios. No ingrese datos reales.» acompaña al sandbox mientras exista.
+- **RN-0.18.** Los estados de acceso se deciden solo por `/v1/auth/me`: 403 uniforme significa «sin acceso» (no se distingue «sin precarga» de «conflicto bloqueado», porque el backend no lo revela y la interfaz tampoco); 200 con `membresia.estadoValidacion` `pendiente` significa «en revisión»; 200 validada con roles habilita la zona. Nunca se muestra si un correo existe, ni datos del legajo, ni el motivo interno de un bloqueo. El campo `membresia` es la forma objetivo documentada en el anexo de usuarios del backend; el runtime todavía no lo publica y el aviso de «en revisión» se activa cuando lo haga, sin cambiar el resto del flujo.
+- **RN-0.19.** Las redirecciones son cerradas: `volver` acepta solo rutas internas de la zona permitida (igual que antes) y el destino final del flujo OAuth es el configurado en el proveedor de identidad —en producción, bajo el dominio propio— nunca una URL arbitraria enviada por el cliente.
+
+#### Pantalla de ingreso rediseñada
+
+Esta ficha reemplaza a la pantalla «Ingreso» de la spec de etapa 1 en todo lo que difiera.
+
+- **Ruta y grupo:** `/ingresar`, grupo `(publico)`, `noindex`; más el route handler `/ingresar/callback` para el retorno de OAuth.
+- **Propósito:** autenticar a personas con cuenta mediante Google, sin convertir al paciente en usuario ni pedir contraseñas.
+- **Quién:** `presidencia`, `secretaria`, `tesoreria`, `administrador_institucion`, `profesional`.
+- **Componentes:** `Card`, `Button` de Google según RN-0.16, `Alert`, `Spinner`; en entornos de prueba, el separador «Solo para pruebas» y el selector dev existente. No hay `Input` de contraseña.
+- **Datos:** proveedor externo de identidad con `@supabase/ssr` (redirección y callback con intercambio en el servidor); después `GET /v1/auth/me` (`getMe`, DTO objetivo `Sesion` con `membresia.estadoValidacion`, `roles`, `permisos` y `profesionalId`) para decidir zona y estado. La operación de materialización del primer ingreso se invoca donde el backend la documente (PA-0.17).
+- **Estados:**
+  - Cargando: skeleton con la forma de la tarjeta y el botón; durante el retorno de OAuth, el callback muestra «Terminando el ingreso…» en una región `role="status"`.
+  - Vacío: No aplica: la pantalla es una acción de acceso, no un listado.
+  - Error: «No pudimos completar el ingreso con Google. Intente de nuevo.» Sin trazas técnicas; el error de red o 5xx de `/v1/auth/me` usa el patrón general con «Reintentar».
+  - Sin permiso: el aviso uniforme de H-0.11 para la cuenta sin acceso; el aviso de revisión de H-0.12 para la membresía pendiente.
+  - Éxito: redirige a la zona que corresponde o al valor seguro de `volver`.
+- **Acciones y feedback:** «Continuar con Google» de ancho completo; la cuenta sin acceso ofrece «Ingresar con otra cuenta»; la cuenta en revisión ofrece «Cerrar sesión»; «Cerrar sesión» termina también la sesión del proveedor para que el cambio de cuenta muestre el selector de Google.
+- **Responsive:** una columna angosta centrada en flujo; botón de al menos 48px; desde md la tarjeta tiene ancho máximo de lectura.
+- **Caché:** sin caché; cookies httpOnly, Secure, SameSite=Lax; el callback no se cachea y no acepta parámetros de destino arbitrarios.
+
+#### Textos visibles exactos del ingreso
+
+| Momento                             | Texto visible                                                                                                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Título de la pantalla               | «Ingresar al portal»                                                                                                                                                                             |
+| Introducción                        | «El ingreso es con la cuenta de Google registrada en el Colegio. Si es profesional matriculado, use el correo que declaró en su legajo.»                                                         |
+| Botón principal                     | «Continuar con Google»                                                                                                                                                                           |
+| Retorno de OAuth en curso           | «Terminando el ingreso…»                                                                                                                                                                         |
+| Error o cancelación                 | «No pudimos completar el ingreso con Google. Intente de nuevo.»                                                                                                                                  |
+| Cuenta sin acceso (encabezado)      | «Esta cuenta no tiene acceso»                                                                                                                                                                    |
+| Cuenta sin acceso (cuerpo)          | «Esta cuenta de Google no tiene acceso al sistema del Colegio. Si es profesional matriculado, verifique que sea el correo que declaró en su legajo; si el problema sigue, avísele a secretaría.» |
+| Acción de la cuenta sin acceso      | «Ingresar con otra cuenta»                                                                                                                                                                       |
+| Cuenta en revisión (encabezado)     | «Cuenta en revisión»                                                                                                                                                                             |
+| Cuenta en revisión (cuerpo)         | «Su cuenta está en revisión. Cuando secretaría la valide, va a poder ingresar.»                                                                                                                  |
+| Separador del selector dev          | «Solo para pruebas»                                                                                                                                                                              |
+| Aviso del sandbox (ya implementado) | «Entorno de demostración: usuarios y datos ficticios. No ingrese datos reales.»                                                                                                                  |
+
+#### Accesibilidad del ingreso
+
+- El botón de Google es un control real con texto visible, foco de 3px y 48px de alto; cumple el criterio 3.3.8 porque no exige memorizar ni transcribir contraseñas ni resolver rompecabezas.
+- La redirección es una navegación completa del navegador, anunciada por el cambio de contexto; el retorno muestra estado «Terminando el ingreso…» en `role="status"` para que el lector de pantalla lo anuncie.
+- Los avisos de sin acceso y de revisión son encabezados de página con una sola acción clara; no usan solo color ni íconos.
+
+#### Endpoints y superficies que consume el ingreso
+
+| Superficie                                       | Uso                                                                                                                                                             |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/auth/me`                                | Única fuente de verdad del estado de acceso después del ingreso (RN-0.18); una vez por request con `React.cache`.                                               |
+| `POST /v1/auth/dev/sesion`                       | Solo entornos de prueba: selector de usuarios ficticios del desarrollo local y del sandbox (RN-0.17).                                                           |
+| Proveedor externo de identidad (`@supabase/ssr`) | Redirección a Google y callback con intercambio del código en el servidor; no es un endpoint de la API y la API nunca recibe códigos ni credenciales de Google. |
+| Materialización del primer ingreso               | Sin endpoint documentado todavía: la ruta o hook exacto la define el backend en OpenAPI (PA-0.17). El frontend no la inventa.                                   |
+
+Secuencia del ingreso:
+
+```mermaid
+sequenceDiagram
+  participant M as Persona
+  participant F as Frontend (servidor de Next)
+  participant P as Proveedor de identidad (Google federado)
+  participant API as API /v1
+
+  M->>F: «Continuar con Google» en /ingresar
+  F-->>M: redirección al proveedor
+  M->>P: elige su cuenta de Google
+  P-->>M: retorno a /ingresar/callback
+  M->>F: GET /ingresar/callback
+  F->>P: intercambio del código (lado del servidor)
+  P-->>F: sesión del proveedor externo (cookie httpOnly)
+  Note over F,API: materialización del primer ingreso<br/>según lo documente el backend (PA-0.17)
+  F->>API: GET /v1/auth/me (Bearer)
+  alt 200 validada con roles
+    API-->>F: sesión con roles y permisos
+    F-->>M: redirige a su zona o a volver
+  else 200 con membresía pendiente
+    API-->>F: roles y permisos vacíos
+    F-->>M: «Cuenta en revisión»
+  else 403 uniforme
+    API-->>F: SIN_PERMISO
+    F-->>M: «Esta cuenta no tiene acceso» + «Ingresar con otra cuenta»
+  end
+```
+
+### 16.2 Aviso de dominio de prueba en el panel de credenciales
+
+El backend bloquea la emisión de credenciales reales hasta que el dominio propio esté activo y configurado (ADR 0027, `CONFIGURACION_INCOMPLETA`). El frontend complementa esa puerta con un aviso visible e informativo, porque una credencial de prueba no se puede presentar como real aunque la emisión ficticia funcione en el sandbox.
+
+#### H-0.15 — aviso de credenciales de prueba fuera del dominio propio
+
+Trazabilidad: sin CA directa. Pantalla o pieza: aviso transversal de entorno en `/panel/credenciales`.
+
+- **Dado** el sitio corre en una dirección de prueba o sandbox (el host de la request no coincide con el dominio institucional configurado, o no hay dominio configurado)
+- **Cuando** presidencia o secretaría abre `/panel/credenciales` usando el locator accesible `getByRole('note')`.
+- **Y** la API simulada responde 200 en `/v1/auth/me` con una sesión de secretaría ficticia y 200 en el listado de credenciales con `{ datos: [], siguienteCursor: null }`.
+- **Entonces** se lee «Este sitio está en una dirección de prueba. Las credenciales emitidas acá son de prueba y no tienen valor institucional: las credenciales reales se emiten cuando el Colegio tenga su dominio propio.» **Y dado** el host coincide exactamente con el dominio configurado, **cuando** se abre la misma pantalla, **entonces** el aviso no aparece.
+- Test e2e: `e2e/etapa-0/aviso-dominio.spec.ts › «muestra el aviso de credenciales de prueba fuera del dominio»` más test unitario de la comparación de host.
+
+#### Regla y mecanismo de detección
+
+- **RN-0.20.** El aviso se decide en el servidor comparando el host de la request con la variable de entorno `DOMINIO_INSTITUCIONAL` (solo servidor, no secreta). Sin dominio configurado, vacío o distinto del host, el aviso se muestra; con coincidencia exacta (sin puerto, sin distinguir mayúsculas), se oculta. Ningún dominio —ni el de prueba ni el institucional— se escribe como texto literal en componentes ni en el código: toda comparación sale de la configuración. El aviso es informativo y no bloquea; la puerta real es el backend con `CONFIGURACION_INCOMPLETA`. Si el host no se puede determinar, el aviso se muestra (falla cerrada a favor de la advertencia).
+- El aviso usa el patrón de advertencia ya existente (borde `--advertencia`, fondo `--advertencia-fondo`, ícono `aria-hidden` con texto completo, `role="note"`); es persistente en la pantalla, no un toast ni un diálogo.
+- Lo integran `/panel/credenciales` y la confirmación de emisión de credencial de la etapa 1. **Pedido al integrador:** reflejar esta integración en la spec de etapa 1, cuya ficha de credenciales no conoce este aviso.
+- El error `CONFIGURACION_INCOMPLETA` ya mapeado en la tabla de la sección 7 («La credencial no se puede emitir hasta completar la configuración.») es la respuesta visible cuando el backend bloquea la emisión real; convive con este aviso y no lo reemplaza.
+
+### 16.3 Subida de archivos: estados de la interfaz
+
+El backend recibe los archivos en `POST /v1/archivos` y los sirve autorizados; el destino definitivo en la nube es infraestructura pendiente (ver preguntas). El frontend ya usa los proxies internos `/api/archivos` y `/api/archivos/{archivoId}/contenido` para que el token no salga del servidor de Next. Esta actualización fija los estados visibles de la subida, que la etapa 1 usa para la documentación del legajo (`documentos/legajo`) y la etapa 3 para portadas.
+
+#### H-0.16 — subir un archivo con estados visibles
+
+Trazabilidad: sin CA directa. Pantalla o pieza: patrón de subida de archivo.
+
+- **Dado** una persona con permiso de subida elige un archivo válido
+- **Cuando** confirma la subida usando el locator accesible `getByRole('status')`.
+- **Y** la API simulada responde primero demorada y después 201 con `{ id: '<uuid>', contexto: 'documentos/legajo', mimeType: 'image/jpeg', tamanoBytes: 123456 }` ficticio.
+- **Entonces** durante el envío se lee «Subiendo…» y el resto del formulario queda intacto; al terminar se lee «Archivo subido» con el nombre visible, nunca un spinner solo ni un salto de pantalla.
+- Test e2e: `e2e/etapa-0/subida-archivos.spec.ts › «muestra subiendo y éxito al subir un archivo»`.
+
+#### H-0.17 — archivo demasiado grande o tipo inválido
+
+Trazabilidad: sin CA directa. Pantalla o pieza: patrón de subida de archivo.
+
+- **Dado** una persona elige un archivo que supera el límite del contexto
+- **Cuando** intenta subirlo.
+- **Y** la API simulada responde 413 con `{ type: 'about:blank', title: 'Cuerpo demasiado grande', status: 413, detail: '<error>', instance: '<instancia>', codigo: 'CUERPO_DEMASIADO_GRANDE', requestId: '<uuid>' }`.
+- **Entonces** se lee «El archivo supera el tamaño máximo permitido. Elija uno más chico o con menos resolución.» junto al control, lo escrito en el formulario no se pierde y puede elegir otro archivo sin recargar. **Y dado** un tipo no permitido, **cuando** la API responde 400 `SOLICITUD_INVALIDA`, **entonces** se lee «Ese tipo de archivo no se puede subir acá.».
+- Test e2e: `e2e/etapa-0/subida-archivos.spec.ts › «muestra error claro ante un archivo demasiado grande»`.
+
+#### Reglas de la subida de archivos
+
+- **RN-0.21.** La subida tiene cuatro estados visibles con texto: sin archivo (instrucción y formatos admitidos del contexto), «Subiendo…», «Archivo subido» y error junto al control. La validación previa de tipo y tamaño en el cliente es orientativa —mejora la experiencia, no es una barrera— y la decisiva es del backend; los límites exactos por contexto no se inventan en el frontend (PA-0.19). Lo ya escrito en el formulario nunca se pierde por un error de subida.
+- **RN-0.22.** La lectura y la descarga usan los proxies internos del servidor de Next; el navegador nunca recibe el token ni URLs firmadas. Si el backend adopta URLs firmadas de corta duración, se consumen solo después de la autorización de la API y nunca se copian a logs, analítica ni mensajes visibles.
+- Se suma a la tabla de códigos de error de la sección 7: `CUERPO_DEMASIADO_GRANDE` (413) → «El archivo supera el tamaño máximo permitido. Elija uno más chico o con menos resolución.». La UI mapea 413 a ese texto junto al control de archivo; en un contexto sin archivos sigue siendo un error genérico de envío.
+- El aviso de almacenamiento definitivo no es un texto de interfaz: es una decisión de infraestructura registrada en las preguntas abiertas (PA-0.15 del backend). Ninguna pantalla promete permanencia del archivo más allá de lo que la API confirma.
+
+### 16.4 Preguntas abiertas sumadas por esta actualización
+
+Coherentes con la numeración del backend (no colisionan con las usadas hasta PA-0.16):
+
+- **PA-0.17** Qué operación ejecuta la materialización del primer ingreso (endpoint o hook explícito del backend) y si el frontend debe invocarla después del callback de Google o el backend la dispara solo. Hasta que se documente en OpenAPI, el flujo del callback deja el punto de invocación previsto sin implementarla.
+- **PA-0.18** Si el backend expone el estado del dominio o de la configuración de verificación (por ejemplo en `GET /v1/tenants/actual` o en las respuestas de credencial) para que el aviso de credenciales de prueba refleje la configuración real en vez de la comparación de host del frontend.
+- **PA-0.19** Si el backend expone los límites de tamaño y los tipos admitidos por contexto de archivo, o si el frontend mantiene valores orientativos propios y el 413/400 del backend sigue siendo la única verdad.
+- [PA-0.15 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/preguntas-abiertas.md): el almacén definitivo de imágenes y fotos **requiere un servicio pago, a definir por separado**; hasta resolverlo, los respaldos digitales no se usan con datos reales en producción.
+- [PA-0.16 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/preguntas-abiertas.md): matriculados sin cuenta de Google. La interfaz no ofrece vías alternativas hasta que se resuelva.
+
+### 16.5 Tareas sumadas por esta actualización
+
+| Tarea  | Qué incluye                                                                                                                                                                                                                  | Terminado cuando                                                                                                                       |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| T-0.27 | Rediseñar `/ingresar` con el botón «Continuar con Google» según RN-0.16, los textos exactos de la tabla y los estados de H-0.10 a H-0.13; retirar el formulario de contraseña del modelo de credenciales.                    | `e2e/etapa-0/ingreso-google.spec.ts` pasa en los cuatro casos y axe no reporta violaciones en la pantalla.                             |
+| T-0.28 | Implementar `/ingresar/callback` con intercambio del código en el servidor, redirección segura por `volver` y manejo de error/cancelación; dejar el punto de invocación de la materialización marcado con `TODO` y PA-0.17.  | El callback nunca redirige a una URL externa arbitraria en los tests y muestra «Terminando el ingreso…» durante el intercambio.        |
+| T-0.29 | Configurar `@supabase/ssr` para el ingreso federado con Google detrás de la abstracción de proveedor; cierre de sesión que también termina la sesión del proveedor.                                                          | «Ingresar con otra cuenta» muestra el selector de cuentas de Google en la prueba manual documentada y `npm run typecheck` pasa.        |
+| T-0.30 | Limitar el selector dev a los entornos de prueba por configuración (`AUTH_PROVEEDOR`), con el separador «Solo para pruebas» y la verificación de que el build de producción no lo incluye.                                   | Test unitario de la condición de entorno y `e2e/etapa-0/ingreso-google.spec.ts › «no renderiza el selector dev en producción»` verdes. |
+| T-0.31 | Crear el helper de comparación de host con `DOMINIO_INSTITUCIONAL` en la configuración del servidor y el componente de aviso de credenciales de prueba; integrarlo en `/panel/credenciales` y en la confirmación de emisión. | `e2e/etapa-0/aviso-dominio.spec.ts` pasa y `rg` no encuentra dominios literales en componentes fuera de la configuración de ejemplo.   |
+| T-0.32 | Implementar el patrón de subida de archivo con los cuatro estados, validación orientativa de tipo y tamaño, mapeo de `CUERPO_DEMASIADO_GRANDE` y conservación del formulario.                                                | `e2e/etapa-0/subida-archivos.spec.ts` pasa los dos casos y Testing Library verifica los textos y roles.                                |
+| T-0.33 | Simular en la API de pruebas los retos nuevos: retorno OAuth correcto y con error, `/v1/auth/me` con membresía pendiente, 403 uniforme posterior al ingreso y 413 en subida.                                                 | La API simulada cubre los escenarios sin tocar código de producto y los e2e los consumen.                                              |

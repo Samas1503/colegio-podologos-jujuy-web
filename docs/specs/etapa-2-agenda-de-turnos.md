@@ -432,3 +432,153 @@ No depende del portal público. La conexión con historia clínica es blanda: un
 | T-2.16 | Actualizar `mapa-del-sitio.md`, `integracion-api.md` y `backlog.md` si cambian rutas o contrato.                                | Los documentos no contradicen la spec.                                                     |
 | T-2.17 | Prueba de aceptación y capacitación breve con el Colegio.                                                                       | Checklist fuera de git completo y observaciones registradas.                               |
 | T-2.18 | Implementar confirmar, cancelar y reprogramar en `/profesional/mi-agenda` con Bearer y traducción de 409/422.                   | Tests de transición, confirmación destructiva y conflicto de reprogramación verdes.        |
+
+## 16. Actualización 2026-12-14 — tipos de turno configurables, validación del paciente y confirmación de recordatorios
+
+Salida de la [reunión con el Colegio del 2026-12-13](../referencias/reunion-2026-12-13.md) (punto 8 de requerimientos y sección «Turnos y notificaciones»). **Esta sección manda sobre cualquier sección anterior que difiera**; en particular, reemplaza el paso «Prestación» del recorrido de reserva (que era referencia del video) por la elección de tipo de turno del profesional. Mandan el contrato y las reglas del backend: [spec de la etapa 2 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/specs/etapa-2-agenda-de-turnos.md) (sección 16: RN-2.33 a RN-2.40 y HU-2.21 a HU-2.28) y [ADR 0026 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/main/docs/adr/0026-tipos-de-turno-configurables-por-profesional.md) (tipos y duraciones configurables por profesional).
+
+Permisos nuevos que la interfaz consume tal como llegan en `/v1/auth/me`: `tipo_turno.configurar` (solo el profesional, alcance propio) y `paciente.validar` (en «A definir» para todos los roles: denegado, sin pantalla de validación manual hasta PA-2.12).
+
+### 16.1 Historias de usuario agregadas
+
+#### H-2.15 — configurar tipos de turno propios
+
+**Dado** el profesional en `/profesional/mi-agenda/tipos` sin tipos cargados.
+**Cuando** crea «Consulta» de 40 minutos y después «Control» de 20.
+**Entonces** la lista los muestra en orden con nombre, duración y las marcas «Primera visita» y «Visible en la reserva» cuando aplican.
+**Y cuando** intenta crear otro tipo con el nombre «consulta» en otra capitalización, **entonces** el `422 TIPO_DE_TURNO_DUPLICADO` se muestra como «Ya tenés un tipo de turno con ese nombre.»
+**Y cuando** intenta marcar una segunda primera visita activa, **entonces** el mismo error se muestra como «Solo puede haber un tipo de primera visita activo.»
+**Y cuando** edita la duración de un tipo con turnos ya agendados, **entonces** el formulario avisa antes de guardar: «Los turnos ya agendados no cambian: conservan su horario y su duración original.»
+**Y cuando** desactiva o borra un tipo, **entonces** una confirmación explica que sale de la reserva pública pero los turnos agendados no se tocan.
+
+#### H-2.16 — guiar al profesional sin tipos
+
+**Dado** un profesional con franjas horarias pero sin tipos de turno activos y visibles.
+**Cuando** entra a `/profesional/mi-agenda`.
+**Entonces** una banda informativa le dice «Tu agenda todavía no ofrece turnos porque no tenés tipos de turno configurados.» con el enlace «Configurar tipos de turno» y ningún tono de error.
+**Y dado** un visitante de la reserva pública, **cuando** elige ese profesional, **entonces** el paso de tipo muestra «Este profesional no tiene turnos disponibles por ahora.» en vez de una lista vacía sin explicación.
+
+#### H-2.17 — elegir el tipo en la reserva pública
+
+**Dado** la reserva en `/reservar` con el profesional ya elegido y sus tipos visibles: «Consulta — 40 minutos», «Control — 20 minutos» y «Primera visita — 60 minutos».
+**Cuando** la persona avanza al paso de tipo.
+**Entonces** cada tipo es una tarjeta grande con nombre y duración en texto claro, de a una elección por paso como el resto del recorrido.
+**Y cuando** elige «Consulta», **entonces** el paso de horarios solo muestra huecos donde entran los 40 minutos completos, y el resumen fijo agrega el tipo elegido: «mar 9 · 09:00 · Consulta · Ana».
+**Y cuando** el hueco elegido se ocupa, **entonces** el 409 vuelve al paso de hora con el mismo texto de siempre, sin perder el tipo elegido.
+
+#### H-2.18 — el paciente se valida y recibe su código
+
+**Dado** una persona que reservó con su DNI y teléfono, sin cuenta.
+**Cuando** entra a `/mis-turnos`, ingresa su DNI y completa el código de un solo uso que le llega por WhatsApp.
+**Entonces** ve sus turnos y un aviso: «Tu código de acceso es `KX7TF4PQ2M` (ejemplo ficticio). Guardalo: la próxima vez podés entrar con ese código en lugar del DNI.» — el código real jamás en documentación ni fixtures — y queda validada por el sistema sin ningún trámite extra.
+**Y cuando** entra de nuevo con el código en lugar del DNI, **entonces** recibe un nuevo código de un solo uso en su WhatsApp y entra igual.
+
+#### H-2.19 — rotar el código de acceso
+
+**Dado** la paciente dentro de `/mis-turnos` con su sesión de portal vigente.
+**Cuando** elige «Cambiar mi código de acceso» y confirma.
+**Entonces** ve el código nuevo una sola vez en pantalla grande, con el texto «Anotalo ahora: no se vuelve a mostrar. El código anterior dejó de funcionar.»
+**Y cuando** la sesión de 30 minutos venció, **entonces** la acción no está disponible y tiene que entrar de nuevo con OTP.
+
+#### H-2.20 — reprogramar cambiando el tipo
+
+**Dado** un turno propio del profesional con tipo «Control».
+**Cuando** lo reprograma desde `/profesional/mi-agenda` cambiando al tipo «Consulta» de 40 minutos.
+**Entonces** el selector de horarios solo ofrece huecos donde entran los 40 minutos; si elige uno donde no entra, el `422 FUERA_DE_HORARIO` se muestra como «Ese horario no alcanza para este tipo de turno. Elegí otro.»
+**Y cuando** cambia el tipo por otro de igual duración sin mover el horario, **entonces** la interfaz lo confirma como reclasificación: «Se cambió el tipo del turno sin mover el horario.»
+
+#### H-2.21 — iniciar la atención desde la agenda
+
+**Dado** el profesional en `/profesional/mi-agenda` con un turno de hoy marcado como primera visita.
+**Cuando** abre el detalle del turno.
+**Entonces** ve la acción «Iniciar atención» que lleva a `/profesional/atencion/[turnoId]` de la etapa 4, y la marca «Primera visita» visible en texto.
+**Y cuando** la etapa 4 todavía no está implementada, **entonces** la acción no se muestra: no hay enlaces a pantallas inexistentes.
+
+### 16.2 Reglas visibles agregadas
+
+- **RN-2.15.** Los tipos de turno son del profesional y solo él los gestiona. La interfaz no precarga ningún tipo de negocio ni sugiere duraciones clínicas como si fueran del Colegio; los ejemplos de la reunión (15, 30 y 40 minutos, primera visita más larga) son ejemplos del profesional, no contenido precargado. La lista completa la define el Colegio con los profesionales en PA-2.11.
+- **RN-2.16.** La elección del tipo es un paso del paciente en la reserva pública, anterior a la disponibilidad. El profesional puede mantener tipos solo internos con `visible_en_reserva = false`; esos no aparecen en la reserva ni en el paso de tipo, y la interfaz lo explica en la lista con la marca «Solo interno».
+- **RN-2.17.** Cambios de configuración nunca tocan turnos agendados: editar duración, desactivar o borrar un tipo no cancela, mueve ni invalida turnos existentes. La agenda los muestra igual, con el nombre actual del tipo o la nota «tipo desactivado» en texto cuando corresponda.
+- **RN-2.18.** La marca «Primera visita» es declarativa y visible: aparece en el detalle del turno del profesional y en la confirmación de reserva cuando el tipo la tiene. Nunca se usa para bloquear la reserva ni para autocompletar nada clínico.
+- **RN-2.19.** La disponibilidad se consulta por tipo: la interfaz nunca mezcla huecos de tipos distintos en una misma grilla y el tipo elegido queda en la URL (`?tipo=`) como el resto del estado del recorrido.
+- **RN-2.20.** El código de acceso del paciente nunca es el DNI ni se parece a una contraseña pedida por formulario: la pantalla lo presenta como un dato para guardar, con la explicación de que entrar con el código igualmente pide el código de un solo uso del WhatsApp. El código por sí solo no abre nada.
+- **RN-2.21.** Ingresar un código inexistente y uno existente produce exactamente la misma pantalla («Si el código es tuyo, te llega un mensaje de WhatsApp.»), igual que el circuito por DNI. La interfaz no distingue existencia.
+- **RN-2.22.** El código se muestra completo solo dos veces en la vida del paciente: al validarse por primera vez y al rotarlo. En `/mis-turnos` no se lista de nuevo salvo la vista de perfil autenticada del portal; nunca aparece en la URL, en el título de la página ni en mensajes de error.
+- **RN-2.23.** No existe validación manual de pacientes en la interfaz hasta PA-2.12: ninguna pantalla del panel ofrece «validar paciente», porque el permiso está «A definir» y eso significa denegado. La validación automática del sistema no necesita pantalla.
+- **RN-2.24.** Los recordatorios de WhatsApp quedan confirmados por la reunión tal como estaban: un día antes y dos horas antes, con botón para confirmar asistencia. La interfaz del profesional muestra el estado del recordatorio como hasta ahora, sin inventar estados de confirmación que el backend no expone.
+- **RN-2.25.** «Primera visita» más larga es una marca del tipo, no una regla de interfaz: la duración que se muestra es siempre la configurada por el profesional, sin ajustes ni supuestos.
+- **RN-2.26.** El contexto de uso de la reunión (reservas con una semana de anticipación, agendas llenas a unos cinco días) no cambia ninguna ventana visible: la reserva sigue ofreciendo la ventana que fije el backend, sin carteles de «queda poco tiempo» inventados.
+
+### 16.3 Pantallas y rutas agregadas o modificadas
+
+#### `/profesional/mi-agenda/tipos` (nueva, grupo profesional)
+
+- Propósito: CRUD de los tipos de turno propios.
+- Guardia: permiso `tipo_turno.configurar`; cualquier otro rol ve el estado «Sin permiso».
+- Datos: `GET/POST/PUT/DELETE /v1/agenda/tipos-turno`.
+- Componentes: lista de tipos con nombre, duración en minutos en texto («40 minutos»), marcas «Primera visita», «Visible en la reserva»/«Solo interno» e «Inactivo»; formulario con nombre (2 a 80 caracteres), duración numérica (5 a 240), casillas de primera visita, visibilidad y activo, y orden de exhibición.
+- Estados: carga con esqueleto; vacío guiado («Todavía no configuraste tipos de turno. Sin tipos, tu agenda no ofrece horarios.») con la acción «Crear el primer tipo»; error con reintento; sin permiso estándar.
+- Advertencia no bloqueante: cuando la duración no es múltiplo de la unidad de grilla de sus franjas, una nota explica que pueden quedar minutos sin aprovechar entre turnos, con enlace a la edición de horarios. Nunca bloquea el guardado.
+- En móvil, una tarjeta por tipo y el formulario a pantalla completa; en escritorio, lista a la izquierda y formulario a la derecha.
+
+#### Reserva pública — paso de tipo (modificada)
+
+- El paso «Prestación» de referencia queda reemplazado por el paso «Tipo de turno» con los datos reales del profesional: `GET /v1/publico/{tenantSlug}/turnos/profesionales` ya trae `tiposTurno` embebido, así que no hay llamada extra y la caché de 300 s del servidor de Next se aprovecha.
+- Tarjetas grandes con nombre y duración; sin precios ni términos clínicos que el profesional no haya escrito. Si el profesional no tiene tipos visibles, el estado vacío es el de H-2.16.
+- El tipo elegido entra al resumen fijo y a la URL; la disponibilidad se pide con `tipoTurnoId` y la reserva envía el mismo identificador.
+
+#### `/mis-turnos` — portal del paciente (nueva, grupo público, `noindex`)
+
+- Propósito: autogestión del paciente validado por OTP, sin cuenta con contraseña.
+- Acceso: ingreso con DNI o con código de acceso, un solo campo con dos modos explicados en texto; después el código de un solo uso de WhatsApp. La sesión de portal dura 30 minutos y la interfaz avisa antes de vencer con la opción de renovar.
+- Qué muestra: sus turnos próximos con profesional, tipo, fecha y hora en grande; acciones de cancelar y reprogramar según el circuito ya especificado; su estado de validación y su código de acceso en la sección «Mi acceso»; la acción de rotación de H-2.19.
+- Estados: carga con esqueleto de tarjetas; vacío («No tenés turnos pedidos.») con enlace a `/reservar`; error de red con reintento; código incorrecto con el mensaje uniforme de RN-2.21, nunca «el código no existe».
+- El paciente nunca ve el código interno de afecciones, datos clínicos ni nada de otros pacientes. Sin caché compartida: `no-store` en todo lo autenticado del portal.
+
+#### `/profesional/mi-agenda` — detalle del turno (modificada)
+
+- El detalle suma el tipo del turno con su duración, la marca «Primera visita» en texto cuando corresponde y, cuando la etapa 4 esté implementada, la acción «Iniciar atención» hacia `/profesional/atencion/[turnoId]`.
+- La reprogramación ofrece cambiar el tipo además del horario, con las validaciones de H-2.20.
+
+#### Banda de agenda sin tipos (nueva, dentro de `/profesional/mi-agenda`)
+
+- La banda informativa de H-2.16, visible solo cuando el profesional no tiene tipos activos y visibles. No es un error: usa el estilo informativo, no el destructivo.
+
+### 16.4 Navegación, accesibilidad y estados
+
+- «Tipos de turno» entra al menú del profesional dentro de la sección de agenda, visible solo con `tipo_turno.configurar`.
+- `/mis-turnos` no entra a la navegación principal del sitio: se enlaza desde la confirmación de reserva («Guardá este enlace para ver tus turnos») y desde `/reservar`. Es `noindex` como todo lo personal.
+- El ingreso por código de acceso tiene el teclado en modo texto con mayúsculas automáticas y sin autocompletado del navegador; el ingreso por DNI mantiene el teclado numérico. Los dos modos se explican con una sola frase cada uno y nunca pide ambos a la vez.
+- El código nuevo tras la rotación se muestra en tipografía grande monoespaciada, con botón de copiar y la advertencia de que no se vuelve a mostrar. El botón de copiar tiene confirmación textual «Copiado», no solo un cambio de ícono.
+- Las tarjetas de tipo en la reserva mantienen el mínimo de 48px, el foco visible y la selección con borde y texto, nunca solo color.
+
+### 16.5 Estrategia de tests agregada
+
+- E2E contra la API simulada de cada historia H-2.15 a H-2.21, en celular y escritorio: CRUD de tipos con duplicados, banda de agenda sin tipos, elección de tipo en la reserva con huecos según duración, validación con OTP y visualización del código, ingreso con código, rotación con invalidación del anterior, reprogramación con cambio de tipo.
+- E2E de uniformidad: pedir OTP con código inexistente y con código real produce la misma pantalla.
+- E2E de permisos: roles del panel sin acceso a `/profesional/mi-agenda/tipos`; ninguna ruta del panel ofrece validar pacientes.
+- Unit: cálculo de huecos visibles por duración dentro del paso de hora, textos exactos de errores (`TIPO_DE_TURNO_DUPLICADO`, `TIPO_DE_TURNO_INVALIDO`, `FUERA_DE_HORARIO` con tipo), estado de la URL con `tipo`.
+- Accesibilidad: axe sin violaciones serias en las pantallas nuevas; el aviso de vencimiento de la sesión de portal es anunciado por `aria-live`.
+- La API simulada incorpora los endpoints de tipos y del portal del paciente con datos ficticios.
+
+### 16.6 Dependencias, riesgos y preguntas abiertas agregadas
+
+- Depende de la implementación vigente de la etapa 2 y de los endpoints nuevos del backend; la acción «Iniciar atención» además depende de la etapa 4 (H-2.21).
+- Riesgo: el paciente puede no saber qué tipo elegir. Mitigación: nombres claros que escribe el propio profesional, corrección por reclasificación (H-2.20) y revisión del circuito en PA-2.11 cuando llegue la lista completa.
+- Riesgo: fragmentación de la grilla con duraciones que no son múltiplos. Mitigación: la advertencia no bloqueante del CRUD de tipos.
+- PA-2.11: lista completa de tipos y duraciones, la define el Colegio con los profesionales.
+- PA-2.12: quién valida manualmente a los pacientes. Hasta cerrarse, solo validación automática por OTP y ninguna pantalla de validación manual.
+
+### 16.7 Tareas agregadas
+
+| Tarea  | Qué incluye                                                                                                         | Terminado cuando                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| T-2.19 | Construir `/profesional/mi-agenda/tipos` con CRUD completo, marcas, advertencia de grilla y confirmaciones.         | H-2.15 verde.                                    |
+| T-2.20 | Sumar la banda de agenda sin tipos y el estado vacío de la reserva para profesional sin tipos.                      | H-2.16 verde.                                    |
+| T-2.21 | Reemplazar el paso de prestación por el paso de tipo en la reserva, con `tipoTurnoId` en disponibilidad y reserva.  | H-2.17 verde.                                    |
+| T-2.22 | Construir `/mis-turnos` con ingreso por DNI o código, OTP, listado de turnos y sección «Mi acceso».                 | H-2.18 verde.                                    |
+| T-2.23 | Implementar rotación del código con exhibición única, copiar y advertencia.                                         | H-2.19 verde.                                    |
+| T-2.24 | Implementar reprogramación con cambio de tipo en los circuitos del profesional y del portal.                        | H-2.20 verde.                                    |
+| T-2.25 | Sumar tipo, duración y marca de primera visita al detalle del turno, y «Iniciar atención» cuando la etapa 4 exista. | H-2.21 verde.                                    |
+| T-2.26 | Extender la API simulada con tipos de turno, portal del paciente, OTP por código y rotación.                        | Los e2e nuevos corren sin tocar el backend real. |
+| T-2.27 | Actualizar matriz de rutas y mapa del sitio al implementar `/mis-turnos` y la ruta de tipos.                        | Matriz operativa y documento alineados.          |

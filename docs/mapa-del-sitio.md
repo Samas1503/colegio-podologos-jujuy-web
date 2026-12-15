@@ -2,7 +2,9 @@
 
 Los grupos `(publico)`, `(panel)` y `(profesional)` organizan el código y no aparecen en la dirección. Para que no choquen dos páginas con el mismo nombre, el panel vive bajo `/panel` y el espacio del profesional matriculado bajo `/profesional`.
 
-El paciente no tiene cuenta: reserva con el DNI. El público entra sin sesión. `/ingresar` es pública, `noindex` y solo empieza la sesión de quienes trabajan en el sistema.
+El paciente no tiene cuenta con contraseña: reserva con el DNI y, cuando se implemente la etapa 2, se valida con un código único de acceso y un código de un solo uso (OTP). El público entra sin sesión. `/ingresar` es pública, `noindex` y solo empieza la sesión de quienes trabajan en el sistema, con cuenta de Google (reunión 2026-12-13).
+
+Actualización 2026-12-14: la [reunión del 2026-12-13](referencias/reunion-2026-12-13.md) sumó las rutas `/matricularse`, `/panel/solicitudes`, `/panel/sugerencias`, `/profesional/sugerencias`, `/profesional/mi-documentacion`, `/profesional/mi-agenda/tipos` y `/panel/plantillas`. Están especificadas y sin implementar.
 
 ```mermaid
 flowchart TD
@@ -18,6 +20,7 @@ flowchart TD
   publico --> autoridades["/autoridades"]
   publico --> legislacion["/legislacion"]
   publico --> reservar["/reservar Turno con DNI"]
+  publico --> matricularse["/matricularse Solicitud de matriculación (recién egresados)"]
   publico --> ingresar["/ingresar"]
 
   colegio --> panel["/panel"]
@@ -30,6 +33,9 @@ flowchart TD
   panel --> sitioPublico["/panel/sitio-publico Cursos, eventos, autoridades y legislación"]
   panel --> historia["/panel/historia-clinica"]
   panel --> finanzas["/panel/finanzas"]
+  panel --> solicitudes["/panel/solicitudes Solicitudes de matriculación"]
+  panel --> sugerenciasPanel["/panel/sugerencias Quejas y sugerencias (directivos)"]
+  panel --> plantillas["/panel/plantillas Plantillas de historia clínica"]
 
   matriculado --> pro["/profesional"]
   pro --> miLegajo["/profesional/mi-legajo"]
@@ -38,17 +44,20 @@ flowchart TD
   pro --> pacientes["/profesional/mis-pacientes"]
   pro --> pacienteNuevo["/profesional/mis-pacientes/nueva"]
   pro --> pacienteDetalle["/profesional/mis-pacientes/[historiaId]"]
+  pro --> miDocumentacion["/profesional/mi-documentacion"]
+  pro --> tiposTurno["/profesional/mi-agenda/tipos"]
+  pro --> sugerenciasPro["/profesional/sugerencias"]
 ```
 
 ## Qué ve cada rol
 
-| Rol                          | Dónde entra             | Qué hace, según la propuesta                                                                        |
-| ---------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Público                      | Sitio abierto           | Verifica una credencial por token, consulta habilitados, autoridades, legislación y capacitaciones. |
-| Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio.                     |
-| `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos.                                                    |
-| `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos, gastos y cuotas.                         |
-| `profesional`                | `/profesional`          | Su documentación, su agenda, las historias de sus pacientes y las capacitaciones.                   |
+| Rol                          | Dónde entra             | Qué hace, según la propuesta                                                                                                                                      |
+| ---------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Público                      | Sitio abierto           | Verifica una credencial por token, consulta habilitados, autoridades, legislación y capacitaciones.                                                               |
+| Paciente                     | `/reservar`, sin cuenta | Pide un turno con el DNI, elige entre horarios libres y recibe el recordatorio. Con la validación de la etapa 2 (código único y OTP) también gestiona sus turnos. |
+| `presidencia` y `secretaria` | `/panel`                | Legajos, contenido del portal, cursos y eventos, panel de inicio, exportación de legajos, revisión de documentación y solicitudes de matriculación.               |
+| `tesoreria`                  | `/panel`                | Legajos, documentación y, en la etapa 5, fondos, ingresos, gastos y cuotas.                                                                                       |
+| `profesional`                | `/profesional`          | Su documentación con estado de revisión, su agenda y sus tipos de turno, las historias de sus pacientes, las capacitaciones y el envío de quejas y sugerencias.   |
 
 La guardia de cada zona sigue sin estar activa hasta la etapa 1, cuando su tarea de guardias reemplace la decisión provisional del [ADR 0004](adr/0004-guardias-sin-autenticar.md). El ADR no se reescribe: queda como decisión histórica.
 

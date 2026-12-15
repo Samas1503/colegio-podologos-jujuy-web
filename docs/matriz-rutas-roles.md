@@ -99,6 +99,35 @@ Notas:
   muestra, pero en `mi-legajo` verá el estado «Cuenta no vinculada» y en `mi-credencial` el
   estado vacío correspondiente, no los datos.
 
+## Rutas planificadas por la reunión del 2026-12-13
+
+Actualización 2026-12-14. Estas rutas están especificadas pero **no implementadas**: todavía no
+entran en la matriz operativa ni en `e2e/matriz-rutas-roles.ts`. Cuando se implementen, se suben
+a las tablas de arriba y al `.ts` en el mismo cambio.
+
+| Ruta planificada                    | Quién entra                                              | Permiso backend                     |
+| ----------------------------------- | -------------------------------------------------------- | ----------------------------------- |
+| `/matricularse`                     | Público, sin sesión (recién egresados)                   | Público con límite por IP           |
+| `/panel/solicitudes`                | Presidencia, secretaría                                  | `solicitud_matriculacion.leer`      |
+| `/panel/solicitudes/<id>`           | Presidencia, secretaría                                  | `solicitud_matriculacion.leer`      |
+| `/panel/sugerencias`                | Directivos (qué roles, en PA-3.15)                       | `sugerencia.leer`                   |
+| `/profesional/sugerencias`          | Profesional (quién puede enviar, en PA-3.16)             | `sugerencia.registrar`              |
+| `/profesional/mi-documentacion`     | Profesional                                              | `documento.presentar`               |
+| `/panel/legajos/<id>/documentacion` | Presidencia, secretaría                                  | `documento.revisar`                 |
+| `/profesional/mi-agenda/tipos`      | Profesional                                              | `tipo_turno.configurar`             |
+| `/mis-turnos`                       | Paciente validado con código de acceso (PA-2.12 abierta) | validación OTP, sin cuenta          |
+| `/panel/plantillas`                 | Administrador de la institución                          | permiso de plantillas de la etapa 4 |
+| `/panel/auditoria`                  | Roles autorizados a leer auditoría                       | `auditoria.leer`                    |
+
+Notas:
+
+- «Directivos» es la palabra de la reunión; la decisión de roles exactos quedó en PA-3.15 y la
+  de quién puede enviar quejas en PA-3.16. Hasta cerrarse, las pantallas se diseñan con los
+  estados vacío y sin permiso cubiertos.
+- `/mis-turnos` depende de PA-2.12 (quién valida al paciente). Hasta cerrarse, solo la
+  validación automática por OTP.
+- Ninguna de estas rutas muestra el código interno de afecciones a pacientes ni al público.
+
 ## Mantenimiento
 
 1. Cambiar la tabla de datos en `e2e/matriz-rutas-roles.ts` cuando cambie una guardia o un rol.

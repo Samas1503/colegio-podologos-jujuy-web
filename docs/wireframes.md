@@ -126,3 +126,76 @@ El frente no lleva estado impreso ni palabra equivalente, ni DNI ni vencimiento.
 ```
 
 La silueta y las zonas se definen con los profesionales. No se inventa una nomenclatura clínica en el código antes de eso.
+
+## Solicitud de matriculación
+
+```text
+┌─────────────────────────────┐
+│ Solicitud de matriculación  │
+│ Para recién egresados       │
+│ Nombre y apellido           │
+│ Documento                   │
+│ Correo y teléfono           │
+│ Título y universidad        │
+│ [ Adjuntar respaldo ]       │
+│ [ Enviar solicitud ]        │
+│ Aviso: el Colegio revisa    │
+│ cada solicitud.             │
+└─────────────────────────────┘
+```
+
+Pública, sin cuenta. De a un paso por pantalla en el teléfono, como la reserva. Al enviar, muestra el número de seguimiento y qué pasa después. La lista exacta de documentos queda en PA-3.17.
+
+## Panel de inicio
+
+```text
+┌─────────────────────────────┐
+│ Inicio del panel            │
+│ ┌───────┐ ┌───────┐         │
+│ │  30   │ │  24   │         │
+│ │registr│ │habilit│         │
+│ └───────┘ └───────┘         │
+│ ┌───────┐                   │
+│ │   6   │ pendientes        │
+│ └───────┘                   │
+│ Documentación faltante      │
+│ · Ana Ejemplo — 2 documentos│
+│ · Leo Ejemplo — 1 documento │
+└─────────────────────────────┘
+```
+
+Los números del dibujo son ficticios. Presidencia y secretaría. Cada tarjeta enlaza a la vista filtrada correspondiente. Tesorería: pendiente en PA-1.15.
+
+## Documentación del legajo
+
+```text
+┌─────────────────────────────┐
+│ Documentación de Ana E.     │
+│ ✓ Título — aprobado         │
+│ ⚠ Prontuario — observado    │
+│   «Falta la firma, vuelva   │
+│   a presentarlo»            │
+│ ✗ Foto — rechazada          │
+│ ○ Certificado — sin presentar│
+│ [ Presentar documento ]     │
+└─────────────────────────────┘
+```
+
+Estados: presentado, aprobado, observado, rechazado y sin presentar. El profesional ve el mismo estado en `/profesional/mi-documentacion` y puede corregir lo observado o rechazado. Observar y rechazar siempre muestran el motivo.
+
+## Quejas y sugerencias
+
+```text
+┌─────────────────────────────┐
+│ Quejas y sugerencias        │
+│ (solo directivos)           │
+│ ┌─────────────────────────┐ │
+│ │ «Tema de la sugerencia» │ │
+│ │ recibida el dd/mm/aaaa  │ │
+│ │ estado: nueva           │ │
+│ │ [ Ver ] [ Responder ]   │ │
+│ └─────────────────────────┘ │
+└─────────────────────────────┘
+```
+
+Nunca hay exposición pública. El profesional ve las suyas en `/profesional/sugerencias` con su estado y la respuesta cuando exista.

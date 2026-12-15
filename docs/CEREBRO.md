@@ -1,6 +1,6 @@
 # Cerebro
 
-Última actualización: 2026-12-13.
+Última actualización: 2026-12-14.
 
 Contexto corto para retomar el trabajo. Las specs largas están enlazadas. No copiarlas acá.
 
@@ -49,6 +49,7 @@ Español claro en la interfaz, trato de usted. Commits convencionales. Node 22. 
 
 ## Registro de decisiones
 
+- **2026-12-14.** Las specs de las etapas 0 a 4 se actualizaron por la reunión del 2026-12-13 con el Colegio (rama `docs/specs-etapas`): cada spec suma una sección 16 que manda sobre las anteriores donde difiera. ADR nuevos: [0007](adr/0007-ingreso-con-cuenta-de-google.md) (ingreso con Google), [0008](adr/0008-credenciales-de-prueba-hasta-el-dominio-propio.md) (credenciales de prueba hasta el dominio propio), [0009](adr/0009-portal-del-paciente-sin-cuenta.md) (portal del paciente sin cuenta), [0010](adr/0010-quejas-y-sugerencias-solo-para-directivos.md) (quejas y sugerencias) y [0011](adr/0011-especialidades-diferidas-en-perfiles-publicos.md) (especialidades diferidas a la etapa 9). Etapas planificadas nuevas: 7 (dictado por voz), 8 (simulador 3D) y 9 (especialidades). Referencia: [reunion-2026-12-13.md](referencias/reunion-2026-12-13.md).
 - **2026-12-13.** Despliegue sandbox operativo en `https://colegio-podologos-jujuy.vercel.app` contra la API sandbox (mismo proveedor, proyecto `gestion-profesionales-api`). La función queda en región `gru1` (`vercel.json`): la API y la base Neon están en `sa-east-1` y los usuarios en Argentina; con el default `iad1` la latencia transcontinental amplificada por el patrón de detalle por legajo colgaba el stream de la vista de credenciales (pantalla en blanco, "Error in input stream" en Firefox). Verificado: credenciales renderiza completa en ~2,6 s y la home pública en ~0,6 s. El ingreso al sandbox pide la clave compartida del entorno (el backend la exige en `POST /v1/auth/dev/sesion`). La vista individual de credencial fallaba por configuración del seed del backend (base de verificación en localhost y `generarQrSvg` exige https en producción); se corrigió la configuración del tenant en la base y el seed quedó parametrizable. Degradación conocida del sandbox: las fotos de legajo no existen en el almacenamiento efímero (proxy `/api/archivos/...` 400) y caen en el avatar con iniciales, como está previsto.
 
 - **2026-12-12.** El listado público de cursos y eventos pasa a una «cartelera»: buscador en cliente sobre lo ya cargado (la API pública no tiene `q`), chips por estado, actividad destacada y tarjetas con portada; en escritorio (≥1024px) un panel lateral sticky muestra el resumen elegido y en pantallas chicas la tarjeta navega al detalle — la tarjeta es un `submit` dentro de un `form` GET, así funciona sin JavaScript. `estadoActividad` (en `formato-fechas.ts`) clasifica con un `ahora` fijado por `connection()` para no desajustar la hidratación. El calendario público se retiró del listado (queda solo el del resumen del panel). «Agregar a mi calendario» genera el `.ics` RFC 5545 en el navegador (`src/lib/calendario/ics.ts`); «Compartir» usa `navigator.share` y cae al portapapeles. La portada real sale de `ContenidoPublico.portadaUrl` servida por el proxy `/api/publico/contenidos/[id]/portada`; sin foto se usa `PortadaIlustrada` con el acento del tema por tipo. En el panel, la sección «Portada» vive solo en la edición de cursos y eventos (en el alta el contenido todavía no existe), con `SubidorArchivos` de contexto fijo `contenidos/curso|evento` y permiso `archivos.subir`; el listado del panel muestra miniaturas.
@@ -85,6 +86,16 @@ Lista completa en [preguntas-abiertas.md](preguntas-abiertas.md). Las que traban
 3. Después del entregable, planificar la etapa 2 (agenda de turnos), la consulta de auditoría `/panel/auditoria` y los pendientes de contrato `/v1`.
 
 ## Bitácora de sesiones
+
+### 2026-12-14 — Specs actualizadas por la reunión del 2026-12-13 (rama docs/specs-etapas)
+
+Sesión de solo documentación en el worktree `/workspace/wt-specs-front`, espejo del PR #6 del backend. Lo hecho:
+
+- Sección 16 en las specs de las etapas 0 a 4: ingreso con Google y aviso de dominio (etapa 0), circuito de los 15 documentos con revisión y bloqueo de credencial, validación de formación, panel de inicio y CSV (etapa 1), tipos de turno configurables, portal del paciente `/mis-turnos` con validación automática por OTP y código de acceso (etapa 2), solicitud de matriculación de recién egresados, aviso de información pública, verificación en 4 pasos y especialidades retiradas (etapa 3), CIE-10 obligatorio y captura de diabetes (etapa 4).
+- Anexo nuevo `etapa-3-anexo-quejas-y-sugerencias.md` y ADR 0007 a 0011. Specs planificadas de etapas 7 a 9. Coherencia en roadmap, backlog, glosario, mapa del sitio, matriz (sección de rutas planificadas, sin tocar las filas atadas al e2e), wireframes, resúmenes de `docs/etapas/`, `integracion-api.md` y preguntas abiertas (PA de la reunión más PA-0.17 a PA-0.20).
+- Forma de trabajo: oleada de 6 subagentes swe-impl falló a medias por errores de conexión (etapas 1 y 2 no quedaron escritas); se completó a mano sin más subagentes. Las tareas T-1.27, T-2.25 y H-2.21 quedaron como pedidos de integración entre specs (aviso de dominio en credenciales, «Iniciar atención» hacia la etapa 4).
+
+Pendiente: merge del PR a `dev` lo decide Samuel; implementar las secciones 16 recién cuando se pidan (no entran en la fase 1).
 
 ### 2026-12-13 — El VERCEL_TOKEN del autodespliegue expira/rota: fix temporal aplicado
 
