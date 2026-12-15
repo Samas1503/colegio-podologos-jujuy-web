@@ -45,6 +45,10 @@ export function leerProblema(cuerpo: unknown, estado: number): Problema | null {
     codigo: texto(c.codigo) ?? texto(c.code),
     requestId: texto(c.requestId),
     errores: Array.isArray(c.errores) ? (c.errores as Problema["errores"]) : undefined,
+    // Extensión del 409 DOCUMENTACION_INCOMPLETA (RN-1.19): la lista de tipos sin aprobar.
+    documentosFaltantes: Array.isArray(c.documentosFaltantes)
+      ? (c.documentosFaltantes as Problema["documentosFaltantes"])
+      : undefined,
   };
 }
 

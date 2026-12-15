@@ -1,7 +1,33 @@
-import { expect, test } from "@playwright/test";
-import { esperarCarga, ingresarComo, revisarAccesibilidad } from "../ayudantes";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { esperarCarga, ingresarComo, revisarAccesibilidad, URL_API_SIMULADA } from "../ayudantes";
 
 // H-3.16 a H-3.18: bandeja interna de solicitudes de matriculación con resolución.
+
+/**
+ * Cada test que resuelve crea su propia solicitud por la vía pública: los proyectos
+ * (celular, tablet, escritorio) corren en paralelo sobre la misma API simulada y no
+ * pueden pisarse la misma solicitud sembrada. La clave de idempotencia es única.
+ */
+async function crearSolicitudPropia(request: APIRequestContext, nombre: string): Promise<string> {
+  const respuesta = await request.post(
+    `${URL_API_SIMULADA}/v1/publico/colegio-podologos-jujuy/solicitudes-matriculacion`,
+    {
+      data: {
+        nombreCompleto: nombre,
+        email: "creada-en-test@ejemplo.invalid",
+        telefono: "+540000000077",
+        documentos: [{ tipo: "Título habilitante" }],
+      },
+      headers: {
+        "X-Tenant-Slug": "colegio-podologos-jujuy",
+        "Idempotency-Key": `test-${crypto.randomUUID()}`,
+      },
+    },
+  );
+  expect(respuesta.status()).toBe(201);
+  const cuerpo = await respuesta.json();
+  return cuerpo.id as string;
+}
 
 test.describe("solicitudes de matriculación internas", () => {
   test("secretaría ve la bandeja sin contacto en las filas", async ({ page, context }) => {
@@ -32,13 +58,23 @@ test.describe("solicitudes de matriculación internas", () => {
     await expect(page.getByText(/Título habilitante original y copia autenticada/)).toBeVisible();
   });
 
-  test("aprobar crea el legajo y la solicitud queda resuelta", async ({ page, context }) => {
+  test("aprobar crea el legajo y la solicitud queda resuelta", async ({
+    page,
+    context,
+    request,
+  }, testInfo) => {
+    const solicitudId = await crearSolicitudPropia(
+      request,
+      `Egresada Ficticia Aprobación ${testInfo.project.name}`,
+    );
     await ingresarComo(context, "secretaria");
-    await page.goto("/panel/solicitudes-matriculacion/a0000000-0000-4000-8000-000000000001");
+    await page.goto(`/panel/solicitudes-matriculacion/${solicitudId}`);
     await esperarCarga(page);
 
     // La matrícula va en el formulario y la aprobación confirma en diálogo (RN-3.15).
-    await page.getByLabel("Matrícula para el legajo").fill("MP-9001");
+    // La matrícula es única por proyecto: la simulada la exige sin duplicados.
+    const sufijo = { celular: "9101", tablet: "9102", escritorio: "9103" }[testInfo.project.name] ?? "9199";
+    await page.getByLabel("Matrícula para el legajo").fill(`MP-${sufijo}`);
     await page.getByRole("button", { name: "Aprobar e iniciar el legajo" }).click();
     await page.getByRole("button", { name: "Confirmar aprobación" }).click();
 
@@ -49,9 +85,15 @@ test.describe("solicitudes de matriculación internas", () => {
     });
   });
 
-  test("observar exige un motivo", async ({ page, context }) => {
+  test("observar exige un motivo", async ({ page, context, request }, testInfo) => {
+    // Una solicitud propia garantiza estado «nueva»: la sembrada puede quedar resuelta
+    // por la corrida de otro proyecto en paralelo.
+    const solicitudId = await crearSolicitudPropia(
+      request,
+      `Egresada Ficticia Observación ${testInfo.project.name}`,
+    );
     await ingresarComo(context, "secretaria");
-    await page.goto("/panel/solicitudes-matriculacion/a0000000-0000-4000-8000-000000000001");
+    await page.goto(`/panel/solicitudes-matriculacion/${solicitudId}`);
     await esperarCarga(page);
 
     // Observar sin motivo no envía: el error aparece junto al campo.

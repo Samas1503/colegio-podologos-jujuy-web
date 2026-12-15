@@ -107,6 +107,14 @@ test.describe("bloqueo de emisión por documentación incompleta", () => {
     await expect(page.getByText(/no se puede emitir|documentación incompleta/i)).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByRole("link", { name: /documentación/i }).first()).toBeVisible();
+    // H-1.24: cada tipo faltante enlaza a la documentación del legajo con su nombre.
+    const enlaceFaltante = page
+      .getByRole("link", { name: "DNI original y copia" })
+      .first();
+    await expect(enlaceFaltante).toBeVisible();
+    await expect(enlaceFaltante).toHaveAttribute(
+      "href",
+      `/panel/legajos/${idLegajo(3)}#documentacion`,
+    );
   });
 });

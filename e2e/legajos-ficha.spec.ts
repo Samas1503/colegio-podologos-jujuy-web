@@ -24,8 +24,9 @@ test.describe("ficha de legajo", () => {
     await expect(page.getByText("Fecha de ingreso")).toBeVisible();
     await expect(page.getByText("_origen")).toHaveCount(0);
     await expect(page.getByText("planilla-ficticia")).toHaveCount(0);
-    // RN-3.22: ninguna vista interna muestra especialidades antes de la etapa 9.
-    await expect(page.getByLabel("Especialidades")).toHaveCount(0);
+    // RN-3.22: ninguna vista interna muestra especialidades antes de la etapa 9,
+    // ni siquiera en la ficha completa del personal (ADR 0011).
+    await expect(page.getByText(/[Ee]specialidades/)).toHaveCount(0);
 
     // Documentación agrupada por tipo con la situación de cada fila en texto (RN-1.26).
     // (El aside también tiene una tarjeta «Documentación»: se mira la primera.)

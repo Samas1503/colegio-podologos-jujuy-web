@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { esperarCarga, ingresarComo, revisarAccesibilidad } from "../ayudantes";
+import { esperarCarga, ingresarComo, revisarAccesibilidad, URL_API_SIMULADA } from "../ayudantes";
 
 // Anexo de quejas y sugerencias: envío del profesional, bandeja de directivos y
 // ausencia pública total (T-3Q.03).
@@ -44,7 +44,27 @@ test.describe("quejas y sugerencias", () => {
     await expect(page.getByText(/Escriba al menos 10 caracteres/)).toBeVisible();
   });
 
-  test("presidencia ve la bandeja y responde una sugerencia", async ({ page, context }) => {
+  test("presidencia ve la bandeja y responde una sugerencia", async ({
+    page,
+    context,
+    request,
+  }, testInfo) => {
+    // Cada proyecto crea su propia sugerencia como profesional: las sembradas las
+    // resolvería el primer proyecto en correr y los demás quedarían sin qué responder.
+    const creacion = await request.post(`${URL_API_SIMULADA}/v1/sugerencias`, {
+      data: {
+        tipo: "sugerencia",
+        texto: `Sugerencia creada en la corrida de ${testInfo.project.name}: numerar los casilleros.`,
+      },
+      headers: {
+        Authorization: "Bearer simulado.profesional",
+        "X-Tenant-Slug": "colegio-podologos-jujuy",
+        "Content-Type": "application/json",
+      },
+    });
+    expect(creacion.status()).toBe(201);
+    const sugerencia = await creacion.json();
+
     await ingresarComo(context, "presidencia");
     await page.goto("/panel/sugerencias");
     await esperarCarga(page);
@@ -53,21 +73,23 @@ test.describe("quejas y sugerencias", () => {
       page.getByRole("heading", { level: 1, name: /quejas y sugerencias/i }),
     ).toBeVisible();
     await page
-      .getByRole("link", { name: /última circular llegó/i })
+      .getByRole("link", { name: new RegExp(`numerar los casilleros`, "i") })
       .first()
       .click();
 
-    await expect(page).toHaveURL(/\/panel\/sugerencias\//);
+    await expect(page).toHaveURL(new RegExp(`/panel/sugerencias/${sugerencia.id}`));
 
-    // Gestión: responder exige texto de 10 a 5000 y registra la respuesta.
+    // La máquina de estados (RN-3Q.4): una sugerencia nueva se toma en revisión antes
+    // de responder; la respuesta exige texto de 10 a 5000 y queda registrada.
+    await page.getByRole("button", { name: "Tomar en revisión" }).click();
+    await page.getByRole("button", { name: "Responder", exact: true }).click();
     const respuesta = page.getByLabel("Respuesta para el registro");
-    if (await respuesta.isVisible()) {
-      await respuesta.fill("Gracias por avisar: ya corregimos el envío de circulares.");
-      await page.getByRole("button", { name: /responder/i }).click();
-      await expect(page.getByText(/respondida|respuesta registrada/i)).toBeVisible({
-        timeout: 15_000,
-      });
-    }
+    await expect(respuesta).toBeVisible();
+    await respuesta.fill("Gracias por avisar: ya corregimos el envío de circulares.");
+    await page.getByRole("button", { name: "Guardar respuesta" }).click();
+    await expect(page.getByText(/respondida|respuesta registrada/i)).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test("secretaría no tiene la bandeja de sugerencias en el menú ni acceso", async ({
