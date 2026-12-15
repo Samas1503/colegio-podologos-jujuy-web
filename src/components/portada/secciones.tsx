@@ -32,9 +32,14 @@ export function ElColegio() {
             acento={1}
           />
           <p className="text-lg leading-relaxed text-muted-foreground">
-            El {SITIO.nombre} fue creado en el marco de la {SITIO.ley}. Lleva el registro y la
-            habilitación de los profesionales matriculados, publica el padrón público y organiza
-            actividades de formación continua.
+            El {SITIO.nombre} es el ente regulador provincial de la profesión. No es una escuela
+            ni una institución educativa: no dicta la carrera de podología ni otorga títulos de
+            grado.
+          </p>
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            Fue creado en el marco de la {SITIO.ley}. Lleva el registro y la habilitación de los
+            profesionales matriculados, publica el padrón público y organiza actividades de
+            formación continua.
           </p>
           <p className="text-lg leading-relaxed text-muted-foreground">
             Su credencial digital permite a cualquier persona confirmar, antes de atenderse, que el

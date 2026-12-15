@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  INTRODUCCION_VERIFICACION,
+  PASOS_VERIFICACION,
+  REFERENCIA_PADRON,
+  RENGLON_LEY,
+} from "@/lib/verificacion/aviso-publico";
 
 export const metadata: Metadata = {
   title: "Verificar una matrícula",
@@ -23,16 +29,12 @@ export default function Page() {
           teléfono si esa credencial corresponde a un profesional habilitado, sin instalar ninguna
           aplicación.
         </p>
-        <h2 className="text-xl font-bold">Cómo escanear el código QR</h2>
+        <h2 className="text-xl font-bold">Cómo verificar una credencial</h2>
+        <p>{INTRODUCCION_VERIFICACION}</p>
         <ol className="flex list-decimal flex-col gap-3 pl-6">
-          <li>Abra la cámara de su teléfono, como para sacar una foto.</li>
-          <li>
-            Apunte al código QR impreso en la credencial, sin sacar la foto, hasta que aparezca un
-            enlace en la pantalla.
-          </li>
-          <li>
-            Toque ese enlace: se abre la verificación del Colegio con el resultado al momento.
-          </li>
+          {PASOS_VERIFICACION.map((paso) => (
+            <li key={paso}>{paso}</li>
+          ))}
         </ol>
         <h2 className="text-xl font-bold">Qué muestra la verificación</h2>
         <p>
@@ -40,12 +42,15 @@ export default function Page() {
           habilitada o no habilitada y el nombre del Colegio. No muestra el legajo, la documentación
           ni ningún otro dato personal.
         </p>
+        <p className="text-base text-muted-foreground">{RENGLON_LEY}</p>
         <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
           <QrCode aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
           <p>
-            Si no tiene la credencial a mano, no hay problema: la verificación solo se hace
-            escaneando el código QR. Por ahora no se puede consultar escribiendo el número de
-            matrícula.
+            {REFERENCIA_PADRON}{" "}
+            <Link href="/padron" className="font-bold text-primary underline underline-offset-4">
+              Ir al padrón público
+            </Link>
+            .
           </p>
         </div>
       </div>

@@ -106,9 +106,14 @@ export function PiePublico() {
           </ul>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-base text-verde-100">
-            {SITIO.nombre} · {SITIO.ley} · {SITIO.ubicacion}
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="text-base text-verde-100">
+              {SITIO.nombre} · {SITIO.ley} · {SITIO.ubicacion}
+            </p>
+            <p className="text-base text-verde-100">
+              Ente regulador provincial de la profesión. No es una escuela.
+            </p>
+          </div>
           <SelectorTema variante="pie" />
         </div>
       </div>

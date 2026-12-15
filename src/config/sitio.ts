@@ -1,7 +1,11 @@
 export const SITIO = {
   nombre: "Colegio de Podólogos de la Provincia de Jujuy",
   nombreCorto: "Colegio de Podólogos de Jujuy",
-  ley: "Ley 5784/13",
+  /**
+   * Ley de creación del Colegio. 5784/18 quedó confirmada por el listado oficial del
+   * Colegio en la reunión del 2026-12-13; si PA-3.13 la corrige, se cambia solo acá.
+   */
+  ley: "Ley 5784/18",
   ubicacion: "San Salvador de Jujuy",
   /** Cargo que firma el dorso de la credencial (RN-1.5). */
   firmaCredencial: "Presidencia",

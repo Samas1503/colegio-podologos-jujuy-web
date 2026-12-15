@@ -9,6 +9,7 @@ import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ListaPadron } from "@/components/padron/lista-padron";
 import { EsqueletoPadron } from "@/components/padron/esqueleto-padron";
 import { Button } from "@/components/ui/button";
+import { AVISO_PADRON } from "@/lib/verificacion/aviso-publico";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -30,6 +31,15 @@ export default function Page(props: PageProps<"/padron">) {
         <p className="max-w-3xl text-lg text-muted-foreground">
           Listado público de podólogas y podólogos con matrícula habilitada en el Colegio. Solo se
           publican el nombre y la matrícula.
+        </p>
+        <p className="max-w-3xl rounded-lg border border-border bg-card px-4 py-3 text-base">
+          {AVISO_PADRON}{" "}
+          <Link
+            href="/verificar"
+            className="rounded-sm font-bold text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Verificar una credencial
+          </Link>
         </p>
       </div>
       <Suspense fallback={<EsqueletoPadron />}>
