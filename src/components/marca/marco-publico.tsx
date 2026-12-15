@@ -1,53 +1,22 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import {
-  enlacesPublicosPrincipales,
-  enlacesPublicosSecundarios,
-  enlaceIngreso,
-} from "@/config/navegacion";
+import { enlacesPublicosSecundarios } from "@/config/navegacion";
 import { SITIO } from "@/config/sitio";
-import { MenuMovil } from "@/components/marca/menu-mobile";
+import { NavPublica } from "@/components/marca/nav-publica";
 import { ImagenLogo } from "@/components/marca/imagen-logo";
 import { SelectorTema } from "@/components/tema/selector-tema";
 
 export function EncabezadoPublico() {
   return (
-    <header className="superficie-oscura bg-marca-oscura text-white">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <Link href="/" className="flex items-center gap-3 self-start">
-            <ImagenLogo archivo="insignia" prioridad className="size-12 shrink-0 md:size-14" />
-            <span className="flex flex-col">
-              <span className="text-lg leading-tight font-bold md:text-xl">{SITIO.nombre}</span>
-              <span className="text-base font-semibold tracking-wide text-oro">{SITIO.ley}</span>
-            </span>
-          </Link>
-          <nav aria-label="Navegación principal" className="hidden md:block">
-            <ul className="flex flex-wrap items-center gap-1">
-              {enlacesPublicosPrincipales.map((enlace) => (
-                <li key={enlace.href}>
-                  <Link
-                    href={enlace.href}
-                    className="flex min-h-12 items-center rounded-full px-4 text-lg font-semibold transition-colors hover:bg-white/10"
-                  >
-                    {enlace.etiqueta}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href={enlaceIngreso.href}
-                  className="ml-2 flex min-h-12 items-center rounded-full bg-oro px-5 text-lg font-bold text-verde-950 transition-transform hover:-translate-y-0.5"
-                >
-                  {enlaceIngreso.etiqueta}
-                </Link>
-              </li>
-            </ul>
-          </nav>
-          <MenuMovil enlaces={enlacesPublicosPrincipales} enlaceIngreso={enlaceIngreso} />
-        </div>
+    <header className="px-3 pt-3 md:px-5 md:pt-4">
+      {/*
+       * Barra flotante clara, espejo del pie oscuro: la misma navegación de la
+       * portada sobre una píldora de vidrio con margen, en vez de la banda
+       * oscura al ras.
+       */}
+      <div className="flex items-center rounded-full border border-border/70 bg-card/90 py-2 pr-2 pl-4 shadow-lg shadow-verde-950/10 backdrop-blur-md md:py-2.5 md:pr-2.5 md:pl-5">
+        <NavPublica />
       </div>
-      <div className="h-1 bg-oro" aria-hidden="true" />
     </header>
   );
 }
