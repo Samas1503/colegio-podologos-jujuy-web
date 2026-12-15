@@ -23,7 +23,7 @@ function BotonIngresar() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="lg" className="w-full" disabled={pending}>
-      {pending ? "Ingresando…" : "Ingresar"}
+      {pending ? "Ingresando…" : "Entrar con usuario de prueba"}
     </Button>
   );
 }

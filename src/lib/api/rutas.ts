@@ -7,6 +7,9 @@ const id = (valor: string) => encodeURIComponent(valor);
 
 export const rutasApi = {
   sesion: "/v1/auth/me",
+  ingreso: "/v1/auth/ingreso",
+  cambiarContrasena: "/v1/auth/cambiar-contrasena",
+  mantenerContrasenaInicial: "/v1/auth/mantener-contrasena-inicial",
   tenantActual: "/v1/tenants/actual",
   profesionales: "/v1/profesionales",
   profesional: (profesionalId: string) => `/v1/profesionales/${id(profesionalId)}`,

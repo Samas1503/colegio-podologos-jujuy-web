@@ -34,6 +34,18 @@ export type Sesion = {
   profesionalId: Uuid | null;
   /** Permisos del backend: strings del contrato anterior u objetos `{codigo, alcance}` del runtime. */
   permisos?: (string | { codigo?: unknown; alcance?: unknown })[];
+  /**
+   * true si la pantalla de primer ingreso (mantener o cambiar la contraseña inicial)
+   * todavía no se resolvió. Ausente en el contrato anterior: se trata como false.
+   */
+  debeOfrecerCambio?: boolean;
+};
+
+/** Respuesta de `POST /v1/auth/ingreso` (identificador + contraseña propia). */
+export type SesionIngreso = {
+  accessToken: string;
+  expiraEn: FechaHora;
+  debeOfrecerCambio: boolean;
 };
 
 export const ESTADOS_HABILITACION = ["habilitado", "no_habilitado", "pendiente"] as const;

@@ -74,6 +74,10 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
   const s = cliente.solicitar;
   return {
     getMe: () => s<Sesion>(rutasApi.sesion),
+    cambiarContrasena: (cuerpo: { contrasenaActual: string; contrasenaNueva: string }) =>
+      s<void>(rutasApi.cambiarContrasena, { method: "POST", cuerpo }),
+    mantenerContrasenaInicial: () =>
+      s<void>(rutasApi.mantenerContrasenaInicial, { method: "POST" }),
 
     listProfesionales: (filtros: FiltrosProfesionales = {}) =>
       s<Pagina<Profesional>>(conConsulta(rutasApi.profesionales, filtros)),

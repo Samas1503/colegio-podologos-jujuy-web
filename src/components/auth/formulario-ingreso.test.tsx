@@ -52,7 +52,9 @@ describe("formulario de ingreso (modo desarrollo)", () => {
   it("tiene el botón Ingresar y el volver oculto", () => {
     const { container } = render(<FormularioIngreso volver="/panel/legajos" />);
 
-    expect(screen.getByRole("button", { name: "Ingresar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Entrar con usuario de prueba" }),
+    ).toBeInTheDocument();
     const volver = container.querySelector<HTMLInputElement>('input[name="volver"]');
     expect(volver?.type).toBe("hidden");
     expect(volver?.value).toBe("/panel/legajos");

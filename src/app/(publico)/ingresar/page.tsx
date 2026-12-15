@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CircleCheck, Info } from "lucide-react";
 import { entornoServidor } from "@/config/entorno-servidor";
 import { FormularioIngreso } from "@/components/auth/formulario-ingreso";
+import { FormularioIngresoContrasena } from "@/components/auth/formulario-ingreso-contrasena";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { Skeleton } from "@/components/ui/skeleton";
 import { obtenerSesion } from "@/lib/auth/sesion";
@@ -67,8 +68,15 @@ async function ContenidoIngreso({
         </p>
       ) : null}
 
+      <FormularioIngresoContrasena volver={volver} />
+
       {esDev ? (
         <>
+          <div aria-hidden="true" className="flex items-center gap-4">
+            <div className="h-px flex-1 bg-border" />
+            <span className="text-base text-muted-foreground">o</span>
+            <div className="h-px flex-1 bg-border" />
+          </div>
           <p
             role="note"
             className="flex items-start gap-3 rounded-xl border border-advertencia bg-advertencia-fondo px-4 py-3 text-advertencia"
@@ -80,11 +88,7 @@ async function ContenidoIngreso({
           </p>
           <FormularioIngreso volver={volver} pedirClave={entorno.esProduccion} />
         </>
-      ) : (
-        <p className="rounded-xl border bg-card px-4 py-3">
-          El ingreso con correo y contraseña todavía no está disponible.
-        </p>
-      )}
+      ) : null}
     </div>
   );
 }
