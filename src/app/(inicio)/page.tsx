@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/portada/hero";
+import { HeroInmersivo } from "@/components/portada/hero-inmersivo";
 import { BannerCta } from "@/components/portada/banner-cta";
 import { PreguntasFrecuentes } from "@/components/portada/preguntas-frecuentes";
 import { ProximasCapacitaciones } from "@/components/portada/proximas-capacitaciones";
@@ -45,14 +45,18 @@ export default function Page() {
           __html: JSON.stringify(datosEstructurados()).replace(/</g, "\\u003c"),
         }}
       />
-      <Hero />
-      <ElColegio />
-      <Funciones />
-      <PasosVerificacion />
-      <BannerCta />
-      <ProximasCapacitaciones />
-      <PreguntasFrecuentes />
-      <AccesosRapidos />
+      <HeroInmersivo />
+      {/* Las secciones siguen dentro del contenedor estándar del sitio; el hero
+          ocupa casi todo el ancho como en la referencia. */}
+      <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-8">
+        <ElColegio />
+        <Funciones />
+        <PasosVerificacion />
+        <BannerCta />
+        <ProximasCapacitaciones />
+        <PreguntasFrecuentes />
+        <AccesosRapidos />
+      </div>
     </>
   );
 }
