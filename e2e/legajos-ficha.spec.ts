@@ -22,14 +22,12 @@ test.describe("ficha de legajo", () => {
 
     // Datos de planilla humanizados; las claves internas no se muestran.
     await expect(page.getByText("Fecha de ingreso")).toBeVisible();
-    await expect(page.getByText("Especialidades")).toBeVisible();
-    await expect(
-      page.getByLabel("Especialidades").getByText("Pie diabético", { exact: true }),
-    ).toBeVisible();
     await expect(page.getByText("_origen")).toHaveCount(0);
     await expect(page.getByText("planilla-ficticia")).toHaveCount(0);
+    // RN-3.22: ninguna vista interna muestra especialidades antes de la etapa 9.
+    await expect(page.getByLabel("Especialidades")).toHaveCount(0);
 
-    // Documentación agrupada por año, con la pieza y su estado en texto.
+    // Documentación agrupada por tipo con la situación de cada fila en texto (RN-1.26).
     // (El aside también tiene una tarjeta «Documentación»: se mira la primera.)
     await expect(
       page.getByRole("heading", { level: 2, name: "Documentación" }).first(),

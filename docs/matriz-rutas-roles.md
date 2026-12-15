@@ -39,6 +39,7 @@ Todo el mundo entra, con o sin sesión.
 | `/autoridades`        | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
 | `/legislacion`        | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
 | `/ingresar`           | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
+| `/matricularme`       | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
 | `/profesionales/<id>` | Sí         | Sí          | Sí         | Sí        | Sí                 | Sí          | Sí                     | Sí       |
 
 ## Panel del Colegio
@@ -52,17 +53,19 @@ vuelve a validar su permiso específico.
 | `/panel/legajos`                     | roles lectura legajos  | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
 | `/panel/legajos/<id>`                | `profesionales.leer`   | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
 | `/panel/legajos/<id>/credencial`     | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
-| `/panel/legajos?vista=documentacion` | `documentos.leer`      | Ingreso    | Sí          | Sí         | Sí          | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/legajos?vista=documentacion` | `panel.leer`           | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
 | `/panel/credenciales`                | roles gestión legajos  | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
 | `/panel/sitio-publico`               | `contenidos.gestionar` | Ingreso    | Sí          | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
 | `/panel/usuarios`                    | `usuarios.validar`     | Ingreso    | Sin permiso | Sí         | Sin permiso | Sí                 | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/solicitudes-matriculacion`   | `solicitudes_matriculacion.leer` | Ingreso | Sí     | Sí         | Sin permiso | Sin permiso        | Sin permiso | Sin permiso            | Sin permiso |
+| `/panel/sugerencias`                 | `sugerencias.leer`     | Ingreso    | Sí          | Sin permiso | Sin permiso | Sin permiso   | Sin permiso | Sin permiso            | Sin permiso |
 
 Las direcciones viejas siguen funcionando como redirección permanente y después aplican la
 guardia de la ruta de destino (la tabla muestra la misma columna para cada una):
 
 | Dirección vieja        | Destino                               | Guardia que queda aplicada |
 | ---------------------- | ------------------------------------- | -------------------------- |
-| `/panel/documentacion` | `/panel/legajos?vista=documentacion`  | `documentos.leer`          |
+| `/panel/documentacion` | `/panel/legajos?vista=documentacion`  | `panel.leer`               |
 | `/panel/archivos`      | `/panel/legajos`                      | `profesionales.leer`       |
 | `/panel/cursos`        | `/panel/sitio-publico?tipo=curso`     | `contenidos.gestionar`     |
 | `/panel/cursos/nuevo`  | `/panel/sitio-publico/nuevo`          | `contenidos.gestionar`     |
@@ -82,6 +85,9 @@ Notas:
   (`?vista=documentacion`) y los archivos sueltos como sección de cada ficha
   (`/panel/legajos/<id>#archivos`). «Sitio público» unifica lo que era «Cursos y eventos» y
   «Portal» con pestañas por `?tipo=` (`curso`, `evento`, `autoridad`, `legislacion`).
+- Desde la reunión 2026-12-13 la bandeja de documentación es parte del panel operativo y exige
+  `panel.leer` (presidencia y secretaría en el fallback): tesorería la recupera solo si PA-1.15
+  se cierra a favor. `/panel/sugerencias` es hoy solo de presidencia (PA-3.15 abierta).
 
 ## Espacio del profesional
 
@@ -92,6 +98,8 @@ Zona exclusiva del rol `profesional`.
 | `/profesional`               | roles de zona        | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
 | `/profesional/mi-legajo`     | `legajo_propio.leer` | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
 | `/profesional/mi-credencial` | roles de zona        | Ingreso    | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/mi-documentacion` | `documentos.presentar` | Ingreso | Sin permiso | Sin permiso | Sin permiso | Sin permiso        | Sí          | Sí                     | Sin permiso |
+| `/profesional/sugerencias`   | `sugerencias.registrar` | Ingreso | Sin permiso | Sin permiso | Sin permiso | Sin permiso         | Sí          | Sí                     | Sin permiso |
 
 Notas:
 

@@ -29,10 +29,10 @@ test.describe("perfil público del profesional", () => {
     await expect(marcas.first()).toBeVisible();
     expect(await marcas.count()).toBe(2);
 
-    // Especialidades del perfil público.
-    await expect(
-      page.getByLabel("Especialidades").getByText("Pie diabético", { exact: true }),
-    ).toBeVisible();
+    // La especialización validada aparece como ítem de formación; la sección
+    // «Especialidades» ya no existe en ninguna superficie (RN-3.22, ADR 0011).
+    await expect(page.getByText("Especialización en pie diabético")).toBeVisible();
+    await expect(page.getByLabel("Especialidades")).toHaveCount(0);
   });
 
   test("el HTML no expone datos personales aunque el legajo interno los tenga", async ({
