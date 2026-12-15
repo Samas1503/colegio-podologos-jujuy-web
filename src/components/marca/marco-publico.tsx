@@ -8,7 +8,7 @@ import { SelectorTema } from "@/components/tema/selector-tema";
 
 export function EncabezadoPublico() {
   return (
-    <header className="px-3 pt-3 md:px-5 md:pt-4">
+    <header className="relative z-40 px-3 pt-3 md:px-5 md:pt-4">
       {/*
        * Barra flotante clara, espejo del pie oscuro: la misma navegación de la
        * portada sobre una píldora de vidrio con margen, en vez de la banda
