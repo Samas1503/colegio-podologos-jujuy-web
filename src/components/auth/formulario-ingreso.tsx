@@ -71,7 +71,7 @@ export function FormularioIngreso({
               key={clave}
               className={cn(
                 "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 text-lg",
-                "has-checked:border-primary has-checked:bg-verde-50 has-checked:font-bold",
+                "has-checked:border-primary has-checked:bg-primary/10 has-checked:font-bold",
                 "has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
               )}
             >

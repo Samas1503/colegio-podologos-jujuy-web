@@ -24,14 +24,19 @@ type SearchParams = PageProps<"/padron">["searchParams"];
 
 export default function Page(props: PageProps<"/padron">) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">Profesionales habilitados</h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
+    <div className="tarjeta-flotante flex flex-col gap-6 p-5 md:p-8">
+      <header className="flex max-w-3xl flex-col gap-3">
+        <p className="text-sm font-bold tracking-[0.22em] text-acento-1-texto uppercase">
+          Padrón público
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
+          Profesionales habilitados
+        </h1>
+        <p className="text-lg text-muted-foreground">
           Listado público de podólogas y podólogos con matrícula habilitada en el Colegio. Solo se
           publican el nombre y la matrícula.
         </p>
-      </div>
+      </header>
       <Suspense fallback={<EsqueletoPadron />}>
         <ZonaPadron searchParams={props.searchParams} />
       </Suspense>
@@ -70,7 +75,7 @@ function FormularioBusqueda({
     <form
       action="/padron"
       method="get"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 md:flex-row md:items-end"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 md:flex-row md:items-end"
     >
       <div className="flex flex-1 flex-col gap-2">
         <Label htmlFor="busqueda-padron">Buscar por nombre o matrícula</Label>

@@ -27,7 +27,7 @@ export function FiltrosCapacitaciones({
     <form
       method="GET"
       action={accion}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6"
     >
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-base font-semibold">Filtros</legend>
@@ -62,7 +62,7 @@ export function FiltrosCapacitaciones({
       </fieldset>
       <Button
         type="submit"
-        className="h-12 bg-primary px-5 text-lg text-primary-foreground hover:bg-verde-700"
+        className="h-12 bg-primary px-5 text-lg text-primary-foreground hover:bg-primary/90"
       >
         Aplicar filtros
       </Button>

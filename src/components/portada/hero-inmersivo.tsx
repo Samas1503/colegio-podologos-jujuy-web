@@ -20,7 +20,11 @@ import { SITIO } from "@/config/sitio";
 function NavHero() {
   return (
     <div className="relative z-20 flex items-center justify-between gap-4">
-      <Link href="/" className="flex items-center gap-3 self-start" aria-label="Colegio de Podólogos Ley 5784/13">
+      <Link
+        href="/"
+        className="flex items-center gap-3 self-start"
+        aria-label="Colegio de Podólogos Ley 5784/13"
+      >
         <ImagenLogo archivo="insignia" prioridad className="size-11 shrink-0 md:size-13" />
         <span className="hidden flex-col sm:flex">
           <span className="text-base leading-tight font-bold md:text-lg">Colegio de Podólogos</span>{" "}
@@ -120,7 +124,7 @@ export function HeroInmersivo() {
                 </Button>
               </div>
               <div className="mt-1 flex items-center gap-4 md:mt-2">
-                <span className="flex size-13 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
+                <span className="flex size-13 items-center justify-center rounded-2xl bg-acento-1 text-acento-1-contraste shadow-md">
                   <BadgeCheck className="size-7" aria-hidden="true" />
                 </span>
                 <div>
@@ -155,7 +159,7 @@ export function HeroInmersivo() {
 
           <div className="flex items-center justify-between gap-4">
             <span className="hidden items-center gap-2 text-base font-semibold text-muted-foreground sm:flex">
-              <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
+              <ShieldCheck className="size-5 text-acento-1-texto" aria-hidden="true" />
               Organismo regulador · {SITIO.ubicacion}
             </span>
             <p className="ml-auto flex items-center gap-2 text-base font-semibold text-muted-foreground">

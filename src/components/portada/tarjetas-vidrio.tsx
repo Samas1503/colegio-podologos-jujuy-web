@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, UserCheck } from "lucide-react";
-import { contarActividades, contarHabilitados, formatearCifra } from "@/lib/api/contadores-publicos";
+import {
+  contarActividades,
+  contarHabilitados,
+  formatearCifra,
+} from "@/lib/api/contadores-publicos";
 import { cn } from "@/lib/utils";
 
 const CLASE_VIDRIO =

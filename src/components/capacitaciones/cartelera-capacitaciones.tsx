@@ -157,7 +157,7 @@ function TarjetaCartelera({
         aria-pressed={seleccionada}
         onClick={onElegir}
         className={cn(
-          "group flex h-full w-full overflow-hidden rounded-xl border border-border bg-card text-left shadow-sm outline-none transition-shadow",
+          "group flex h-full w-full overflow-hidden rounded-2xl border border-border bg-card text-left shadow-sm outline-none transition-shadow",
           "focus-visible:ring-3 focus-visible:ring-ring/50",
           destacada ? "flex-col lg:flex-row" : "flex-col",
           BORDE_HOVER[acento],
@@ -224,12 +224,12 @@ function PanelDetalle({
       aria-label="Resumen de la actividad elegida"
       className="hidden w-80 shrink-0 lg:block xl:w-96"
     >
-      <div className="sticky top-6 rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="sticky top-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
         {contenido ? (
           <div aria-live="polite" className="flex flex-col gap-3">
             <PortadaCapacitacion
               contenido={contenido}
-              className="h-44 w-full rounded-lg border border-border"
+              className="h-44 w-full rounded-xl border border-border"
             />
             <div className="flex flex-wrap items-center gap-2">
               <InsigniaEstado estado={estadoDe(contenido, ahora)} />
@@ -359,7 +359,7 @@ export function CarteleraCapacitaciones({
             onChange={(evento) => setConsulta(evento.target.value)}
             aria-describedby="ayuda-buscar"
             placeholder={seccion === "cursos" ? "Nombre del curso" : "Nombre del evento"}
-            className="h-14 w-full rounded-xl border border-input bg-card pl-12 pr-14 text-lg outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-14 w-full rounded-2xl border border-input bg-card pl-12 pr-14 text-lg outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           {consulta ? (
             <button
@@ -441,7 +441,7 @@ export function CarteleraCapacitaciones({
           ) : null}
 
           {sinResultados ? (
-            <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-input bg-card p-6">
+            <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-input bg-card p-6">
               <p className="text-lg font-bold">No hay actividades que coincidan.</p>
               <p className="text-base text-muted-foreground">
                 {filtroEstado === "terminada" && conteos.terminada === 0
