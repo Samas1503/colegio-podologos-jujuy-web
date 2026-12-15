@@ -16,7 +16,19 @@ import {
 import {
   emitirCredencial,
   revocarCredencial,
+  type FaltanteEmision,
 } from "@/app/(panel)/panel/legajos/[profesionalId]/credencial/acciones";
+
+/** Situación del faltante en texto visible, del catálogo de situaciones del circuito. */
+function textoSituacionVisible(situacion: string): string {
+  const textos: Record<string, string> = {
+    sin_presentar: "Sin presentar",
+    en_revision: "En revisión",
+    observado: "Observado",
+    rechazado: "Rechazado",
+  };
+  return textos[situacion] ?? situacion;
+}
 
 /**
  * Emisión y revocación de la credencial con confirmación. La clave de idempotencia se genera
@@ -33,6 +45,7 @@ export function AccionesCredencial({
   const [pendiente, iniciar] = useTransition();
   const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [faltantes, setFaltantes] = useState<FaltanteEmision[]>([]);
   const [abiertoEmitir, setAbiertoEmitir] = useState(false);
   const [abiertoRevocar, setAbiertoRevocar] = useState(false);
   const claveReintento = useRef<string | null>(null);
@@ -45,12 +58,14 @@ export function AccionesCredencial({
       if (resultado.ok) {
         claveReintento.current = null;
         setError(null);
+        setFaltantes([]);
         setAviso("Credencial emitida.");
       } else {
         // Se conserva la clave: un reintento usa la misma y el backend no duplica.
         claveReintento.current = clave;
         setAviso(null);
         setError(resultado.mensaje);
+        setFaltantes(resultado.faltantes ?? []);
       }
     });
   }
@@ -80,7 +95,29 @@ export function AccionesCredencial({
           className="flex items-start gap-2 rounded-lg border border-error bg-error-fondo p-4 text-error"
         >
           <CircleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
-          <p className="text-lg text-foreground">{error}</p>
+          <div className="flex flex-col gap-2">
+            <p className="text-lg text-foreground">{error}</p>
+            {faltantes.length > 0 ? (
+              <ul className="flex flex-col gap-1.5">
+                {faltantes.map((faltante) => (
+                  <li key={faltante.codigo}>
+                    <a
+                      href={`/panel/legajos/${profesionalId}#documentacion`}
+                      className="font-bold text-foreground underline underline-offset-4"
+                    >
+                      {faltante.nombre}
+                    </a>
+                    {faltante.situacion ? (
+                      <span className="text-foreground">
+                        {" "}
+                        — {textoSituacionVisible(faltante.situacion)}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </div>
       ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -100,6 +137,9 @@ export function AccionesCredencial({
                 Se emite una credencial nueva. Si había una vigente, deja de verificar y el QR
                 impreso anterior queda inválido.
               </AlertDialogDescription>
+              <p className="rounded-lg border border-advertencia/40 bg-advertencia-fondo px-3 py-2 text-base text-advertencia">
+                Esta credencial es de prueba hasta que el Colegio tenga su dominio propio.
+              </p>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={pendiente}>Cancelar</AlertDialogCancel>

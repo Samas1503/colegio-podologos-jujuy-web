@@ -5,6 +5,7 @@ import { Printer } from "lucide-react";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { habilitadosConCredencial } from "@/lib/credencial/habilitados";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
+import { AvisoCredencialPrueba } from "@/components/credencial/aviso-credencial-prueba";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ async function ContenidoCredenciales() {
 
   return (
     <div className="flex flex-col gap-6">
+      <AvisoCredencialPrueba />
       <h1 className="font-heading text-3xl font-bold text-balance">Credenciales</h1>
       <ResumenCredenciales filas={filas} />
       {filas.length === 0 ? (

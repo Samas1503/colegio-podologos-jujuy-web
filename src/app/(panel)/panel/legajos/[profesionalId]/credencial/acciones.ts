@@ -2,11 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { apiServidor } from "@/lib/api/servidor";
-import { mensajeDeError } from "@/lib/api/errores";
+import { esErrorApi, mensajeDeError, ErrorApi } from "@/lib/api/errores";
+import { situacionDeTipo, ERRORES_CIRCUITO } from "@/lib/documentacion/circuito";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { MENSAJE_SIN_PERMISO } from "@/components/estados/estado-sin-permiso";
 
-type ResultadoAccion = { ok: true } | { ok: false; mensaje: string };
+export type FaltanteEmision = { codigo: string; nombre: string; situacion: string | null };
+
+type ResultadoAccion =
+  | { ok: true }
+  | { ok: false; mensaje: string; faltantes?: FaltanteEmision[] };
 
 function revalidar(profesionalId: string) {
   revalidatePath(`/panel/legajos/${profesionalId}/credencial`);
@@ -27,6 +32,16 @@ export async function emitirCredencial(
   try {
     await apiServidor().issueCredencial(profesionalId, claveIdempotencia);
   } catch (error) {
+    // RN-1.18: el 409 trae los tipos obligatorios sin aprobar; la situación de cada uno
+    // («Sin presentar», «En revisión», «Observado») se deriva de la documentación del legajo.
+    if (esErrorApi(error) && error.codigo === "DOCUMENTACION_INCOMPLETA") {
+      const faltantes = await faltantesConSituacion(profesionalId, error);
+      return {
+        ok: false,
+        mensaje: mensajeDeError(error, ERRORES_CIRCUITO.emisionBloqueada),
+        faltantes,
+      };
+    }
     return {
       ok: false,
       mensaje: mensajeDeError(error, "No pudimos emitir la credencial. Intente de nuevo."),
@@ -34,6 +49,25 @@ export async function emitirCredencial(
   }
   revalidar(profesionalId);
   return { ok: true };
+}
+
+/** Enriquece la extensión del 409 con la situación derivada de las filas del legajo. */
+async function faltantesConSituacion(
+  profesionalId: string,
+  error: ErrorApi,
+): Promise<FaltanteEmision[]> {
+  const lista = error.problema?.documentosFaltantes ?? [];
+  try {
+    const { datos: documentos } = await apiServidor().listDocumentos({ profesionalId, limite: 100 });
+    const { datos: tipos } = await apiServidor().listTiposDocumento({ limite: 100 });
+    return lista.map((faltante) => {
+      const tipo = tipos.find((t) => t.codigo === faltante.codigo);
+      const situacion = tipo ? situacionDeTipo(documentos, tipo.id) : null;
+      return { ...faltante, situacion: situacion ?? null };
+    });
+  } catch {
+    return lista.map((faltante) => ({ ...faltante, situacion: null }));
+  }
 }
 
 /** Revoca la credencial vigente: el QR impreso deja de verificar. No se puede deshacer. */

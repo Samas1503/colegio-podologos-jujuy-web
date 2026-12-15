@@ -119,6 +119,7 @@ async function ContenidoFicha({
   const puedeSubirArchivos = tienePermiso(sesion, "archivos.subir");
   const puedeVerArchivos = tienePermiso(sesion, "archivos.leer");
   const puedeVerDocumentos = tienePermiso(sesion, "documentos.leer");
+  const puedeRevisarDocumentos = tienePermiso(sesion, "documentos.revisar");
   // Los datos personales se muestran solo si el rol tiene el permiso Y la API los devolvió.
   // Para tesorería (o si el backend no los manda) el bloque no se renderiza.
   const verDatosPersonales =
@@ -155,6 +156,7 @@ async function ContenidoFicha({
       puedeSubirArchivos={puedeSubirArchivos}
       puedeVerArchivos={puedeVerArchivos}
       puedeVerDocumentos={puedeVerDocumentos}
+      puedeRevisarDocumentos={puedeRevisarDocumentos}
       aviso={aviso}
       verDatosPersonales={verDatosPersonales}
       verPlanilla={verPlanilla}
@@ -185,6 +187,7 @@ function Ficha({
   puedeSubirArchivos,
   puedeVerArchivos,
   puedeVerDocumentos,
+  puedeRevisarDocumentos = false,
   aviso,
   verDatosPersonales,
   verPlanilla,
@@ -202,6 +205,7 @@ function Ficha({
   puedeSubirArchivos: boolean;
   puedeVerArchivos: boolean;
   puedeVerDocumentos: boolean;
+  puedeRevisarDocumentos?: boolean;
   aviso: string | null;
   verDatosPersonales: boolean;
   verPlanilla: boolean;
@@ -384,7 +388,12 @@ function Ficha({
                 descripcion="Todavía no hay documentación registrada para este legajo."
               />
             ) : (
-              <DocumentacionLegajo resumen={profesional.documentacion} documentos={documentos} />
+              <DocumentacionLegajo
+                profesionalId={profesional.id}
+                resumen={profesional.documentacion}
+                documentos={documentos}
+                puedeRevisar={puedeRevisarDocumentos}
+              />
             )}
             {puedeVerDocumentos ? (
               <p>
