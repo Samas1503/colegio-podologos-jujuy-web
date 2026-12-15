@@ -363,6 +363,29 @@
   animation: flotar 5.5s ease-in-out infinite;
 }
 
+/**
+ * Tarjeta flotante clara, la firma del rediseño de la portada: radio muy generoso,
+ * fondo blanco apenas translúcido y sombra amplia teñida de verde. Se usa en las
+ * páginas públicas como contenedor principal y en el panel para las tarjetas hero.
+ */
+@utility tarjeta-flotante {
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: var(--radius-3xl);
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 24px 60px -18px rgb(6 64 42 / 0.14);
+}
+
+/**
+ * Halo decorativo de acento del tema: mancha radial desenfocada que flota detrás
+ * de un contenido, como en el hero de la portada. Posicionar con clases de utilidad
+ * (absolute, size-*, top/right...) dentro de un contenedor relative overflow-hidden.
+ */
+@utility halo-acento {
+  border-radius: 9999px;
+  filter: blur(64px);
+  pointer-events: none;
+}
+
 @utility tarjeta-vidrio {
   border: 1px solid rgb(255 255 255 / 0.58);
   background: rgb(255 255 255 / 0.76);
