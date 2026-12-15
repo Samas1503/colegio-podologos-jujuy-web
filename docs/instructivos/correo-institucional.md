@@ -4,10 +4,10 @@
 
 ## ¿Qué es tu correo institucional?
 
-Es una dirección profesional con el dominio del Colegio, por ejemplo:
+Es una dirección profesional con el dominio del Colegio, formada por tu nombre de usuario del sistema:
 
 ```
-nombre.apellido@colegiopodologosjujuy.com
+tu-usuario@colegiopodologosjujuy.com
 ```
 
 **No es una casilla nueva que tengas que revisar.** Todo lo que te escriban a esa dirección llega a tu correo personal de siempre. Y cuando vos respondés, podés hacerlo _como_ la dirección institucional, así quien te escribe ve el correo del Colegio y no el tuyo personal.
@@ -36,7 +36,7 @@ Cuando secretaría dé de alta tu dirección, **te llega un correo de Cloudflare
 
 Los correos institucionales llegan mezclados con los de tu casilla personal. Si querés distinguirlos, podés crear una etiqueta automática en Gmail (opcional):
 
-1. En Gmail, arriba en el buscador, escribí: `para:tu.nombre@colegiopodologosjujuy.com` (con tu dirección real).
+1. En Gmail, arriba en el buscador, escribí: `para:tu-usuario@colegiopodologosjujuy.com` (con tu dirección real).
 2. Click en el ícono de filtros (los sliders) → **Crear filtro**.
 3. Marcá **Aplicar la etiqueta** → creá una etiqueta nueva llamada `Colegio`.
 4. **Crear filtro**. Desde ahora todo lo institucional llega etiquetado.
@@ -112,7 +112,7 @@ La dirección institucional es del Colegio: si te das de baja, la dirección se 
 
 1. Entrar a `dash.cloudflare.com` → `colegiopodologosjujuy.com` → **Email** → **Email Routing** → **Custom addresses** → **Create address**.
 2. Completar:
-   - **Custom address:** la dirección institucional (formato acordado `nombre.apellido`, sin acentos ni ñ; si hay homónimos, agregar inicial del segundo nombre o consultar antes de inventar).
+   - **Custom address:** la dirección institucional, que es el nombre de usuario del profesional en el sistema (minúsculas, sin acentos ni ñ; es único por definición, no hay homónimos).
    - **Destination:** el correo personal del profesional.
 3. Avisarle al profesional que le va a llegar el correo de verificación y que **tiene que confirmarlo** (paso 1 de este instructivo).
 4. Verificación de funcionamiento: mandar un correo de prueba a la dirección institucional y confirmar con el profesional que llegó.
