@@ -2,6 +2,7 @@
 // con datos ficticios. Solo para tests: la app en desarrollo lee el backend real.
 import { createServer } from "node:http";
 import {
+  ACCESO_FICTICIO,
   ID_PROFESIONAL_CON_ERROR,
   Q_CON_ERROR,
   TENANT,
@@ -17,6 +18,14 @@ const ROLES_LECTURA = ["presidencia", "secretaria", "tesoreria"];
 const ROLES_GESTION = ["presidencia", "secretaria"];
 
 let estado = crearEstado();
+// Estado de acceso por contraseña, FUERA del reset global: los proyectos corren en
+// paralelo y cada uno muta solo su clave; el beforeEach del spec lo resetea por clave.
+const accesoContrasena = Object.fromEntries(
+  Object.entries(ACCESO_FICTICIO).map(([clave, acceso]) => [
+    clave,
+    { contrasena: acceso.contrasenaInicial, debeOfrecerCambio: true },
+  ]),
+);
 
 function enviar(res, status, cuerpo, extra = {}) {
   const headers = { "Cache-Control": "no-store", ...extra };
@@ -114,7 +123,34 @@ function sesionDe(req) {
   const m = /^Bearer simulado\.([a-z-]+)$/.exec(auth);
   if (!m || !USUARIOS[m[1]]) return null;
   const u = USUARIOS[m[1]];
-  return { userId: u.userId, tenant: TENANT, roles: u.roles, profesionalId: u.profesionalId };
+  return {
+    userId: u.userId,
+    tenant: TENANT,
+    roles: u.roles,
+    profesionalId: u.profesionalId,
+    debeOfrecerCambio: accesoContrasena?.[m[1]]?.debeOfrecerCambio ?? false,
+  };
+}
+
+/** Clave de usuario con contraseña según el identificador (username, DNI o correo). */
+function clavePorIdentificador(identificador) {
+  const normal = String(identificador ?? "")
+    .trim()
+    .toLowerCase();
+  for (const [clave, acceso] of Object.entries(ACCESO_FICTICIO)) {
+    const esDni = /^\d+$/.test(normal) && normal === acceso.dni;
+    const esCorreo = normal.includes("@") && normal === acceso.correo.toLowerCase();
+    const esUsername = normal === acceso.username;
+    if (esDni || esCorreo || esUsername) return clave;
+  }
+  return null;
+}
+
+/** Misma regla del backend: 8+, letra, dígito y especial del set seguro, distinta del DNI. */
+function claveDeToken(req) {
+  const auth = req.headers.authorization ?? "";
+  const m = /^Bearer simulado\.([a-z-]+)$/.exec(auth);
+  return m && accesoContrasena?.[m[1]] ? m[1] : null;
 }
 
 const codificar = (n) => Buffer.from(JSON.stringify({ n })).toString("base64url");
@@ -424,6 +460,18 @@ async function atender(req, res) {
   const metodo = req.method;
 
   if (ruta === "/salud") return enviar(res, 200, { ok: true });
+  if (ruta === "/__simulado/reiniciar-acceso" && metodo === "POST") {
+    // Reset por clave: los proyectos corren en paralelo y cada uno muta solo su usuario.
+    const cuerpo = await leerCuerpo(req).catch(() => undefined);
+    const clave = cuerpo?.clave;
+    if (!clave || !accesoContrasena?.[clave]) return problema(res, 400, "SOLICITUD_INVALIDA");
+    accesoContrasena[clave] = {
+      contrasena: ACCESO_FICTICIO[clave].contrasenaInicial,
+      debeOfrecerCambio: true,
+    };
+    return enviar(res, 204, undefined);
+  }
+
   if (ruta === "/__simulado/reiniciar" && metodo === "POST") {
     estado = crearEstado();
     return enviar(res, 204);
@@ -553,9 +601,51 @@ async function atender(req, res) {
     });
   }
 
+  if (ruta === "/v1/auth/ingreso" && metodo === "POST") {
+    const cuerpo = await leerCuerpo(req).catch(() => undefined);
+    const clave = cuerpo && clavePorIdentificador(cuerpo.identificador);
+    const acceso = clave && accesoContrasena[clave];
+    if (!clave || !acceso || acceso.contrasena !== cuerpo.contrasena) {
+      return problema(res, 401, "NO_AUTENTICADO");
+    }
+    return enviar(res, 200, {
+      accessToken: `simulado.${clave}`,
+      expiraEn: new Date(Date.now() + 8 * 3600 * 1000).toISOString(),
+      debeOfrecerCambio: acceso.debeOfrecerCambio,
+    });
+  }
+
   const sesion = sesionDe(req);
   if (!sesion) return problema(res, 401, "NO_AUTENTICADO");
   if (ruta === "/v1/auth/me" && metodo === "GET") return enviar(res, 200, sesion);
+
+  if (ruta === "/v1/auth/cambiar-contrasena" && metodo === "POST") {
+    const clave = claveDeToken(req);
+    if (!clave) return problema(res, 422, "REGLA_DE_NEGOCIO");
+    const cuerpo = await leerCuerpo(req).catch(() => undefined);
+    const acceso = accesoContrasena[clave];
+    if (!cuerpo?.contrasenaActual || !cuerpo?.contrasenaNueva) {
+      return problema(res, 400, "SOLICITUD_INVALIDA");
+    }
+    if (cuerpo.contrasenaActual !== acceso.contrasena) return problema(res, 401, "NO_AUTENTICADO");
+    const n = cuerpo.contrasenaNueva;
+    const compuesta =
+      n.length >= 8 && /[a-zA-Z]/.test(n) && /[0-9]/.test(n) && /[!@#$%&*?_-]/.test(n);
+    if (!compuesta || n === ACCESO_FICTICIO[clave].dni)
+      return problema(res, 422, "REGLA_DE_NEGOCIO");
+    acceso.contrasena = n;
+    acceso.debeOfrecerCambio = false;
+    return enviar(res, 204, undefined);
+  }
+
+  if (ruta === "/v1/auth/mantener-contrasena-inicial" && metodo === "POST") {
+    const clave = claveDeToken(req);
+    if (!clave) return problema(res, 422, "REGLA_DE_NEGOCIO");
+    const acceso = accesoContrasena[clave];
+    if (!acceso.debeOfrecerCambio) return problema(res, 422, "REGLA_DE_NEGOCIO");
+    acceso.debeOfrecerCambio = false;
+    return enviar(res, 204, undefined);
+  }
 
   if (ruta === "/v1/estadisticas" && metodo === "GET") {
     if (!permitido(sesion, ROLES_TABLERO)) return problema(res, 403, "SIN_PERMISO");

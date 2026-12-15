@@ -2,8 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Los e2e corren contra la API simulada (datos ficticios) y un Next propio en el 3100,
 // así no chocan con `npm run dev` (3000) ni con el backend real (3001).
-const PUERTO_WEB = 3100;
-const PUERTO_API = 3999;
+// Configurables por entorno: varias sesiones de desarrollo comparten la misma
+// máquina y los puertos fijos chocan entre worktrees. CI usa los valores por defecto.
+const PUERTO_WEB = Number(process.env.E2E_PUERTO_WEB ?? 3100);
+const PUERTO_API = Number(process.env.E2E_PUERTO_API ?? 3999);
 const URL_WEB = `http://127.0.0.1:${PUERTO_WEB}`;
 
 export default defineConfig({

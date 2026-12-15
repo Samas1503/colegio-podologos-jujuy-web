@@ -14,7 +14,7 @@ test.describe("ingreso local", () => {
     ).toBeVisible();
 
     await page.getByRole("radio", { name: "Secretaría", exact: true }).check();
-    await page.getByRole("button", { name: "Ingresar" }).click();
+    await page.getByRole("button", { name: "Entrar con usuario de prueba" }).click();
 
     await expect(page).toHaveURL(/\/panel\/legajos/);
   });
@@ -22,7 +22,7 @@ test.describe("ingreso local", () => {
   test("ingresa como profesional y llega a su espacio", async ({ page }) => {
     await page.goto("/ingresar");
     await page.getByRole("radio", { name: "Profesional matriculado" }).check();
-    await page.getByRole("button", { name: "Ingresar" }).click();
+    await page.getByRole("button", { name: "Entrar con usuario de prueba" }).click();
 
     await expect(page).toHaveURL(/\/profesional/);
     await expect(page.getByRole("heading", { level: 1, name: "Mi espacio" })).toBeVisible();
@@ -48,7 +48,7 @@ test.describe("ingreso local", () => {
   test("un volver externo no sale del sitio", async ({ page }) => {
     await page.goto("/ingresar?volver=//ejemplo.invalid");
     await page.getByRole("radio", { name: "Secretaría", exact: true }).check();
-    await page.getByRole("button", { name: "Ingresar" }).click();
+    await page.getByRole("button", { name: "Entrar con usuario de prueba" }).click();
 
     await expect(page).toHaveURL(/\/panel/);
     expect(page.url()).not.toContain("ejemplo.invalid");

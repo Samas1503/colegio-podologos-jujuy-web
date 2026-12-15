@@ -71,7 +71,49 @@ export const USUARIOS = {
     roles: ["administrador_institucion"],
     profesionalId: null,
   },
+  // Usuarios del ingreso con identificador + contraseña, uno por proyecto de Playwright,
+  // como los legajos exclusivos: los proyectos corren en paralelo y mutan su contraseña.
+  "contrasena-celular": {
+    userId: "20000000-0000-4000-8000-000000000021",
+    roles: ["secretaria"],
+    profesionalId: null,
+  },
+  "contrasena-tablet": {
+    userId: "20000000-0000-4000-8000-000000000022",
+    roles: ["secretaria"],
+    profesionalId: null,
+  },
+  "contrasena-escritorio": {
+    userId: "20000000-0000-4000-8000-000000000023",
+    roles: ["secretaria"],
+    profesionalId: null,
+  },
 };
+
+/** Claves de los usuarios con contraseña propia, en el orden de `proyectos` de los ayudantes. */
+export const USUARIOS_CONTRASENA = [
+  "contrasena-celular",
+  "contrasena-tablet",
+  "contrasena-escritorio",
+];
+
+/**
+ * Credenciales ficticias del ingreso real. Identificadores aceptados por clave:
+ * username (la propia clave sin "contrasena-"), DNI de 8 dígitos inventado y correo .invalid.
+ * La contraseña inicial es ficticia y solo vive en esta API simulada.
+ */
+export const ACCESO_FICTICIO = Object.fromEntries(
+  USUARIOS_CONTRASENA.map((clave, i) => [
+    clave,
+    {
+      username: `marioficticio${i + 1}`,
+      dni: `9900000${i + 1}`,
+      correo: `ficticio${i + 1}@ejemplo.invalid`,
+      contrasenaInicial: "inicial1!",
+      contrasenaNueva: `nueva-clave${i + 1}!`,
+    },
+  ]),
+);
 
 const NOMBRES = [
   "Ana",
