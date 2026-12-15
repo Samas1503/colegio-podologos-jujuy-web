@@ -120,6 +120,7 @@ async function ContenidoFicha({
   const puedeVerArchivos = tienePermiso(sesion, "archivos.leer");
   const puedeVerDocumentos = tienePermiso(sesion, "documentos.leer");
   const puedeRevisarDocumentos = tienePermiso(sesion, "documentos.revisar");
+  const puedeValidarFormacion = tienePermiso(sesion, "formacion.validar");
   // Los datos personales se muestran solo si el rol tiene el permiso Y la API los devolvió.
   // Para tesorería (o si el backend no los manda) el bloque no se renderiza.
   const verDatosPersonales =
@@ -157,6 +158,7 @@ async function ContenidoFicha({
       puedeVerArchivos={puedeVerArchivos}
       puedeVerDocumentos={puedeVerDocumentos}
       puedeRevisarDocumentos={puedeRevisarDocumentos}
+      puedeValidarFormacion={puedeValidarFormacion}
       aviso={aviso}
       verDatosPersonales={verDatosPersonales}
       verPlanilla={verPlanilla}
@@ -188,6 +190,7 @@ function Ficha({
   puedeVerArchivos,
   puedeVerDocumentos,
   puedeRevisarDocumentos = false,
+  puedeValidarFormacion = false,
   aviso,
   verDatosPersonales,
   verPlanilla,
@@ -206,6 +209,7 @@ function Ficha({
   puedeVerArchivos: boolean;
   puedeVerDocumentos: boolean;
   puedeRevisarDocumentos?: boolean;
+  puedeValidarFormacion?: boolean;
   aviso: string | null;
   verDatosPersonales: boolean;
   verPlanilla: boolean;
@@ -347,7 +351,21 @@ function Ficha({
                 descripcion="Todavía no hay formación registrada para este legajo."
               />
             ) : (
-              <LineaDeTiempoFormacion items={itemsFormacion} />
+              <LineaDeTiempoFormacion
+                items={itemsFormacion}
+                validacion={
+                  puedeValidarFormacion
+                    ? {
+                        profesionalId: profesional.id,
+                        respaldoAprobadoPorDocumento: (documentoId) =>
+                          documentoId != null &&
+                          (documentos ?? []).some(
+                            (doc) => doc.id === documentoId && doc.estado === "aprobado",
+                          ),
+                      }
+                    : undefined
+                }
+              />
             )}
           </section>
 

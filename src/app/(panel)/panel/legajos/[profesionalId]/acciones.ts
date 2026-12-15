@@ -85,3 +85,50 @@ async function requerirPermisoRevision(profesionalId: string): Promise<Resultado
   }
   return null;
 }
+
+/**
+ * Validación de un ítem de formación contra su respaldo aprobado (T-1.24, RN-1.20).
+ * Sin respaldo aprobado la API responde 422 RESPALDO_NO_APROBADO y la interfaz ya
+ * no ofrece la acción; si igual llega, se muestra la explicación.
+ */
+export async function validarFormacionItem(
+  profesionalId: string,
+  formacionId: string,
+): Promise<ResultadoAccion> {
+  const acceso = await requerirPermiso("formacion.validar", `/panel/legajos/${profesionalId}`);
+  if (acceso.estado !== "permitido") {
+    return { ok: false, mensaje: "No tiene permiso para validar formación." };
+  }
+  try {
+    await apiServidor().validarFormacion(profesionalId, formacionId);
+  } catch (error) {
+    return {
+      ok: false,
+      mensaje: mensajeDeError(error, "No pudimos validar la formación. Intente de nuevo."),
+    };
+  }
+  revalidatePath(`/panel/legajos/${profesionalId}`);
+  return { ok: true };
+}
+
+/** Revoca la validación con motivo obligatorio: el ítem desaparece del perfil público. */
+export async function revocarValidacionFormacionItem(
+  profesionalId: string,
+  formacionId: string,
+  motivo: string,
+): Promise<ResultadoAccion> {
+  const acceso = await requerirPermiso("formacion.validar", `/panel/legajos/${profesionalId}`);
+  if (acceso.estado !== "permitido") {
+    return { ok: false, mensaje: "No tiene permiso para validar formación." };
+  }
+  try {
+    await apiServidor().revocarValidacionFormacion(profesionalId, formacionId, motivo);
+  } catch (error) {
+    return {
+      ok: false,
+      mensaje: mensajeDeError(error, "No pudimos revocar la validación. Intente de nuevo."),
+    };
+  }
+  revalidatePath(`/panel/legajos/${profesionalId}`);
+  return { ok: true };
+}

@@ -2,11 +2,13 @@ import {
   Award,
   BadgeCheck,
   BookOpen,
+  Clock3,
   FileCheck2,
   FileX2,
   GraduationCap,
   ScrollText,
 } from "lucide-react";
+import { ValidacionFormacion } from "@/components/formacion/validacion-formacion";
 import { cn } from "@/lib/utils";
 import type { Formacion, FormacionPublica } from "@/lib/api/tipos";
 
@@ -51,10 +53,19 @@ function fechaVisible(item: {
 export function LineaDeTiempoFormacion({
   items,
   className,
+  validacion,
 }: {
   /** Ítems ya ordenados con `ordenarFormacion` (especializaciones primero). */
   items: (Formacion | FormacionPublica)[];
   className?: string;
+  /**
+   * Vista interna de la ficha: habilita las acciones de validación de cada ítem.
+   * `respaldoAprobadoPorDocumento` dice si el documento de respaldo está aprobado (RN-1.20).
+   */
+  validacion?: {
+    profesionalId: string;
+    respaldoAprobadoPorDocumento: (documentoId: string | null) => boolean;
+  };
 }) {
   if (items.length === 0) {
     return (
@@ -117,6 +128,22 @@ export function LineaDeTiempoFormacion({
                     Validada por el Colegio
                   </span>
                 </p>
+              ) : null}
+              {"estadoValidacion" in item && item.estadoValidacion === "pendiente" ? (
+                <p className="mt-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-advertencia/40 bg-advertencia-fondo px-3 py-1 text-base font-bold text-advertencia">
+                    <Clock3 aria-hidden="true" className="size-4 shrink-0" />
+                    Pendiente de validación
+                  </span>
+                </p>
+              ) : null}
+              {validacion && "estadoValidacion" in item ? (
+                <ValidacionFormacion
+                  profesionalId={validacion.profesionalId}
+                  formacionId={item.id}
+                  estadoValidacion={item.estadoValidacion}
+                  respaldoAprobado={validacion.respaldoAprobadoPorDocumento(item.documentoId ?? null)}
+                />
               ) : null}
               <p className="mt-3">
                 {item.tieneRespaldo ? (
