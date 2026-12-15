@@ -37,7 +37,7 @@ export function BloqueFecha({ inicio, acento }: { inicio: string | null; acento?
     <div
       className={cn(
         "flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 self-start rounded-xl px-2 py-3 text-center",
-        clases ? clases.suave : "bg-secondary",
+        clases ? clases.suave : "bg-acento-1-suave",
       )}
     >
       {partes ? (
@@ -46,7 +46,7 @@ export function BloqueFecha({ inicio, acento }: { inicio: string | null; acento?
           <span
             className={cn(
               "text-sm font-bold tracking-wide",
-              clases ? clases.texto : "text-primary",
+              clases ? clases.texto : "text-acento-1-texto",
             )}
           >
             {partes.mes}
@@ -55,7 +55,7 @@ export function BloqueFecha({ inicio, acento }: { inicio: string | null; acento?
       ) : (
         <CalendarRange
           aria-hidden="true"
-          className={cn("size-6", clases?.texto ?? "text-primary")}
+          className={cn("size-6", clases?.texto ?? "text-acento-1-texto")}
         />
       )}
     </div>
@@ -106,7 +106,7 @@ export function TarjetaCapacitacion({
 }) {
   const bajada = recortar(textoPlano(contenido.cuerpo));
   return (
-    <li className="flex gap-4 rounded-xl border border-border bg-card p-5">
+    <li className="flex gap-4 rounded-2xl border border-border bg-card p-5">
       <BloqueFecha inicio={contenido.inicio} />
       <div className="flex min-w-0 flex-col gap-2">
         <h3 className="text-xl font-bold leading-snug">

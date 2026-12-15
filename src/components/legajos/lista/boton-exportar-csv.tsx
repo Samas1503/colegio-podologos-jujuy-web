@@ -49,9 +49,8 @@ export function BotonExportarCsv({
           <AlertDialogHeader>
             <AlertDialogTitle>Exportar legajos a CSV</AlertDialogTitle>
             <AlertDialogDescription className="text-lg">
-              El archivo puede incluir datos personales según los permisos de su cuenta. La
-              descarga queda registrada: guárdelo en un lugar seguro y no lo comparta fuera del
-              Colegio.
+              El archivo puede incluir datos personales según los permisos de su cuenta. La descarga
+              queda registrada: guárdelo en un lugar seguro y no lo comparta fuera del Colegio.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {estadoHabilitacion ? (

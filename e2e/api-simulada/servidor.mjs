@@ -607,7 +607,6 @@ async function atender(req, res) {
     return enviar(res, 201, salida, { Location: `/v1/solicitudes-matriculacion/${nueva.id}` });
   }
 
-
   if (ruta === "/v1/auth/dev/sesion" && metodo === "POST") {
     const cuerpo = await leerCuerpo(req).catch(() => undefined);
     if (!cuerpo || !USUARIOS[cuerpo.usuario]) return problema(res, 400, "SOLICITUD_INVALIDA");
@@ -927,7 +926,8 @@ async function atender(req, res) {
       doc.motivoRevision = null;
     }
     const anterior = doc.estado;
-    doc.estado = accion === "aprobar" ? "aprobado" : accion === "observar" ? "observado" : "rechazado";
+    doc.estado =
+      accion === "aprobar" ? "aprobado" : accion === "observar" ? "observado" : "rechazado";
     doc.revisadoEn = new Date().toISOString();
     // RN-1.20: si el respaldo deja de estar aprobado, los ítems validados contra él
     // vuelven a pendiente en la misma transacción.
@@ -941,12 +941,16 @@ async function atender(req, res) {
         }
       }
     }
-    registrarActividad(`documento.${accion === "observar" ? "observar" : accion === "rechazar" ? "rechazar" : "aprobar"}`, doc.profesionalId);
+    registrarActividad(
+      `documento.${accion === "observar" ? "observar" : accion === "rechazar" ? "rechazar" : "aprobar"}`,
+      doc.profesionalId,
+    );
     return enviar(res, 200, doc);
   }
 
   // Validación de formación (`formacion.validar`: presidencia y secretaría).
-  const mValidacion = /^\/v1\/profesionales\/([^/]+)\/formacion\/([^/]+)\/(validar|revocar-validacion)$/.exec(ruta);
+  const mValidacion =
+    /^\/v1\/profesionales\/([^/]+)\/formacion\/([^/]+)\/(validar|revocar-validacion)$/.exec(ruta);
   if (mValidacion && metodo === "POST") {
     if (!permitido(sesion, ROLES_REVISION)) return problema(res, 403, "SIN_PERMISO");
     const [, profesionalId, formacionId, accion] = mValidacion;
@@ -959,7 +963,11 @@ async function atender(req, res) {
         const respaldo = item.documentoId
           ? estado.documentos.find((d) => d.id === item.documentoId)
           : null;
-        if (!respaldo || respaldo.profesionalId !== profesionalId || respaldo.estado !== "aprobado") {
+        if (
+          !respaldo ||
+          respaldo.profesionalId !== profesionalId ||
+          respaldo.estado !== "aprobado"
+        ) {
           return problema(res, 422, "RESPALDO_NO_APROBADO");
         }
         item.estadoValidacion = "validada";
@@ -989,7 +997,9 @@ async function atender(req, res) {
       return {
         tipo: evento.tipo,
         ocurridoEn: evento.ocurridoEn,
-        profesional: p ? { id: p.id, nombreCompleto: p.nombreCompleto, matricula: p.matricula } : null,
+        profesional: p
+          ? { id: p.id, nombreCompleto: p.nombreCompleto, matricula: p.matricula }
+          : null,
       };
     });
     return enviar(res, 200, {
@@ -1012,7 +1022,9 @@ async function atender(req, res) {
     if (!permitido(sesion, ROLES_PANEL)) return problema(res, 403, "SIN_PERMISO");
     const estadoH = url.searchParams.get("estadoHabilitacion");
     const filas = estado.profesionales
-      .filter((p) => p.id !== ID_PROFESIONAL_CON_ERROR && (!estadoH || p.estadoHabilitacion === estadoH))
+      .filter(
+        (p) => p.id !== ID_PROFESIONAL_CON_ERROR && (!estadoH || p.estadoHabilitacion === estadoH),
+      )
       .map((p) => {
         const pendientes = faltantesDe(p.id);
         const contar = (sit) => pendientes.filter((t) => t.situacion === sit).length;
@@ -1055,7 +1067,9 @@ async function atender(req, res) {
     const estadoH = url.searchParams.get("estadoHabilitacion");
     const verPersonales = permitido(sesion, ROLES_GESTION);
     const filas = estado.profesionales
-      .filter((p) => p.id !== ID_PROFESIONAL_CON_ERROR && (!estadoH || p.estadoHabilitacion === estadoH))
+      .filter(
+        (p) => p.id !== ID_PROFESIONAL_CON_ERROR && (!estadoH || p.estadoHabilitacion === estadoH),
+      )
       .sort(
         (a, b) =>
           (a.apellido ?? "").localeCompare(b.apellido ?? "", "es") ||
@@ -1068,7 +1082,11 @@ async function atender(req, res) {
       if (/[;"\n\r]/.test(texto)) texto = `"${texto.replace(/"/g, '""')}"`;
       return texto;
     };
-    const estadoTexto = { habilitado: "habilitado", no_habilitado: "no habilitado", pendiente: "pendiente" };
+    const estadoTexto = {
+      habilitado: "habilitado",
+      no_habilitado: "no habilitado",
+      pendiente: "pendiente",
+    };
     const fechaTexto = (iso) => {
       if (!iso) return "";
       const [aaaa, mm, dd] = iso.slice(0, 10).split("-");
@@ -1101,7 +1119,13 @@ async function atender(req, res) {
       ];
       if (verPersonales) {
         const dp = p.datosPersonales ?? {};
-        base.push(dp.dni ?? "", fechaTexto(dp.fechaNacimiento), dp.telefono ?? "", dp.email ?? "", dp.domicilio ?? "");
+        base.push(
+          dp.dni ?? "",
+          fechaTexto(dp.fechaNacimiento),
+          dp.telefono ?? "",
+          dp.email ?? "",
+          dp.domicilio ?? "",
+        );
       }
       return base.map(celda).join(";");
     });
@@ -1127,7 +1151,11 @@ async function atender(req, res) {
       const filas = estado.solicitudesMatriculacion
         .filter((x) => !estadoF || x.estado === estadoF)
         .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
-        .map(({ claveIdempotencia, ...resto }) => resto);
+        .map((fila) => {
+          const copia = { ...fila };
+          delete copia.claveIdempotencia;
+          return copia;
+        });
       return paginar(res, filas, url);
     }
     const solicitud = estado.solicitudesMatriculacion.find((x) => x.id === solicitudId);
@@ -1148,9 +1176,7 @@ async function atender(req, res) {
         const matricula = typeof cuerpo.matricula === "string" ? cuerpo.matricula.trim() : "";
         if (!matricula) return problema(res, 400, "SOLICITUD_INVALIDA");
         if (
-          estado.profesionales.some(
-            (p) => p.matricula.toLowerCase() === matricula.toLowerCase(),
-          )
+          estado.profesionales.some((p) => p.matricula.toLowerCase() === matricula.toLowerCase())
         ) {
           return problema(res, 409, "MATRICULA_DUPLICADA");
         }
@@ -1179,7 +1205,8 @@ async function atender(req, res) {
         solicitud.profesionalId = profesionalNuevo.id;
         solicitud.resueltaEn = ahoraIso;
         registrarActividad("legajo.crear", profesionalNuevo.id);
-        const { claveIdempotencia, ...salida } = solicitud;
+        const salida = { ...solicitud };
+        delete salida.claveIdempotencia;
         return enviar(res, 200, salida);
       }
       if (cuerpo.resolucion === "observada" || cuerpo.resolucion === "rechazada") {
@@ -1187,7 +1214,8 @@ async function atender(req, res) {
         solicitud.estado = cuerpo.resolucion;
         solicitud.motivoResolucion = motivo;
         solicitud.resueltaEn = new Date().toISOString();
-        const { claveIdempotencia, ...salida } = solicitud;
+        const salida = { ...solicitud };
+        delete salida.claveIdempotencia;
         return enviar(res, 200, salida);
       }
       return problema(res, 400, "SOLICITUD_INVALIDA");
@@ -1220,7 +1248,11 @@ async function atender(req, res) {
       if (!sesion.profesionalId) return problema(res, 403, "PROFESIONAL_NO_VINCULADO");
       const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
       const texto = typeof cuerpo.texto === "string" ? cuerpo.texto.trim() : "";
-      if (!["queja", "sugerencia"].includes(cuerpo.tipo) || texto.length < 10 || texto.length > 5000) {
+      if (
+        !["queja", "sugerencia"].includes(cuerpo.tipo) ||
+        texto.length < 10 ||
+        texto.length > 5000
+      ) {
         return problema(res, 400, "SOLICITUD_INVALIDA");
       }
       estado.contadorSugerencias += 1;
@@ -1261,13 +1293,18 @@ async function atender(req, res) {
       const destino = cuerpo.estado;
       if (!TRANSICIONES[x.estado]?.includes(destino)) return problema(res, 409, "ESTADO_INVALIDO");
       if (destino === "respondida") {
-        const respuesta = typeof cuerpo.respuesta === "string" ? cuerpo.respuesta.trim() : x.respuesta;
+        const respuesta =
+          typeof cuerpo.respuesta === "string" ? cuerpo.respuesta.trim() : x.respuesta;
         if (!respuesta || respuesta.length < 10 || respuesta.length > 5000) {
           return problema(res, 400, "SOLICITUD_INVALIDA");
         }
         x.respuesta = respuesta;
         x.respondidaEn = new Date().toISOString();
-      } else if (x.estado !== "cerrada" && typeof cuerpo.respuesta === "string" && cuerpo.respuesta.trim().length >= 10) {
+      } else if (
+        x.estado !== "cerrada" &&
+        typeof cuerpo.respuesta === "string" &&
+        cuerpo.respuesta.trim().length >= 10
+      ) {
         x.respuesta = cuerpo.respuesta.trim();
         x.respondidaEn = new Date().toISOString();
       }

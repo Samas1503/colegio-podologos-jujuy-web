@@ -65,7 +65,9 @@ export function DocumentacionLegajo({
                     ) : null}
                   </div>
                   <p className="text-base text-muted-foreground">
-                    {doc.presentadoEn ? `Presentado el ${formatearFechaHora(doc.presentadoEn)}` : "Sin fecha de presentación"}
+                    {doc.presentadoEn
+                      ? `Presentado el ${formatearFechaHora(doc.presentadoEn)}`
+                      : "Sin fecha de presentación"}
                     {doc.revisadoEn ? ` · revisado el ${formatearFechaHora(doc.revisadoEn)}` : ""}
                   </p>
                   {doc.motivoRevision ? (
@@ -81,7 +83,9 @@ export function DocumentacionLegajo({
                           doc.estado === "rechazado" ? "text-error" : "text-advertencia"
                         }`}
                       >
-                        {doc.estado === "rechazado" ? "Motivo del rechazo" : "Motivo de la observación"}
+                        {doc.estado === "rechazado"
+                          ? "Motivo del rechazo"
+                          : "Motivo de la observación"}
                       </p>
                       <p className="text-lg">{doc.motivoRevision}</p>
                     </div>

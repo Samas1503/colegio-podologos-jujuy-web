@@ -25,7 +25,7 @@ export function PestanasEstado({
 }) {
   return (
     <nav aria-label={etiqueta} className="w-full min-w-0 md:w-auto">
-      <ul className="flex w-full min-w-0 flex-wrap rounded-lg bg-muted p-1 md:w-max md:flex-nowrap">
+      <ul className="flex w-full min-w-0 flex-wrap rounded-full bg-muted p-1 md:w-max md:flex-nowrap">
         {pestanas.map((pestana) => {
           const activa = pestana.id === seleccionada;
           return (
@@ -33,7 +33,7 @@ export function PestanasEstado({
               <Link
                 href={pestana.href}
                 aria-current={activa ? "page" : undefined}
-                className={`flex min-h-12 w-full items-center justify-center rounded-md px-5 text-lg whitespace-nowrap ${
+                className={`flex min-h-12 w-full items-center justify-center rounded-full px-5 text-lg whitespace-nowrap ${
                   activa
                     ? "bg-background font-bold text-foreground shadow-sm"
                     : "text-muted-foreground"

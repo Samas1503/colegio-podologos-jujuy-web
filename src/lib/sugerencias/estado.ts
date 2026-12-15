@@ -16,8 +16,10 @@ export const ETIQUETA_TIPO_SUGERENCIA = {
 /** Transiciones visibles exactas de la máquina del backend (RN-3Q.4). */
 export function transicionesSugerencia(estado: EstadoSugerencia) {
   if (estado === "nueva") return { puedeRevisar: true, puedeResponder: false, puedeCerrar: true };
-  if (estado === "en_revision") return { puedeRevisar: false, puedeResponder: true, puedeCerrar: true };
-  if (estado === "respondida") return { puedeRevisar: false, puedeResponder: false, puedeCerrar: true };
+  if (estado === "en_revision")
+    return { puedeRevisar: false, puedeResponder: true, puedeCerrar: true };
+  if (estado === "respondida")
+    return { puedeRevisar: false, puedeResponder: false, puedeCerrar: true };
   return { puedeRevisar: false, puedeResponder: false, puedeCerrar: false };
 }
 

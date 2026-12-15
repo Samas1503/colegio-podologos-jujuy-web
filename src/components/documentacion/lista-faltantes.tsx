@@ -27,8 +27,10 @@ function Desglose({ fila }: { fila: ProfesionalDocumentacionPendiente }) {
   const partes: string[] = [];
   if (fila.sinPresentar > 0) partes.push(`${fila.sinPresentar} sin presentar`);
   if (fila.enRevision > 0) partes.push(`${fila.enRevision} en revisión`);
-  if (fila.observados > 0) partes.push(`${fila.observados} observado${fila.observados === 1 ? "" : "s"}`);
-  if (fila.rechazados > 0) partes.push(`${fila.rechazados} rechazado${fila.rechazados === 1 ? "" : "s"}`);
+  if (fila.observados > 0)
+    partes.push(`${fila.observados} observado${fila.observados === 1 ? "" : "s"}`);
+  if (fila.rechazados > 0)
+    partes.push(`${fila.rechazados} rechazado${fila.rechazados === 1 ? "" : "s"}`);
   return <p className="text-base text-muted-foreground">{partes.join(" · ")}</p>;
 }
 
@@ -53,13 +55,15 @@ export function ListaFaltantes({ faltantes }: { faltantes: ProfesionalDocumentac
         {faltantes.map((fila) => (
           <li
             key={fila.profesional.id}
-            className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <Link href={hrefDocumentacionLegajo(fila.profesional.id)} className={CLASE_ENLACE}>
                 <span className="text-lg">{fila.profesional.nombreCompleto}</span>
               </Link>
-              <span className="text-base text-muted-foreground cifra">{fila.profesional.matricula}</span>
+              <span className="text-base text-muted-foreground cifra">
+                {fila.profesional.matricula}
+              </span>
             </div>
             <Desglose fila={fila} />
             <TiposPendientes fila={fila} />

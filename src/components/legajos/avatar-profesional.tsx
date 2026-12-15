@@ -50,7 +50,7 @@ export function AvatarProfesional({
       <Avatar className={cn(TAMANO[tamano], className)}>
         {fotoUrl ? <Avatar.Image src={fotoUrl} alt="" /> : null}
         <Avatar.Fallback
-          className={cn("bg-secondary font-bold text-primary", TAMANO_TEXTO[tamano])}
+          className={cn("bg-acento-1-suave font-bold text-acento-1-texto", TAMANO_TEXTO[tamano])}
         >
           {inicialesDe(nombre)}
         </Avatar.Fallback>

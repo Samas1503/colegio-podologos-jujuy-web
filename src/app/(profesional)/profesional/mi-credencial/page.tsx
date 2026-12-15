@@ -112,7 +112,9 @@ async function ContenidoMiCredencial() {
 function MarcoMiCredencial({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-heading text-3xl font-bold text-balance print:hidden">Mi credencial</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-balance md:text-3xl print:hidden">
+        Mi credencial
+      </h1>
       <AvisoCredencialPrueba />
       {children}
     </div>

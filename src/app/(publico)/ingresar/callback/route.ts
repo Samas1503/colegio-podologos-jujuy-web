@@ -28,13 +28,16 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/ingresar?error=google", destinoBase));
   }
 
-  await guardarTokenSesion(data.session.access_token, data.session.expires_at
-    ? new Date(data.session.expires_at * 1000).toISOString()
-    : null);
+  await guardarTokenSesion(
+    data.session.access_token,
+    data.session.expires_at ? new Date(data.session.expires_at * 1000).toISOString() : null,
+  );
 
   const almacen = await cookies();
   const volverSeguro = rutaDeVueltaSegura(almacen.get("cp_volver")?.value ?? "", "");
-  const destino = volverSeguro ? `/ingresar?volver=${encodeURIComponent(volverSeguro)}` : "/ingresar";
+  const destino = volverSeguro
+    ? `/ingresar?volver=${encodeURIComponent(volverSeguro)}`
+    : "/ingresar";
 
   // El retorno de OAuth muestra «Terminando el ingreso…» en role="status" mientras el
   // navegador completa la navegación: la redirección es del documento, no silenciosa.

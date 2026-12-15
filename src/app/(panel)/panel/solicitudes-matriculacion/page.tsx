@@ -6,10 +6,7 @@ import type { EstadoSolicitudMatriculacion, Pagina, SolicitudMatriculacion } fro
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { formatearFecha } from "@/lib/formato";
 import { ESTADOS_SOLICITUD_MATRICULACION } from "@/lib/api/tipos";
-import {
-  ETIQUETA_ESTADO_SOLICITUD,
-  FILTROS_ESTADO_SOLICITUD,
-} from "@/lib/solicitudes/estado";
+import { ETIQUETA_ESTADO_SOLICITUD, FILTROS_ESTADO_SOLICITUD } from "@/lib/solicitudes/estado";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
@@ -31,7 +28,9 @@ function leerEstado(params: Record<string, string | string[] | undefined>) {
 }
 
 function hrefListado(estado: EstadoSolicitudMatriculacion | undefined) {
-  return estado ? `/panel/solicitudes-matriculacion?estado=${estado}` : "/panel/solicitudes-matriculacion";
+  return estado
+    ? `/panel/solicitudes-matriculacion?estado=${estado}`
+    : "/panel/solicitudes-matriculacion";
 }
 
 /** Filas sin correo ni teléfono: el contacto solo sale en el detalle (H-3.16). */
@@ -64,10 +63,7 @@ function ListaSolicitudes({ pagina }: { pagina: Pagina<SolicitudMatriculacion> }
 
 async function ContenidoSolicitudes({ searchParams }: { searchParams: SearchParams }) {
   const estadoFiltro = leerEstado(await searchParams);
-  const acceso = await requerirPermiso(
-    "solicitudes_matriculacion.leer",
-    hrefListado(estadoFiltro),
-  );
+  const acceso = await requerirPermiso("solicitudes_matriculacion.leer", hrefListado(estadoFiltro));
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   let pagina: Pagina<SolicitudMatriculacion> | null = null;
@@ -120,11 +116,11 @@ export default function Page(props: PageProps<"/panel/solicitudes-matriculacion"
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">Solicitudes de matriculación</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Solicitudes de matriculación</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Solicitudes de personas recién egresadas que quieren matricularse en el Colegio.
         </p>
-        <p className="rounded-lg border border-border bg-card px-4 py-2 text-base text-muted-foreground">
+        <p className="rounded-xl border border-border bg-card px-4 py-2 text-base text-muted-foreground">
           Las consultas de esta sección quedan registradas.
         </p>
       </div>

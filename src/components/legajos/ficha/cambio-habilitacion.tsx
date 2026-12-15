@@ -56,7 +56,7 @@ export function CambioHabilitacion({
         {opciones.map((estado) => (
           <label
             key={estado}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 has-checked:border-primary has-checked:bg-verde-50"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-input bg-card px-4 py-3 has-checked:border-primary has-checked:bg-primary/10"
           >
             <input
               type="radio"

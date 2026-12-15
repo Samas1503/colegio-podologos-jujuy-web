@@ -26,7 +26,7 @@ export function BannerCta() {
           className="absolute -right-24 -bottom-28 size-72 rounded-full bg-white/15 blur-2xl"
         />
         <div className="relative flex max-w-2xl flex-col items-start gap-5">
-          <h2 className="text-balance text-3xl font-bold tracking-tight md:text-5xl">
+          <h2 className="text-balance text-4xl font-bold tracking-tight md:text-5xl">
             Antes de atenderse, verifique la matrícula
           </h2>
           <p className="max-w-xl text-lg leading-relaxed opacity-95 md:text-xl">

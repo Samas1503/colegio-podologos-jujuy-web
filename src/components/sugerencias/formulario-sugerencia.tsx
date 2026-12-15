@@ -117,7 +117,7 @@ export function FormularioSugerencia() {
             onChange={(evento) => setTexto(evento.target.value)}
             rows={6}
             maxLength={LARGO_MAXIMO_TEXTO}
-            className="min-h-32 w-full rounded-lg border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-32 w-full rounded-xl border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <p aria-live="polite" className="text-base text-muted-foreground">
             {largo < LARGO_MINIMO_TEXTO
@@ -126,18 +126,28 @@ export function FormularioSugerencia() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3">
+        <div className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3">
           <p className="text-base font-bold">Tu nombre queda registrado en el envío.</p>
-          <p className="text-base text-muted-foreground">No escribas datos de pacientes ni de terceros.</p>
+          <p className="text-base text-muted-foreground">
+            No escribas datos de pacientes ni de terceros.
+          </p>
         </div>
 
         {errorEnvio ? (
-          <p role="alert" className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error">
+          <p
+            role="alert"
+            className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error"
+          >
             {errorEnvio}
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" className="min-h-12 w-full sm:w-auto" disabled={!listo || enviando}>
+        <Button
+          type="submit"
+          size="lg"
+          className="min-h-12 w-full sm:w-auto"
+          disabled={!listo || enviando}
+        >
           {enviando ? "Enviando…" : "Enviar"}
         </Button>
       </form>

@@ -188,7 +188,10 @@ export function FormularioSolicitudMatriculacion() {
         </p>
       ) : null}
       {hayErrores(errores) ? (
-        <p role="alert" className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error">
+        <p
+          role="alert"
+          className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error"
+        >
           Revise los datos marcados y vuelva a intentarlo.
         </p>
       ) : null}
@@ -303,7 +306,7 @@ export function FormularioSolicitudMatriculacion() {
                 value={fila.detalle}
                 onChange={(evento) => actualizarFila(indice, "detalle", evento.target.value)}
                 rows={2}
-                className="min-h-12 w-full rounded-lg border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="min-h-12 w-full rounded-xl border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
             </div>
             {errores.filas?.[indice] ? (
@@ -333,7 +336,12 @@ export function FormularioSolicitudMatriculacion() {
         ) : null}
       </section>
 
-      <Button type="submit" size="lg" className="min-h-12 w-full sm:w-auto" disabled={fase === "enviando"}>
+      <Button
+        type="submit"
+        size="lg"
+        className="min-h-12 w-full sm:w-auto"
+        disabled={fase === "enviando"}
+      >
         {fase === "enviando" ? "Enviando…" : "Enviar solicitud de matriculación"}
       </Button>
     </form>

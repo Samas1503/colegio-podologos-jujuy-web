@@ -158,7 +158,7 @@ function MarcoCredencial({
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="font-heading text-3xl font-bold text-balance">{titulo}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-balance md:text-3xl">{titulo}</h1>
       </div>
       {children}
     </div>

@@ -39,7 +39,7 @@ export function TableroEstadisticas({ estadisticas }: { estadisticas: Estadistic
 
   if (!hayAlgo) {
     return (
-      <p className="rounded-xl border bg-card px-5 py-4 text-lg text-muted-foreground">
+      <p className="rounded-2xl border bg-card px-5 py-4 text-lg text-muted-foreground shadow-sm">
         Todavía no hay estadísticas disponibles para su cuenta.
       </p>
     );
@@ -155,7 +155,7 @@ function SeccionDocumentacion({ documentacion }: { documentacion: Bloque<"docume
       accion={
         <Link
           href={hrefConFiltrosDocumentacion({ anio: documentacion.anio })}
-          className="inline-flex min-h-12 items-center rounded-xl border border-border px-4 font-bold text-primary transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex min-h-12 items-center rounded-full border border-border px-5 font-bold text-primary transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Ver el detalle
         </Link>
@@ -297,14 +297,14 @@ function SeccionUsuarios({ usuarios }: { usuarios: Bloque<"usuarios"> }) {
       accion={
         <Link
           href="/panel/usuarios"
-          className="inline-flex min-h-12 items-center rounded-xl border border-border px-4 font-bold text-primary transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex min-h-12 items-center rounded-full border border-border px-5 font-bold text-primary transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Gestionar usuarios
         </Link>
       }
     >
       {pendientes > 0 ? (
-        <p className="rounded-xl border border-advertencia/40 bg-advertencia-fondo px-4 py-3 text-lg">
+        <p className="rounded-2xl border border-advertencia/40 bg-advertencia-fondo px-4 py-3 text-lg">
           <span className="cifra font-bold">{formatearNumero(pendientes)}</span>{" "}
           {pendientes === 1 ? "registro pendiente" : "registros pendientes"} de validar.
         </p>

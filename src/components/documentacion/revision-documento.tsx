@@ -149,7 +149,7 @@ export function RevisionDocumento({
                 maxLength={LONGITUD_MAXIMA_MOTIVO}
                 aria-describedby={`motivo-ayuda-${documento.id}`}
                 aria-invalid={errorMotivo ? true : undefined}
-                className="w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <div className="flex items-baseline justify-between gap-3">
                 <p id={`motivo-ayuda-${documento.id}`} className="text-base text-muted-foreground">

@@ -59,7 +59,11 @@ export function ValidacionFormacion({
       return;
     }
     iniciar(async () => {
-      const resultado = await revocarValidacionFormacionItem(profesionalId, formacionId, motivo.trim());
+      const resultado = await revocarValidacionFormacionItem(
+        profesionalId,
+        formacionId,
+        motivo.trim(),
+      );
       setAbiertoRevocar(false);
       setMotivo("");
       setErrorMotivo(null);
@@ -118,8 +122,8 @@ export function ValidacionFormacion({
           <AlertDialogHeader>
             <AlertDialogTitle>Validar la formación</AlertDialogTitle>
             <AlertDialogDescription className="text-lg">
-              La validación certifica que el ítem coincide con su documento de respaldo aprobado.
-              En cuanto confirme, esta formación empieza a mostrarse en el perfil público.
+              La validación certifica que el ítem coincide con su documento de respaldo aprobado. En
+              cuanto confirme, esta formación empieza a mostrarse en el perfil público.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

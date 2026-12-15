@@ -9,7 +9,7 @@ export function EsqueletoListaContenidos() {
         <Skeleton className="h-12 w-40" />
       </div>
       {[0, 1, 2].map((n) => (
-        <div key={n} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+        <div key={n} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <Skeleton className="h-7 w-2/3" />
           <Skeleton className="h-5 w-1/3" />
           <div className="flex gap-3">

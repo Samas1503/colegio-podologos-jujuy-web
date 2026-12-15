@@ -290,15 +290,21 @@ export function crearEstado() {
     [
       ID_PROFESIONAL_VINCULADO,
       [
-        formacionItem(1, ID_PROFESIONAL_VINCULADO, "especializacion", "Especialización en pie diabético", {
-          institucion: "Universidad Ejemplo",
-          fecha: "2022-06-15",
-          detalle: "Formación de posgrado ficticia.",
-          documentoId: "50000000-0000-4000-8000-000000000001",
-          tieneRespaldo: true,
-          estadoValidacion: "validada",
-          validadaEn: "2026-03-15T12:00:00.000Z",
-        }),
+        formacionItem(
+          1,
+          ID_PROFESIONAL_VINCULADO,
+          "especializacion",
+          "Especialización en pie diabético",
+          {
+            institucion: "Universidad Ejemplo",
+            fecha: "2022-06-15",
+            detalle: "Formación de posgrado ficticia.",
+            documentoId: "50000000-0000-4000-8000-000000000001",
+            tieneRespaldo: true,
+            estadoValidacion: "validada",
+            validadaEn: "2026-03-15T12:00:00.000Z",
+          },
+        ),
         formacionItem(2, ID_PROFESIONAL_VINCULADO, "diploma", "Podóloga", {
           institucion: "Instituto Ficticio de Podología",
           anio: 2019,

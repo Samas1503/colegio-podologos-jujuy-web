@@ -89,7 +89,9 @@ async function ContenidoSugerencias({ searchParams }: { searchParams: SearchPara
                 href={`/panel/sugerencias/${sugerencia.id}`}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-card px-4 py-4 transition-colors outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="text-lg font-bold">{ETIQUETA_TIPO_SUGERENCIA[sugerencia.tipo]}</span>
+                <span className="text-lg font-bold">
+                  {ETIQUETA_TIPO_SUGERENCIA[sugerencia.tipo]}
+                </span>
                 <span className="text-base text-muted-foreground">
                   {formatearFecha(sugerencia.creadoEn) ?? ""}
                 </span>
@@ -97,7 +99,9 @@ async function ContenidoSugerencias({ searchParams }: { searchParams: SearchPara
                   {ETIQUETA_ESTADO_SUGERENCIA[sugerencia.estado]}
                 </Badge>
                 <span className="min-w-0 flex-1 truncate text-base text-muted-foreground">
-                  {sugerencia.texto.length > 200 ? `${sugerencia.texto.slice(0, 200)}…` : sugerencia.texto}
+                  {sugerencia.texto.length > 200
+                    ? `${sugerencia.texto.slice(0, 200)}…`
+                    : sugerencia.texto}
                 </span>
               </Link>
             </li>
@@ -112,7 +116,7 @@ export default function Page(props: PageProps<"/panel/sugerencias">) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">Quejas y sugerencias</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Quejas y sugerencias</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Buzón de la comisión directiva. Las consultas de esta sección quedan registradas.
         </p>

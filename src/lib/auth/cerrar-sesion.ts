@@ -10,7 +10,9 @@ import { borrarTokenSesion } from "@/lib/auth/cookie";
  */
 export async function cerrarSesion() {
   try {
-    const { crearClienteSupabaseServidor, supabaseConfigurado } = await import("@/lib/auth/supabase");
+    const { crearClienteSupabaseServidor, supabaseConfigurado } = await import(
+      "@/lib/auth/supabase"
+    );
     if (supabaseConfigurado()) {
       const supabase = await crearClienteSupabaseServidor();
       await supabase.auth.signOut();

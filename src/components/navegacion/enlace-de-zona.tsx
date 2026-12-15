@@ -17,10 +17,10 @@ export function EnlaceDeZona({ enlace, activo }: { enlace: EnlaceNav; activo: bo
   const Icono = enlace.icono ? ICONOS_NAV[enlace.icono] : ICONO_NAV_POR_DEFECTO;
 
   const claseEnlace = cn(
-    "group/enlace relative flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-lg font-semibold no-underline transition-colors duration-200 hover:no-underline",
+    "group/enlace relative flex min-h-12 w-full items-center gap-3 rounded-full px-3 text-lg font-semibold no-underline transition-colors duration-200 hover:no-underline",
     "group-data-[contraida=true]/barra:mx-auto group-data-[contraida=true]/barra:size-12 group-data-[contraida=true]/barra:justify-center group-data-[contraida=true]/barra:px-0",
     activo
-      ? "bg-white/12 text-white before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-oro"
+      ? "bg-white/12 text-white before:absolute before:inset-y-3 before:left-1.5 before:w-1 before:rounded-full before:bg-oro"
       : "text-white/80 hover:bg-white/8 hover:text-white",
   );
 

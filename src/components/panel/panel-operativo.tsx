@@ -64,7 +64,7 @@ export function PanelOperativo({ resumen, ahora }: { resumen: PanelResumen; ahor
                 <Icono className="size-6" />
               </span>
               <span className="flex flex-col">
-                <span className="cifra text-3xl font-bold">{valor}</span>
+                <span className="cifra text-2xl font-bold tracking-tight md:text-3xl">{valor}</span>
                 <span className="text-base text-muted-foreground">{etiqueta}</span>
               </span>
             </Link>
@@ -95,10 +95,7 @@ export function PanelOperativo({ resumen, ahora }: { resumen: PanelResumen; ahor
                     {evento.profesional.nombreCompleto}
                   </Link>
                 ) : null}
-                <time
-                  dateTime={evento.ocurridoEn}
-                  className="text-base text-muted-foreground"
-                >
+                <time dateTime={evento.ocurridoEn} className="text-base text-muted-foreground">
                   {fechaRelativa(evento.ocurridoEn, ahora)}
                 </time>
               </li>

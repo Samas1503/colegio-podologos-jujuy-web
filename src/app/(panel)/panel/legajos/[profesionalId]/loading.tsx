@@ -28,7 +28,7 @@ export default function Loading() {
           <div className="flex flex-col gap-3">
             <Skeleton className="h-7 w-56" />
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-20 w-full rounded-xl" />
+              <Skeleton key={i} className="h-20 w-full rounded-2xl" />
             ))}
           </div>
         </div>

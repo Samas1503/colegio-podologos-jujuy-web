@@ -6,7 +6,8 @@ import { SITIO } from "@/config/sitio";
  * El número de ley sale de `SITIO.ley` (configurable; 5784/18 confirmada en la reunión
  * del 2026-12-13) y se presenta con la plantilla exacta de la spec.
  */
-export const INTRODUCCION_VERIFICACION = "La verificación es pública, gratuita y no exige registrarse.";
+export const INTRODUCCION_VERIFICACION =
+  "La verificación es pública, gratuita y no exige registrarse.";
 
 export const PASOS_VERIFICACION = [
   "Pida al profesional su credencial del Colegio.",

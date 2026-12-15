@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { EstadoSugerencia } from "@/lib/api/tipos";
-import { transicionesSugerencia, LARGO_MINIMO_TEXTO, LARGO_MAXIMO_TEXTO } from "@/lib/sugerencias/estado";
+import {
+  transicionesSugerencia,
+  LARGO_MINIMO_TEXTO,
+  LARGO_MAXIMO_TEXTO,
+} from "@/lib/sugerencias/estado";
 import { gestionarSugerencia } from "@/app/(panel)/panel/sugerencias/[sugerenciaId]/acciones";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -42,7 +46,7 @@ export function GestionSugerencia({
 
   if (estado === "cerrada") {
     return (
-      <p className="rounded-lg border border-border bg-card px-4 py-3 text-base text-muted-foreground">
+      <p className="rounded-xl border border-border bg-card px-4 py-3 text-base text-muted-foreground">
         Esta sugerencia está cerrada y no admite más acciones.
       </p>
     );
@@ -66,7 +70,9 @@ export function GestionSugerencia({
   const enviarRespuesta = () => {
     const largo = respuesta.trim().length;
     if (largo < LARGO_MINIMO_TEXTO || largo > LARGO_MAXIMO_TEXTO) {
-      setErrorRespuesta(`La respuesta tiene que tener entre ${LARGO_MINIMO_TEXTO} y ${LARGO_MAXIMO_TEXTO} caracteres.`);
+      setErrorRespuesta(
+        `La respuesta tiene que tener entre ${LARGO_MINIMO_TEXTO} y ${LARGO_MAXIMO_TEXTO} caracteres.`,
+      );
       return;
     }
     setErrorRespuesta(null);
@@ -80,7 +86,10 @@ export function GestionSugerencia({
       </h2>
 
       {errorEnvio ? (
-        <p role="alert" className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error">
+        <p
+          role="alert"
+          className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error"
+        >
           {errorEnvio}
         </p>
       ) : null}
@@ -97,7 +106,7 @@ export function GestionSugerencia({
               maxLength={LARGO_MAXIMO_TEXTO}
               aria-invalid={Boolean(errorRespuesta)}
               aria-describedby={errorRespuesta ? "error-respuesta-sugerencia" : undefined}
-              className="min-h-24 w-full rounded-lg border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="min-h-24 w-full rounded-xl border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
             {errorRespuesta ? (
               <p id="error-respuesta-sugerencia" className="text-base text-error">
@@ -106,10 +115,20 @@ export function GestionSugerencia({
             ) : null}
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="button" className="min-h-12" disabled={enviando} onClick={enviarRespuesta}>
+            <Button
+              type="button"
+              className="min-h-12"
+              disabled={enviando}
+              onClick={enviarRespuesta}
+            >
               Guardar respuesta
             </Button>
-            <Button type="button" variant="outline" className="min-h-12" onClick={() => setRespondiendo(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-12"
+              onClick={() => setRespondiendo(false)}
+            >
               Cancelar
             </Button>
           </div>
@@ -117,12 +136,22 @@ export function GestionSugerencia({
       ) : (
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {transiciones.puedeRevisar ? (
-            <Button type="button" className="min-h-12" disabled={enviando} onClick={() => void ejecutar("en_revision")}>
+            <Button
+              type="button"
+              className="min-h-12"
+              disabled={enviando}
+              onClick={() => void ejecutar("en_revision")}
+            >
               Tomar en revisión
             </Button>
           ) : null}
           {transiciones.puedeResponder ? (
-            <Button type="button" className="min-h-12" disabled={enviando} onClick={() => setRespondiendo(true)}>
+            <Button
+              type="button"
+              className="min-h-12"
+              disabled={enviando}
+              onClick={() => setRespondiendo(true)}
+            >
               Responder
             </Button>
           ) : null}

@@ -209,7 +209,9 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
       }),
 
     getPanelResumen: () => s<PanelResumen>(rutasApi.panelResumen),
-    listPanelDocumentacionFaltante: (filtros: { estadoHabilitacion?: string; limite?: number; cursor?: string } = {}) =>
+    listPanelDocumentacionFaltante: (
+      filtros: { estadoHabilitacion?: string; limite?: number; cursor?: string } = {},
+    ) =>
       s<Pagina<ProfesionalDocumentacionPendiente>>(
         conConsulta(rutasApi.panelDocumentacionFaltante, filtros),
       ),
@@ -220,8 +222,9 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
         cuerpo: alta,
         idempotencia,
       }),
-    listSolicitudesMatriculacion: (filtros: { estado?: EstadoSolicitudMatriculacion; limite?: number; cursor?: string } = {}) =>
-      s<Pagina<SolicitudMatriculacion>>(conConsulta(rutasApi.solicitudesMatriculacion, filtros)),
+    listSolicitudesMatriculacion: (
+      filtros: { estado?: EstadoSolicitudMatriculacion; limite?: number; cursor?: string } = {},
+    ) => s<Pagina<SolicitudMatriculacion>>(conConsulta(rutasApi.solicitudesMatriculacion, filtros)),
     getSolicitudMatriculacion: (solicitudId: string) =>
       s<SolicitudMatriculacion>(rutasApi.solicitudMatriculacion(solicitudId)),
     resolverSolicitudMatriculacion: (solicitudId: string, resolucion: ResolucionSolicitud) =>
@@ -232,14 +235,14 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
 
     enviarSugerencia: (tipo: "queja" | "sugerencia", texto: string) =>
       s<Sugerencia>(rutasApi.sugerencias, { method: "POST", cuerpo: { tipo, texto } }),
-    listSugerencias: (filtros: { estado?: EstadoSugerencia; limite?: number; cursor?: string } = {}) =>
-      s<Pagina<Sugerencia>>(conConsulta(rutasApi.sugerencias, filtros)),
+    listSugerencias: (
+      filtros: { estado?: EstadoSugerencia; limite?: number; cursor?: string } = {},
+    ) => s<Pagina<Sugerencia>>(conConsulta(rutasApi.sugerencias, filtros)),
     getSugerencia: (sugerenciaId: string) => s<Sugerencia>(rutasApi.sugerencia(sugerenciaId)),
     gestionarSugerencia: (
       sugerenciaId: string,
       cambios: { estado: EstadoSugerencia; respuesta?: string },
-    ) =>
-      s<Sugerencia>(rutasApi.sugerencia(sugerenciaId), { method: "PATCH", cuerpo: cambios }),
+    ) => s<Sugerencia>(rutasApi.sugerencia(sugerenciaId), { method: "PATCH", cuerpo: cambios }),
 
     /** Tablero del panel: cada bloque llega en null si el rol no tiene su permiso de base. */
     getEstadisticas: (consulta: { anio?: number } = {}) =>

@@ -79,7 +79,7 @@ export function ListaLegajos({
         ))}
       </ul>
 
-      <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
         <Table>
           <TableCaption className="sr-only">
             Legajos con foto, nombre, matrícula y estado de habilitación.
@@ -114,7 +114,7 @@ export function ListaLegajos({
           {error ? (
             <p
               role="alert"
-              className="rounded-lg border border-error bg-error-fondo px-4 py-3 text-base text-error"
+              className="rounded-2xl border border-error bg-error-fondo px-4 py-3 text-base text-error"
             >
               {error}
             </p>

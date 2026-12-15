@@ -7,6 +7,7 @@ import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { ContenidoMarkdown } from "@/components/contenido/markdown";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   FechasCapacitacion,
@@ -54,7 +55,7 @@ export function VacioCapacitacion({ seccion }: { seccion: "cursos" | "eventos" }
 export function EsqueletoDetalle() {
   return (
     <ZonaCargando etiqueta="Cargando capacitación…">
-      <Skeleton className="h-56 w-full rounded-xl" />
+      <Skeleton className="h-56 w-full rounded-3xl" />
       <Skeleton className="h-9 w-2/3" />
       <Skeleton className="h-5 w-1/3" />
       <Skeleton className="h-28 w-full" />
@@ -96,6 +97,8 @@ export async function DetalleCapacitacion({
   }
 
   const jsonLd = jsonLdEvento(contenido);
+  const rotulo = seccion === "cursos" ? "Curso" : "Evento";
+  const acentoTexto = seccion === "cursos" ? "text-acento-1-texto" : "text-acento-2-texto";
 
   return (
     <article className="flex max-w-3xl flex-col gap-6 py-8">
@@ -107,10 +110,15 @@ export async function DetalleCapacitacion({
           }}
         />
       ) : null}
-      <header className="overflow-hidden rounded-xl border border-border bg-card">
+      <header className="tarjeta-flotante overflow-hidden">
         <PortadaCapacitacion contenido={contenido} className="h-48 w-full sm:h-64" />
         <div className="flex flex-col gap-3 p-5 sm:p-6">
-          <h1 className="text-3xl font-bold leading-tight">{contenido.titulo}</h1>
+          <p className={cn("text-sm font-bold tracking-[0.22em] uppercase", acentoTexto)}>
+            {rotulo}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
+            {contenido.titulo}
+          </h1>
           <FechasCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
           <HorarioCapacitacion inicio={contenido.inicio} fin={contenido.fin} />
           <InsigniasCapacitacion contenido={contenido} />
@@ -120,16 +128,18 @@ export async function DetalleCapacitacion({
           </div>
         </div>
       </header>
-      <ContenidoMarkdown texto={contenido.cuerpo} />
-      {/* Espacio previsto para el bloque de inscripción (anexo de la etapa 3, post-demo). */}
-      <p>
-        <Link
-          href={`/${seccion}`}
-          className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4"
-        >
-          Volver a {ETIQUETA_SECCION[seccion]}
-        </Link>
-      </p>
+      <div className="tarjeta-flotante p-5 md:p-8">
+        <ContenidoMarkdown texto={contenido.cuerpo} />
+        {/* Espacio previsto para el bloque de inscripción (anexo de la etapa 3, post-demo). */}
+        <p className="mt-6">
+          <Link
+            href={`/${seccion}`}
+            className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4"
+          >
+            Volver a {ETIQUETA_SECCION[seccion]}
+          </Link>
+        </p>
+      </div>
     </article>
   );
 }

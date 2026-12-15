@@ -5,11 +5,7 @@ import { esErrorApi } from "@/lib/api/errores";
 import type { Documento, TipoDocumento } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import { formatearFechaHora } from "@/lib/formato";
-import {
-  filaActivaDe,
-  situacionDeTipo,
-  tiposPresentables,
-} from "@/lib/documentacion/circuito";
+import { filaActivaDe, situacionDeTipo, tiposPresentables } from "@/lib/documentacion/circuito";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
@@ -155,7 +151,13 @@ async function ContenidoMiDocumentacion() {
 }
 
 /** Detalle de la fila activa del tipo: estado, fechas, motivo completo y corrección. */
-function FilaDocumento({ documento, profesionalId }: { documento: Documento; profesionalId: string }) {
+function FilaDocumento({
+  documento,
+  profesionalId,
+}: {
+  documento: Documento;
+  profesionalId: string;
+}) {
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-muted/40 p-3">
       <p>

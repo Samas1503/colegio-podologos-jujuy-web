@@ -70,7 +70,9 @@ function EncabezadoCredencial() {
         <p className="mt-[0.6cqw] text-[2.2cqw] font-medium tracking-wider">
           DE LA PROVINCIA DE JUJUY
         </p>
-        <p className="text-[2.2cqw] font-semibold tracking-wider text-oro">{SITIO.ley.toUpperCase()}</p>
+        <p className="text-[2.2cqw] font-semibold tracking-wider text-oro">
+          {SITIO.ley.toUpperCase()}
+        </p>
       </div>
       <p className="shrink-0 self-center rounded-full border-[0.3cqw] border-oro px-[1.8cqw] py-[0.6cqw] text-[1.9cqw] leading-none font-bold tracking-wider text-oro whitespace-nowrap">
         CREDENCIAL PROFESIONAL
@@ -278,7 +280,7 @@ export function CredencialProfesional({
         <div
           role="group"
           aria-label="Cara de la credencial"
-          className="flex w-full max-w-md rounded-lg bg-muted p-1"
+          className="flex w-full max-w-md rounded-full bg-muted p-1"
         >
           {(["frente", "dorso"] as const).map((c) => (
             <button
@@ -286,7 +288,7 @@ export function CredencialProfesional({
               type="button"
               aria-pressed={cara === c}
               onClick={() => setCara(c)}
-              className={`min-h-12 flex-1 rounded-md px-4 text-base ${
+              className={`min-h-12 flex-1 rounded-full px-4 text-base ${
                 cara === c
                   ? "bg-background font-bold text-foreground shadow-sm"
                   : "text-muted-foreground"

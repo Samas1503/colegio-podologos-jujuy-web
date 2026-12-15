@@ -37,7 +37,7 @@ export default function Page(props: PageProps<"/panel/sitio-publico">) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">Agenda de eventos</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Agenda de eventos</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Lo que se publica en el sitio: cursos, eventos, autoridades y legislación.
         </p>

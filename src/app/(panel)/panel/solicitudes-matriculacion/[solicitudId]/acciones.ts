@@ -38,7 +38,11 @@ export async function aprobarSolicitud(
   matricula: string,
   motivo?: string,
 ): Promise<ResultadoResolucion> {
-  return resolver(solicitudId, { resolucion: "aprobada", matricula, ...(motivo ? { motivo } : {}) });
+  return resolver(solicitudId, {
+    resolucion: "aprobada",
+    matricula,
+    ...(motivo ? { motivo } : {}),
+  });
 }
 
 export async function observarSolicitud(

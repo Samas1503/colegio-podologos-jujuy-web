@@ -24,7 +24,7 @@ export function TarjetaGrafico({
     <section
       aria-labelledby={id}
       className={cn(
-        "animacion-entrada flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm md:p-6",
+        "animacion-entrada flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6",
         className,
       )}
     >

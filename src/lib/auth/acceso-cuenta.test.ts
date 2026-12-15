@@ -41,7 +41,10 @@ describe("evaluarAccesoCuenta (RN-0.18)", () => {
   });
 
   it("200 con membresía pendiente es en revisión", async () => {
-    simulados.getMe.mockResolvedValue({ ...sesionBase, membresia: { estadoValidacion: "pendiente" } });
+    simulados.getMe.mockResolvedValue({
+      ...sesionBase,
+      membresia: { estadoValidacion: "pendiente" },
+    });
     expect(await evaluarAccesoCuenta()).toEqual({ estado: "en-revision" });
   });
 

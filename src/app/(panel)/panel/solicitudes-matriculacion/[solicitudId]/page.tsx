@@ -72,7 +72,9 @@ function DetalleSolicitud({
               className="rounded-xl border border-border bg-card px-4 py-3"
             >
               <p className="text-lg font-bold">{documento.tipo}</p>
-              {documento.detalle ? <p className="text-base text-muted-foreground">{documento.detalle}</p> : null}
+              {documento.detalle ? (
+                <p className="text-base text-muted-foreground">{documento.detalle}</p>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -80,7 +82,9 @@ function DetalleSolicitud({
 
       {solicitud.estado === "aprobada" && solicitud.profesionalId ? (
         <div className="flex flex-col gap-2 rounded-xl border border-exito bg-exito-fondo px-4 py-4">
-          <p className="text-lg font-bold text-exito">Solicitud aprobada. El legajo quedó creado en estado pendiente.</p>
+          <p className="text-lg font-bold text-exito">
+            Solicitud aprobada. El legajo quedó creado en estado pendiente.
+          </p>
           <p>
             <Link
               href={`/panel/legajos/${solicitud.profesionalId}`}
@@ -95,15 +99,19 @@ function DetalleSolicitud({
         </div>
       ) : null}
       {solicitud.estado === "observada" ? (
-        <p role="status" className="rounded-xl border border-advertencia bg-advertencia-fondo px-4 py-3 text-lg text-advertencia">
-          Solicitud observada. Contacte a la persona por el correo electrónico o el teléfono declarados.
+        <p
+          role="status"
+          className="rounded-xl border border-advertencia bg-advertencia-fondo px-4 py-3 text-lg text-advertencia"
+        >
+          Solicitud observada. Contacte a la persona por el correo electrónico o el teléfono
+          declarados.
         </p>
       ) : null}
 
       {puedeResolver ? (
         <ResolucionSolicitud solicitudId={solicitud.id} estado={solicitud.estado} />
       ) : solicitud.estado === "nueva" || solicitud.estado === "observada" ? (
-        <p className="rounded-lg border border-border bg-card px-4 py-3 text-base text-muted-foreground">
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-base text-muted-foreground">
           Tiene acceso de lectura. La resolución corresponde a otro rol autorizado.
         </p>
       ) : null}
@@ -146,7 +154,9 @@ async function ContenidoDetalle({ solicitudId }: { solicitudId: string }) {
   );
 }
 
-export default async function Page(props: PageProps<"/panel/solicitudes-matriculacion/[solicitudId]">) {
+export default async function Page(
+  props: PageProps<"/panel/solicitudes-matriculacion/[solicitudId]">,
+) {
   const { solicitudId } = await props.params;
   return (
     <div className="flex flex-col gap-6">
@@ -159,7 +169,7 @@ export default async function Page(props: PageProps<"/panel/solicitudes-matricul
             ← Solicitudes de matriculación
           </Link>
         </nav>
-        <h1 className="text-3xl font-bold">Solicitud de matriculación</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Solicitud de matriculación</h1>
       </div>
       <Suspense
         fallback={

@@ -9,9 +9,7 @@ import { MENSAJE_SIN_PERMISO } from "@/components/estados/estado-sin-permiso";
 
 export type FaltanteEmision = { codigo: string; nombre: string; situacion: string | null };
 
-type ResultadoAccion =
-  | { ok: true }
-  | { ok: false; mensaje: string; faltantes?: FaltanteEmision[] };
+type ResultadoAccion = { ok: true } | { ok: false; mensaje: string; faltantes?: FaltanteEmision[] };
 
 function revalidar(profesionalId: string) {
   revalidatePath(`/panel/legajos/${profesionalId}/credencial`);
@@ -58,7 +56,10 @@ async function faltantesConSituacion(
 ): Promise<FaltanteEmision[]> {
   const lista = error.problema?.documentosFaltantes ?? [];
   try {
-    const { datos: documentos } = await apiServidor().listDocumentos({ profesionalId, limite: 100 });
+    const { datos: documentos } = await apiServidor().listDocumentos({
+      profesionalId,
+      limite: 100,
+    });
     const { datos: tipos } = await apiServidor().listTiposDocumento({ limite: 100 });
     return lista.map((faltante) => {
       const tipo = tipos.find((t) => t.codigo === faltante.codigo);

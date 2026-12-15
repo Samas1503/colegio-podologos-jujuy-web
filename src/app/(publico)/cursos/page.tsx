@@ -38,9 +38,12 @@ async function Listado({
 
 export default function Page(props: PageProps<"/cursos">) {
   return (
-    <div className="flex flex-col gap-6 py-8">
+    <div className="tarjeta-flotante flex flex-col gap-6 p-5 md:p-8">
       <header className="flex max-w-prose flex-col gap-3">
-        <h1 className="text-3xl font-bold">Cursos</h1>
+        <p className="text-sm font-bold tracking-[0.22em] text-acento-1-texto uppercase">
+          Capacitación
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">Cursos</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
           Capacitaciones del Colegio para el ejercicio profesional. Varias propuestas están abiertas
           a profesionales matriculados de otras provincias: cada curso lo indica con una insignia.

@@ -60,7 +60,10 @@ export function esActivo(documento: Documento): boolean {
  * Tipos que el profesional todavía puede presentar: los que no tienen ninguna fila
  * activa. El selector del formulario solo los ofrece (H-1.20).
  */
-export function tiposPresentables(tipos: TipoDocumento[], documentos: Documento[]): TipoDocumento[] {
+export function tiposPresentables(
+  tipos: TipoDocumento[],
+  documentos: Documento[],
+): TipoDocumento[] {
   return tipos.filter(
     (tipo) => !documentos.some((doc) => doc.tipoDocumento.id === tipo.id && esActivo(doc)),
   );
@@ -70,7 +73,10 @@ export function tiposPresentables(tipos: TipoDocumento[], documentos: Documento[
  * Fila activa de un tipo, si existe. A lo sumo hay una por la unicidad activa del
  * backend; si hubiera varias por datos viejos, gana la más reciente.
  */
-export function filaActivaDe(documentos: Documento[], tipoDocumentoId: string): Documento | undefined {
+export function filaActivaDe(
+  documentos: Documento[],
+  tipoDocumentoId: string,
+): Documento | undefined {
   return documentos
     .filter((doc) => doc.tipoDocumento.id === tipoDocumentoId && esActivo(doc))
     .sort((a, b) => (b.presentadoEn ?? "").localeCompare(a.presentadoEn ?? ""))[0];
@@ -92,7 +98,9 @@ export function situacionDeTipo(
 export const TEXTO_SITUACION_APROBADO = "Aprobado";
 
 export function textoSituacion(situacion: SituacionDocumento | "aprobado"): string {
-  return situacion === "aprobado" ? TEXTO_SITUACION_APROBADO : TEXTOS_SITUACION_DOCUMENTO[situacion];
+  return situacion === "aprobado"
+    ? TEXTO_SITUACION_APROBADO
+    : TEXTOS_SITUACION_DOCUMENTO[situacion];
 }
 
 /** Motivo de la revisión: obligatorio de 2 a 500 caracteres al observar o rechazar (RN-1.16). */

@@ -17,9 +17,10 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="flex flex-col gap-6 py-8">
+    <div className="tarjeta-flotante flex flex-col gap-6 p-5 md:p-8">
       <header className="flex max-w-prose flex-col gap-3">
-        <h1 className="text-3xl font-bold">Legislación</h1>
+        <p className="text-sm font-bold tracking-[0.22em] text-acento-3-texto uppercase">Normas</p>
+        <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">Legislación</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
           Normas del ejercicio profesional publicadas por el Colegio. Cuando la norma tiene una
           fuente oficial, el enlace aparece dentro del texto.

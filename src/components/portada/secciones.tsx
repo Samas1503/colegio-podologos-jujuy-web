@@ -37,9 +37,8 @@ export function ElColegio() {
             acento={1}
           />
           <p className="text-lg leading-relaxed text-muted-foreground">
-            El {SITIO.nombre} es el ente regulador provincial de la profesión. No es una escuela
-            ni una institución educativa: no dicta la carrera de podología ni otorga títulos de
-            grado.
+            El {SITIO.nombre} es el ente regulador provincial de la profesión. No es una escuela ni
+            una institución educativa: no dicta la carrera de podología ni otorga títulos de grado.
           </p>
           <p className="text-lg leading-relaxed text-muted-foreground">
             Fue creado en el marco de la {SITIO.ley}. Lleva el registro y la habilitación de los

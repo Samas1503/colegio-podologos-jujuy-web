@@ -59,7 +59,8 @@ export const rutasApi = {
   solicitudMatriculacionPublica: (tenant: string) =>
     `/v1/publico/${id(tenant)}/solicitudes-matriculacion`,
   solicitudesMatriculacion: "/v1/solicitudes-matriculacion",
-  solicitudMatriculacion: (solicitudId: string) => `/v1/solicitudes-matriculacion/${id(solicitudId)}`,
+  solicitudMatriculacion: (solicitudId: string) =>
+    `/v1/solicitudes-matriculacion/${id(solicitudId)}`,
   resolverSolicitudMatriculacion: (solicitudId: string) =>
     `/v1/solicitudes-matriculacion/${id(solicitudId)}/resolver`,
   // Quejas y sugerencias para directivos (anexo de la etapa 3).

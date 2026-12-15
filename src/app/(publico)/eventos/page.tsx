@@ -38,9 +38,10 @@ async function Listado({
 
 export default function Page(props: PageProps<"/eventos">) {
   return (
-    <div className="flex flex-col gap-6 py-8">
+    <div className="tarjeta-flotante flex flex-col gap-6 p-5 md:p-8">
       <header className="flex max-w-prose flex-col gap-3">
-        <h1 className="text-3xl font-bold">Eventos</h1>
+        <p className="text-sm font-bold tracking-[0.22em] text-acento-2-texto uppercase">Agenda</p>
+        <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">Eventos</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
           Jornadas y actividades del Colegio. Algunas están abiertas a profesionales matriculados de
           otras provincias: cada evento lo indica con una insignia.

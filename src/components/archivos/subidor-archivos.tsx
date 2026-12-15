@@ -19,7 +19,7 @@ const ETIQUETAS: Record<ContextoArchivo, string> = {
 
 const ACEPTADOS = ".jpg,.jpeg,.png,.webp,.gif,.pdf,.txt,.doc,.docx";
 const CLASE_SELECT =
-  "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-12 w-full rounded-xl border border-input bg-card px-3.5 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function SubidorArchivos({
   contextoInicial = "documentos/legajo",
@@ -79,7 +79,7 @@ export function SubidorArchivos({
     <form
       ref={formRef}
       onSubmit={subir}
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm"
     >
       {contextoFijo ? (
         <input type="hidden" name="contexto" value={contextoInicial} />
@@ -113,7 +113,7 @@ export function SubidorArchivos({
           <input type="hidden" name="entidadId" value={entidadId} />
         </>
       ) : (
-        <details className="rounded-lg border border-border bg-muted/30 p-3">
+        <details className="rounded-xl border border-border bg-muted/30 p-3">
           <summary className="cursor-pointer font-bold">Vincular a una ficha (opcional)</summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -136,7 +136,7 @@ export function SubidorArchivos({
       {error ? (
         <p
           role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive"
         >
           {error}
         </p>
@@ -144,7 +144,7 @@ export function SubidorArchivos({
       {mensaje ? (
         <p
           role="status"
-          className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-primary"
+          className="rounded-xl border border-exito/40 bg-exito-fondo p-3 text-exito"
         >
           {mensaje}
         </p>

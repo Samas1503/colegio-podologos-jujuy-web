@@ -44,7 +44,8 @@ export function validarSolicitud(borrador: BorradorSolicitud): ErroresSolicitud 
 
   const telefono = normalizarTelefono(borrador.telefono.trim());
   if (!TELEFONO_E164.test(telefono)) {
-    errores.telefono = "Escriba el teléfono con el código de país. Ejemplo ficticio: +540000000000.";
+    errores.telefono =
+      "Escriba el teléfono con el código de país. Ejemplo ficticio: +540000000000.";
   }
 
   const filas = borrador.documentos.map((documento) => {
@@ -61,14 +62,18 @@ export function validarSolicitud(borrador: BorradorSolicitud): ErroresSolicitud 
 
   const cantidad = borrador.documentos.length;
   if (cantidad < 1) errores.documentos = "Declare al menos un documento.";
-  if (cantidad > MAX_DOCUMENTOS) errores.documentos = `Puede declarar hasta ${MAX_DOCUMENTOS} documentos.`;
+  if (cantidad > MAX_DOCUMENTOS)
+    errores.documentos = `Puede declarar hasta ${MAX_DOCUMENTOS} documentos.`;
 
   return errores;
 }
 
 export function hayErrores(errores: ErroresSolicitud): boolean {
   return Boolean(
-    errores.nombreCompleto || errores.email || errores.telefono || errores.documentos ||
+    errores.nombreCompleto ||
+      errores.email ||
+      errores.telefono ||
+      errores.documentos ||
       errores.filas?.some((error) => error !== undefined),
   );
 }

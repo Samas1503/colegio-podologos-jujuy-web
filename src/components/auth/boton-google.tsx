@@ -5,7 +5,9 @@
  * que inicia el OAuth en el servidor: no hay formulario ni contraseña propia.
  */
 export function BotonGoogle({ volver }: { volver?: string }) {
-  const href = volver ? `/ingresar/google?volver=${encodeURIComponent(volver)}` : "/ingresar/google";
+  const href = volver
+    ? `/ingresar/google?volver=${encodeURIComponent(volver)}`
+    : "/ingresar/google";
   return (
     <a
       href={href}

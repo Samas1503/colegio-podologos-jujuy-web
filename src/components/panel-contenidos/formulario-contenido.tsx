@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const CLASE_CONTROL =
-  "w-full rounded-lg border border-input bg-card px-3.5 py-3 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-error";
+  "w-full rounded-xl border border-input bg-card px-3.5 py-3 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-error";
 
 function ErrorCampo({ id, mensaje }: { id: string; mensaje?: string }) {
   if (!mensaje) return null;
@@ -79,7 +79,7 @@ export function FormularioContenido({
           ref={resumenRef}
           tabIndex={-1}
           role="alert"
-          className="flex flex-col gap-2 rounded-xl border border-error bg-error-fondo p-4 outline-none"
+          className="flex flex-col gap-2 rounded-2xl border border-error bg-error-fondo p-4 outline-none"
         >
           <p className="text-lg font-bold text-error">{estado.mensaje}</p>
           {errores ? (
@@ -168,7 +168,7 @@ export function FormularioContenido({
         </div>
         {vistaPrevia ? (
           <div
-            className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4"
+            className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm"
             data-testid="vista-previa"
           >
             <h2 className="text-2xl font-bold">{titulo || "Sin título"}</h2>

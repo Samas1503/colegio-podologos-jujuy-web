@@ -61,7 +61,9 @@ async function ContenidoSugerencia({ sugerenciaId }: { sugerenciaId: string }) {
         <div>
           <dt className="text-base text-muted-foreground">Autor</dt>
           <dd className="text-lg font-bold">
-            {sugerencia.autor ? sugerencia.autor.nombreCompleto : "No visible según la configuración del Colegio"}
+            {sugerencia.autor
+              ? sugerencia.autor.nombreCompleto
+              : "No visible según la configuración del Colegio"}
           </dd>
         </div>
         <div>
@@ -104,7 +106,7 @@ async function ContenidoSugerencia({ sugerenciaId }: { sugerenciaId: string }) {
           tieneRespuesta={Boolean(sugerencia.respuesta)}
         />
       ) : (
-        <p className="rounded-lg border border-border bg-card px-4 py-3 text-base text-muted-foreground">
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-base text-muted-foreground">
           Tiene acceso de lectura. La gestión corresponde a la comisión directiva.
         </p>
       )}
@@ -125,7 +127,7 @@ export default async function Page(props: PageProps<"/panel/sugerencias/[sugeren
             ← Quejas y sugerencias
           </Link>
         </nav>
-        <h1 className="text-3xl font-bold">Detalle de la sugerencia</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Detalle de la sugerencia</h1>
       </div>
       <Suspense
         fallback={

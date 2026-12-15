@@ -17,7 +17,7 @@ export function EsqueletoFormularioLegajo() {
         <Skeleton className="h-6 w-56" />
         <Skeleton className="h-12 w-full" />
       </div>
-      <Skeleton className="h-64 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-2xl" />
       <Skeleton className="h-12 w-40" />
     </div>
   );

@@ -1,9 +1,6 @@
 import { CircleCheck, CircleX, Clock, TriangleAlert } from "lucide-react";
 import type { EstadoDocumento, SituacionDocumento } from "@/lib/api/tipos";
-import {
-  TEXTOS_ESTADO_DOCUMENTO,
-  TEXTOS_SITUACION_DOCUMENTO,
-} from "@/lib/documentacion/circuito";
+import { TEXTOS_ESTADO_DOCUMENTO, TEXTOS_SITUACION_DOCUMENTO } from "@/lib/documentacion/circuito";
 
 const ESTILOS: Record<EstadoDocumento, string> = {
   presentado: "text-primary",

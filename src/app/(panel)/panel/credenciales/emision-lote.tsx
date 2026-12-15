@@ -47,7 +47,7 @@ export function EmisionLote({ cantidadFaltantes }: { cantidadFaltantes: number }
       {fallidas ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-error bg-error-fondo p-4 text-error"
+          className="flex items-start gap-2 rounded-2xl border border-error bg-error-fondo p-4 text-error"
         >
           <CircleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
           <div className="text-lg text-foreground">

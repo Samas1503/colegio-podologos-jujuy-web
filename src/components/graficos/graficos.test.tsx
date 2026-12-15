@@ -138,6 +138,9 @@ describe("gráficos", () => {
     const enlace = screen.getByRole("link");
     expect(enlace).toHaveAttribute("href", "/panel/legajos");
     expect(enlace).toHaveTextContent("1.234Matriculados18 habilitados");
-    expect(enlace.className).toContain("degradado-acento-1");
+    // El ícono viaja en un chip del acento del tema (suave + texto), no en una tarjeta degradada.
+    const chip = enlace.querySelector(".bg-acento-1-suave");
+    expect(chip).not.toBeNull();
+    expect(chip?.className).toContain("text-acento-1-texto");
   });
 });

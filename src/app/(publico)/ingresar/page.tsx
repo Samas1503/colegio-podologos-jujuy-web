@@ -36,9 +36,9 @@ function CuentaSinAcceso() {
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
       <h2 className="text-2xl font-bold">Esta cuenta no tiene acceso</h2>
       <p className="text-lg">
-        Esta cuenta de Google no tiene acceso al sistema del Colegio. Si es profesional
-        matriculado, verifique que sea el correo que declaró en su legajo; si el problema sigue,
-        avísele a secretaría.
+        Esta cuenta de Google no tiene acceso al sistema del Colegio. Si es profesional matriculado,
+        verifique que sea el correo que declaró en su legajo; si el problema sigue, avísele a
+        secretaría.
       </p>
       <form action={cerrarSesion}>
         <Button type="submit" variant="outline" className="min-h-12 w-full sm:w-auto">
@@ -130,7 +130,11 @@ async function ContenidoIngreso({
 
           {esDev ? (
             <>
-              <div className="flex items-center gap-4" role="separator" aria-label="Solo para pruebas">
+              <div
+                className="flex items-center gap-4"
+                role="separator"
+                aria-label="Solo para pruebas"
+              >
                 <span aria-hidden="true" className="h-px flex-1 bg-border" />
                 <span className="text-base font-bold text-muted-foreground uppercase tracking-wide">
                   Solo para pruebas
@@ -158,10 +162,15 @@ async function ContenidoIngreso({
         </>
       )}
 
-      {acceso.estado === "validada" || acceso.estado === "sin-acceso" || acceso.estado === "en-revision" ? null : (
+      {acceso.estado === "validada" ||
+      acceso.estado === "sin-acceso" ||
+      acceso.estado === "en-revision" ? null : (
         <p className="text-base text-muted-foreground">
           ¿Terminó la carrera de podología y quiere ejercer en Jujuy?{" "}
-          <Link href="/matricularme" className="font-bold text-primary underline underline-offset-4">
+          <Link
+            href="/matricularme"
+            className="font-bold text-primary underline underline-offset-4"
+          >
             Inicie su solicitud de matriculación
           </Link>
           .
@@ -173,11 +182,24 @@ async function ContenidoIngreso({
 
 export default function Page(props: PageProps<"/ingresar">) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <h1 className="text-3xl font-bold">Ingresar al portal</h1>
-      <Suspense fallback={<CargandoIngreso />}>
-        <ContenidoIngreso searchParams={props.searchParams} />
-      </Suspense>
+    <div className="tarjeta-flotante relative overflow-hidden p-5 md:p-8">
+      <div
+        aria-hidden="true"
+        className="halo-acento absolute -top-32 -right-24 size-96 bg-acento-1-borde/45"
+      />
+      <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <header className="flex flex-col gap-3">
+          <p className="text-sm font-bold tracking-[0.22em] text-acento-1-texto uppercase">
+            Acceso al portal
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
+            Ingresar al portal
+          </h1>
+        </header>
+        <Suspense fallback={<CargandoIngreso />}>
+          <ContenidoIngreso searchParams={props.searchParams} />
+        </Suspense>
+      </div>
     </div>
   );
 }

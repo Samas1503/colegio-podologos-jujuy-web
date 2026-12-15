@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 export type MarcaDia = "actividad" | "publicado" | "borrador";
 
 const CELDA =
-  "min-h-11 text-base data-[today=true]:bg-verde-100 data-[today=true]:font-bold " +
-  "data-[today=true]:text-verde-900 data-[selected=true]:bg-primary " +
+  "min-h-11 text-base data-[today=true]:bg-acento-1-suave data-[today=true]:font-bold " +
+  "data-[today=true]:text-acento-1-texto data-[selected=true]:bg-primary " +
   "data-[selected=true]:text-primary-foreground";
 
 const NAV = "size-11 [&_svg]:size-5";
@@ -73,14 +73,14 @@ export function CalendarioActividades({
                       <span
                         key={marca}
                         aria-hidden="true"
-                        className="absolute bottom-1 left-1/2 inline-block size-2 -translate-x-1/2 rounded-full border-2 border-oro-600 bg-transparent"
+                        className="absolute bottom-1 left-1/2 inline-block size-2 -translate-x-1/2 rounded-full border-2 border-acento-3 bg-transparent"
                       />
                     ) : (
                       <Calendar.CellIndicator
                         key={marca}
                         className={cn(
                           "size-2 rounded-full",
-                          marca === "publicado" ? "bg-exito" : "bg-primary",
+                          marca === "publicado" ? "bg-exito" : "bg-acento-2",
                         )}
                       />
                     ),

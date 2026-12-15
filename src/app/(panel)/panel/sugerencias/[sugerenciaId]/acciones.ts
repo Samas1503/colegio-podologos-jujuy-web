@@ -26,6 +26,9 @@ export async function gestionarSugerencia(
         return { ok: false, mensaje: "No tiene permiso para gestionar la bandeja." };
       }
     }
-    return { ok: false, mensaje: mensajeDeError(error, "No pudimos guardar el cambio. Intente de nuevo.") };
+    return {
+      ok: false,
+      mensaje: mensajeDeError(error, "No pudimos guardar el cambio. Intente de nuevo."),
+    };
   }
 }

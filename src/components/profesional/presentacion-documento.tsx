@@ -36,7 +36,9 @@ async function subirRespaldo(
     return { error: cuerpo?.mensaje ?? "No pudimos subir el archivo. Intente de nuevo." };
   }
   const cuerpo = (await respuesta.json()) as { id?: string };
-  return cuerpo.id ? { id: cuerpo.id } : { error: "No pudimos subir el archivo. Intente de nuevo." };
+  return cuerpo.id
+    ? { id: cuerpo.id }
+    : { error: "No pudimos subir el archivo. Intente de nuevo." };
 }
 
 /**

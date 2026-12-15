@@ -27,7 +27,7 @@ function CargandoEncabezado() {
           <Skeleton className="h-7 w-3/4 rounded-lg" />
           <Skeleton className="h-6 w-1/2 rounded-lg" />
         </div>
-        <Skeleton className="h-10 w-48 rounded-xl" />
+        <Skeleton className="h-10 w-48 rounded-full" />
       </div>
     </ZonaCargando>
   );
@@ -59,14 +59,14 @@ async function EncabezadoPanel() {
           </p>
         </div>
         {fechaHoy ? (
-          <p className="rounded-xl border bg-card px-4 py-2 text-base font-bold whitespace-nowrap">
+          <p className="rounded-full border bg-card px-4 py-2 text-base font-bold whitespace-nowrap shadow-sm">
             {fechaHoy}
           </p>
         ) : null}
       </header>
 
       {tambienProfesional ? (
-        <p className="rounded-xl border bg-card px-4 py-3">
+        <p className="rounded-2xl border bg-card px-4 py-3 shadow-sm">
           Su cuenta también es de profesional matriculado:{" "}
           <Link href="/profesional" className="font-bold text-primary underline underline-offset-4">
             ir a mi espacio
@@ -135,7 +135,7 @@ async function SeccionEstadisticas() {
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Panel del Colegio</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Panel del Colegio</h1>
       <Suspense fallback={<CargandoEncabezado />}>
         <EncabezadoPanel />
       </Suspense>

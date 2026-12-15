@@ -68,7 +68,9 @@ export function ResolucionSolicitud({
       return;
     }
     setErrorMatricula(null);
-    void ejecutar(() => aprobarSolicitud(solicitudId, matricula.trim(), motivo.trim() || undefined));
+    void ejecutar(() =>
+      aprobarSolicitud(solicitudId, matricula.trim(), motivo.trim() || undefined),
+    );
   };
 
   const enviarObservacion = () => {
@@ -96,7 +98,10 @@ export function ResolucionSolicitud({
       </h2>
 
       {errorEnvio ? (
-        <p role="alert" className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error">
+        <p
+          role="alert"
+          className="rounded-xl border border-error bg-error-fondo px-4 py-3 text-lg text-error"
+        >
           {errorEnvio}
         </p>
       ) : null}
@@ -133,7 +138,7 @@ export function ResolucionSolicitud({
           maxLength={500}
           aria-invalid={Boolean(errorMotivo)}
           aria-describedby={errorMotivo ? "error-resolucion-motivo" : undefined}
-          className="min-h-12 w-full rounded-lg border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="min-h-12 w-full rounded-xl border border-input bg-transparent px-3.5 py-2 text-lg transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         {errorMotivo ? (
           <p id="error-resolucion-motivo" className="text-base text-error">
@@ -184,7 +189,10 @@ export function ResolucionSolicitud({
         ) : null}
       </div>
 
-      <AlertDialog open={confirmando === "aprobar"} onOpenChange={(open) => !open && setConfirmando(null)}>
+      <AlertDialog
+        open={confirmando === "aprobar"}
+        onOpenChange={(open) => !open && setConfirmando(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Aprobar la solicitud</AlertDialogTitle>
@@ -210,7 +218,10 @@ export function ResolucionSolicitud({
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={confirmando === "rechazar"} onOpenChange={(open) => !open && setConfirmando(null)}>
+      <AlertDialog
+        open={confirmando === "rechazar"}
+        onOpenChange={(open) => !open && setConfirmando(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Rechazar la solicitud</AlertDialogTitle>
