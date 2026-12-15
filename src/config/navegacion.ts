@@ -94,6 +94,13 @@ export const enlacesPanel = [
     icono: "legajos",
   },
   {
+    href: "/panel/sugerencias",
+    permiso: "sugerencias.leer",
+    etiqueta: "Quejas y sugerencias",
+    descripcion: "Buzón de la comisión directiva.",
+    icono: "usuarios",
+  },
+  {
     href: "/panel/credenciales",
     permiso: "credenciales.emitir",
     etiqueta: "Credenciales",
@@ -159,6 +166,13 @@ export const enlacesProfesional = [
     etiqueta: "Mi credencial",
     descripcion: "Credencial y código QR.",
     icono: "credenciales",
+  },
+  {
+    href: "/profesional/sugerencias",
+    permiso: "sugerencias.registrar",
+    etiqueta: "Quejas y sugerencias",
+    descripcion: "Escribir a la comisión directiva.",
+    icono: "usuarios",
   },
 ] as const satisfies readonly EnlaceNav[];
 
