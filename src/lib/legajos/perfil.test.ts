@@ -156,6 +156,29 @@ describe("formacionInternaDe", () => {
   });
 });
 
+describe("formacionPublicaDe", () => {
+  it("quita documentoId y estado de validación y conserva tieneRespaldo", () => {
+    const publica = formacionPublicaDe([
+      {
+        id: "f1",
+        tipo: "especializacion",
+        titulo: "Especialización en pie diabético",
+        institucion: "Universidad Ejemplo",
+        documentoId: "doc-secreto",
+        estadoValidacion: "validada",
+        validadaEn: "2026-01-10T00:00:00Z",
+      },
+    ]);
+    expect(publica).toHaveLength(1);
+    const item = publica[0]!;
+    expect(item).not.toHaveProperty("documentoId");
+    expect(item).not.toHaveProperty("estadoValidacion");
+    expect(item).not.toHaveProperty("validadaEn");
+    expect(item.tieneRespaldo).toBe(true);
+    expect(item.tipo).toBe("especializacion");
+  });
+});
+
 describe("ordenarFormacion", () => {
   it("ordena especializaciones primero y dentro de cada tipo por fecha descendente", () => {
     const items = [

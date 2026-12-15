@@ -41,7 +41,7 @@ const TITULOS = {
   500: "Error interno",
 };
 
-function problema(res, status, codigo, extra = {}) {
+function problema(res, status, codigo, extensiones = {}, cabeceras = {}) {
   enviar(
     res,
     status,
@@ -51,8 +51,9 @@ function problema(res, status, codigo, extra = {}) {
       status,
       codigo,
       requestId: "00000000-0000-4000-8000-00000000e2e0",
+      ...extensiones,
     },
-    extra,
+    cabeceras,
   );
 }
 
@@ -144,12 +145,23 @@ const resumen = ({ id, nombreCompleto, matricula, estadoHabilitacion }) => ({
   estadoHabilitacion,
 });
 
+// RN-1.18: un tipo obligatorio está «sin aprobar» cuando no hay ningún documento
+// aprobado de ese tipo. La situación lo cuenta en texto: en revisión si hay una
+// presentación esperando, observado o rechazado si la última revisión terminó así,
+// o sin presentar si nunca hubo una fila activa.
 function faltantesDe(profesionalId) {
   const docs = estado.documentos.filter((d) => d.profesionalId === profesionalId);
   return TIPOS_DOCUMENTO.filter(
     (t) =>
-      t.obligatorio && !docs.some((d) => d.tipoDocumento.id === t.id && d.estado === "presentado"),
-  );
+      t.obligatorio && !docs.some((d) => d.tipoDocumento.id === t.id && d.estado === "aprobado"),
+  ).map((t) => {
+    const delTipo = docs.filter((d) => d.tipoDocumento.id === t.id);
+    let situacion = "sin_presentar";
+    if (delTipo.some((d) => d.estado === "presentado")) situacion = "en_revision";
+    else if (delTipo.some((d) => d.estado === "observado")) situacion = "observado";
+    else if (delTipo.some((d) => d.estado === "rechazado")) situacion = "rechazado";
+    return { ...t, situacion };
+  });
 }
 
 // Datos personales solo para presidencia y secretaría (o el propio profesional en /yo).
@@ -163,7 +175,6 @@ function detalle(p, sesion) {
     apellido: p.apellido,
     fechaAltaMatricula: p.fechaAltaMatricula,
     fotoUrl: p.fotoUrl,
-    especialidades: p.especialidades,
     lugarAtencion: p.lugarAtencion,
     datosPersonales: verPersonales ? p.datosPersonales : null,
     datos: p.datos,
@@ -171,11 +182,11 @@ function detalle(p, sesion) {
     creadoEn: p.creadoEn,
     actualizadoEn: p.actualizadoEn,
     documentacion: {
-      presentados: docs.filter((d) => d.estado === "presentado").length,
+      presentados: docs.filter((d) => d.estado !== "rechazado").length,
       faltantes: faltantesDe(p.id).length,
     },
     credencial: cred ? { id: cred.id, emitidaEn: cred.emitidaEn } : null,
-    formacion: formacionPlanaDe(p.id),
+    formacion: estado.formacion.get(p.id) ?? [],
   };
 }
 
@@ -198,28 +209,14 @@ function nuevoToken() {
   return `tokenEmitidoEnPrueba${String(estado.contadorCredenciales).padStart(23, "0")}`;
 }
 
-const vacia = () => ({ titulos: [], certificaciones: [], cursos: [] });
-const formacionDe = (id) => estado.formacion.get(id) ?? vacia();
-// El backend entrega la formación interna como lista plana discriminada por `tipo`.
-const formacionPlanaDe = (id) => {
-  const f = formacionDe(id);
-  return [
-    ...f.titulos.map((t) => ({ ...t, tipo: "titulo" })),
-    ...f.certificaciones.map((c) => ({ ...c, tipo: "certificacion" })),
-    ...f.cursos.map((c) => ({ ...c, tipo: "curso" })),
-  ];
-};
+// Formación interna: lista plana por ítem, como la devuelve el backend runtime.
+const formacionPlanaDe = (id) =>
+  (estado.formacion.get(id) ?? []).map(({ profesionalId, ...item }) => item);
+// Formación pública: solo ítems validados, sin documentoId ni estado de validación (RN-1.21).
 function formacionPublica(id) {
-  const f = formacionDe(id);
-  const limpiar = ({ documentoId, ...resto }) => ({
-    ...resto,
-    respaldoDocumental: Boolean(documentoId),
-  });
-  return {
-    titulos: f.titulos.map(limpiar),
-    certificaciones: f.certificaciones.map(limpiar),
-    cursos: f.cursos.map(limpiar),
-  };
+  return (estado.formacion.get(id) ?? [])
+    .filter((item) => item.estadoValidacion === "validada")
+    .map(({ profesionalId, documentoId, estadoValidacion, validadaEn, ...item }) => item);
 }
 const contenidoPublicoDe = ({
   id,
@@ -244,6 +241,19 @@ const visiblePublico = (c) => c.publicado && !c.eliminadoEn;
 const HTML_PELIGROSO = /<script|<iframe|javascript:/i;
 
 const permitido = (sesion, roles) => sesion.roles.some((r) => roles.includes(r));
+
+/** Evento de dominio del panel: solo tipo, cuándo y legajo afectado (RN-1.22). */
+function registrarActividad(tipo, profesionalId) {
+  estado.actividad.unshift({
+    tipo,
+    ocurridoEn: new Date().toISOString(),
+    profesionalId: profesionalId ?? null,
+  });
+  if (estado.actividad.length > 50) estado.actividad.length = 50;
+}
+
+const ROLES_REVISION = ["presidencia", "secretaria"];
+const ROLES_PANEL = ["presidencia", "secretaria"];
 
 const ROLES_TABLERO = ["presidencia", "secretaria", "tesoreria", "administrador_institucion"];
 const ROLES_USUARIOS = ["presidencia", "secretaria", "administrador_institucion"];
@@ -300,12 +310,6 @@ function estadisticasDe(sesion, anio) {
             p.lugarAtencion ? p.lugarAtencion.split(",").at(-1).trim() : "Sin dato",
           )
             .map(([localidad, cantidad]) => ({ localidad, cantidad }))
-            .sort(descendente),
-          especialidades: contar(
-            profesionales.flatMap((p) => p.especialidades ?? []),
-            (e) => e,
-          )
-            .map(([especialidad, cantidad]) => ({ especialidad, cantidad }))
             .sort(descendente),
           sinFechaAlta: profesionales.filter((p) => !p.fechaAltaMatricula).length,
         }
@@ -436,7 +440,7 @@ async function atender(req, res) {
     if (metodo === "OPTIONS") return enviar(res, 204, undefined, extra);
     const token = decodeURIComponent(mVerif[1]);
     if (token === TOKEN_LIMITE)
-      return problema(res, 429, "DEMASIADAS_SOLICITUDES", { ...extra, "Retry-After": "60" });
+      return problema(res, 429, "DEMASIADAS_SOLICITUDES", {}, { ...extra, "Retry-After": "60" });
     for (const [profesionalId, c] of estado.credenciales) {
       if (c.token !== token) continue;
       const p = estado.profesionales.find((x) => x.id === profesionalId);
@@ -452,7 +456,7 @@ async function atender(req, res) {
         extra,
       );
     }
-    return problema(res, 404, "NO_ENCONTRADO", extra);
+    return problema(res, 404, "NO_ENCONTRADO", {}, extra);
   }
 
   // Portada pública de un curso o evento publicado: los bytes de una imagen, o 404 uniforme.
@@ -538,11 +542,71 @@ async function atender(req, res) {
         fotoUrl: p.fotoUrl,
         matricula: p.matricula,
         estadoHabilitacion: p.estadoHabilitacion,
-        especialidades: p.especialidades,
         formacion: formacionPublica(p.id),
       });
     }
   }
+
+  // Envío público de la solicitud de matriculación: sin sesión, con Idempotency-Key.
+  if (ruta === `/v1/publico/${TENANT.slug}/solicitudes-matriculacion` && metodo === "POST") {
+    const clave = req.headers["idempotency-key"];
+    if (!clave || typeof clave !== "string" || clave.length < 8 || clave.length > 200) {
+      return problema(res, 400, "SOLICITUD_INVALIDA");
+    }
+    const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+    const nombre = typeof cuerpo.nombreCompleto === "string" ? cuerpo.nombreCompleto.trim() : "";
+    const email = typeof cuerpo.email === "string" ? cuerpo.email.trim() : "";
+    const telefono = typeof cuerpo.telefono === "string" ? cuerpo.telefono.trim() : "";
+    const documentos = Array.isArray(cuerpo.documentos) ? cuerpo.documentos : [];
+    const documentosValidos =
+      documentos.length >= 1 &&
+      documentos.every(
+        (d) =>
+          d &&
+          typeof d === "object" &&
+          typeof d.tipo === "string" &&
+          d.tipo.trim().length >= 2 &&
+          d.tipo.length <= 100 &&
+          (d.detalle == null || (typeof d.detalle === "string" && d.detalle.length <= 500)),
+      );
+    if (
+      nombre.length < 2 ||
+      nombre.length > 200 ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+      email.length > 320 ||
+      !/^\+?[0-9 ().-]{6,40}$/.test(telefono) ||
+      !documentosValidos
+    ) {
+      return problema(res, 400, "SOLICITUD_INVALIDA");
+    }
+    // Idempotencia por clave: misma clave devuelve la misma solicitud con 200.
+    const repetida = estado.solicitudesMatriculacion.find((x) => x.claveIdempotencia === clave);
+    if (repetida) {
+      const { claveIdempotencia, ...salida } = repetida;
+      return enviar(res, 200, salida);
+    }
+    estado.contadorSolicitudes += 1;
+    const nueva = {
+      id: `a0000000-0000-4000-9000-${String(estado.contadorSolicitudes).padStart(12, "0")}`,
+      nombreCompleto: nombre,
+      email,
+      telefono,
+      documentos: documentos.map((d) => ({
+        tipo: d.tipo.trim(),
+        detalle: d.detalle ?? null,
+      })),
+      estado: "nueva",
+      motivoResolucion: null,
+      profesionalId: null,
+      claveIdempotencia: clave,
+      creadaEn: new Date().toISOString(),
+      resueltaEn: null,
+    };
+    estado.solicitudesMatriculacion.push(nueva);
+    const { claveIdempotencia, ...salida } = nueva;
+    return enviar(res, 201, salida, { Location: `/v1/solicitudes-matriculacion/${nueva.id}` });
+  }
+
 
   if (ruta === "/v1/auth/dev/sesion" && metodo === "POST") {
     const cuerpo = await leerCuerpo(req).catch(() => undefined);
@@ -574,11 +638,14 @@ async function atender(req, res) {
     return enviar(res, 200, {
       ...resumen(p),
       fotoUrl: p.fotoUrl,
-      especialidades: p.especialidades,
       fechaAltaMatricula: p.fechaAltaMatricula,
       datosPersonales: p.datosPersonales,
       formacion: formacionPlanaDe(p.id),
-      documentacionFaltante: faltantesDe(p.id).map(({ codigo, nombre }) => ({ codigo, nombre })),
+      documentacionFaltante: faltantesDe(p.id).map(({ codigo, nombre, situacion }) => ({
+        codigo,
+        nombre,
+        situacion,
+      })),
     });
   }
 
@@ -633,6 +700,7 @@ async function atender(req, res) {
       actualizadoEn: ahora,
     };
     estado.profesionales.push(p);
+    registrarActividad("legajo.crear", p.id);
     return enviar(res, 201, detalle(p, sesion), { Location: `/v1/profesionales/${p.id}` });
   }
 
@@ -765,6 +833,449 @@ async function atender(req, res) {
     }
   }
 
+  // === Reunión 2026-12-13: documentación propia, revisión, validación, panel y CSV ===
+
+  // Documentos propios del profesional (`documento.presentar`, alcance propio).
+  const mMisDocs = /^\/v1\/profesionales\/yo\/documentos(?:\/([^/]+))?$/.exec(ruta);
+  if (mMisDocs) {
+    if (!sesion.roles.includes("profesional")) return problema(res, 403, "SIN_PERMISO");
+    if (!sesion.profesionalId) return problema(res, 403, "PROFESIONAL_NO_VINCULADO");
+    const propiosId = sesion.profesionalId;
+    if (!mMisDocs[1] && metodo === "GET") {
+      const filas = estado.documentos
+        .filter((d) => d.profesionalId === propiosId)
+        .sort((a, b) => (b.presentadoEn ?? "").localeCompare(a.presentadoEn ?? ""));
+      return enviar(res, 200, { datos: filas, siguienteCursor: null });
+    }
+    if (!mMisDocs[1] && metodo === "POST") {
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      const tipo = TIPOS_DOCUMENTO.find((t) => t.id === cuerpo.tipoDocumentoId);
+      if (!tipo) return problema(res, 400, "SOLICITUD_INVALIDA");
+      const anio = cuerpo.anio ?? 0;
+      const activos = estado.documentos.filter(
+        (d) =>
+          d.profesionalId === propiosId &&
+          d.tipoDocumento.id === tipo.id &&
+          (d.anio ?? 0) === anio &&
+          ["presentado", "aprobado", "observado"].includes(d.estado),
+      );
+      if (activos.length > 0) return problema(res, 409, "DOCUMENTO_DUPLICADO");
+      if (cuerpo.archivoId) {
+        const arch = estado.archivos.find((a) => a.id === cuerpo.archivoId);
+        if (!arch || arch.contexto !== "documentos/legajo" || arch.entidadId !== propiosId) {
+          return problema(res, 422, "REFERENCIA_INVALIDA");
+        }
+      }
+      estado.contadorDocumentos += 1;
+      const doc = {
+        id: `50000000-0000-4000-9000-${String(estado.contadorDocumentos).padStart(12, "0")}`,
+        profesionalId: propiosId,
+        tipoDocumento: { id: tipo.id, codigo: tipo.codigo, nombre: tipo.nombre },
+        estado: "presentado",
+        anio: cuerpo.anio ?? null,
+        presentadoEn: new Date().toISOString(),
+        archivoId: cuerpo.archivoId ?? null,
+        motivoRevision: null,
+        revisadoEn: null,
+      };
+      estado.documentos.push(doc);
+      registrarActividad("documento.presentar", propiosId);
+      return enviar(res, 201, doc, { Location: `/v1/profesionales/yo/documentos/${doc.id}` });
+    }
+    if (mMisDocs[1] && metodo === "PATCH") {
+      const doc = estado.documentos.find(
+        (d) => d.id === mMisDocs[1] && d.profesionalId === propiosId,
+      );
+      if (!doc) return problema(res, 404, "NO_ENCONTRADO");
+      if (!["presentado", "observado"].includes(doc.estado)) {
+        return problema(res, 409, "TRANSICION_INVALIDA");
+      }
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      if (!cuerpo.archivoId || cuerpo.archivoId === doc.archivoId) {
+        return problema(res, 400, "SOLICITUD_INVALIDA");
+      }
+      const arch = estado.archivos.find((a) => a.id === cuerpo.archivoId);
+      if (!arch || arch.contexto !== "documentos/legajo" || arch.entidadId !== propiosId) {
+        return problema(res, 422, "REFERENCIA_INVALIDA");
+      }
+      doc.archivoId = cuerpo.archivoId;
+      doc.estado = "presentado";
+      doc.motivoRevision = null;
+      doc.revisadoEn = null;
+      doc.presentadoEn = new Date().toISOString();
+      registrarActividad("documento.presentar", propiosId);
+      return enviar(res, 200, doc);
+    }
+  }
+
+  // Revisión de documentación (`documento.revisar`: presidencia y secretaría).
+  const mRevision = /^\/v1\/documentos\/([^/]+)\/(aprobar|observar|rechazar)$/.exec(ruta);
+  if (mRevision && metodo === "POST") {
+    if (!permitido(sesion, ROLES_REVISION)) return problema(res, 403, "SIN_PERMISO");
+    const [, documentoId, accion] = mRevision;
+    const doc = estado.documentos.find((d) => d.id === documentoId);
+    if (!doc) return problema(res, 404, "NO_ENCONTRADO");
+    if (!["presentado", "aprobado"].includes(doc.estado)) {
+      return problema(res, 409, "TRANSICION_INVALIDA");
+    }
+    const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+    if (accion !== "aprobar") {
+      const motivo = typeof cuerpo.motivo === "string" ? cuerpo.motivo.trim() : "";
+      if (motivo.length < 2 || motivo.length > 500) return problema(res, 400, "SOLICITUD_INVALIDA");
+      doc.motivoRevision = motivo;
+    } else {
+      doc.motivoRevision = null;
+    }
+    const anterior = doc.estado;
+    doc.estado = accion === "aprobar" ? "aprobado" : accion === "observar" ? "observado" : "rechazado";
+    doc.revisadoEn = new Date().toISOString();
+    // RN-1.20: si el respaldo deja de estar aprobado, los ítems validados contra él
+    // vuelven a pendiente en la misma transacción.
+    if (anterior === "aprobado" && doc.estado !== "aprobado") {
+      for (const items of estado.formacion.values()) {
+        for (const item of items) {
+          if (item.documentoId === doc.id && item.estadoValidacion === "validada") {
+            item.estadoValidacion = "pendiente";
+            item.validadaEn = null;
+          }
+        }
+      }
+    }
+    registrarActividad(`documento.${accion === "observar" ? "observar" : accion === "rechazar" ? "rechazar" : "aprobar"}`, doc.profesionalId);
+    return enviar(res, 200, doc);
+  }
+
+  // Validación de formación (`formacion.validar`: presidencia y secretaría).
+  const mValidacion = /^\/v1\/profesionales\/([^/]+)\/formacion\/([^/]+)\/(validar|revocar-validacion)$/.exec(ruta);
+  if (mValidacion && metodo === "POST") {
+    if (!permitido(sesion, ROLES_REVISION)) return problema(res, 403, "SIN_PERMISO");
+    const [, profesionalId, formacionId, accion] = mValidacion;
+    const items = estado.formacion.get(profesionalId);
+    const item = items?.find((x) => x.id === formacionId);
+    if (!item) return problema(res, 404, "NO_ENCONTRADO");
+    if (accion === "validar") {
+      // Idempotente: repetir sobre validada devuelve 200 sin cambios.
+      if (item.estadoValidacion !== "validada") {
+        const respaldo = item.documentoId
+          ? estado.documentos.find((d) => d.id === item.documentoId)
+          : null;
+        if (!respaldo || respaldo.profesionalId !== profesionalId || respaldo.estado !== "aprobado") {
+          return problema(res, 422, "RESPALDO_NO_APROBADO");
+        }
+        item.estadoValidacion = "validada";
+        item.validadaEn = new Date().toISOString();
+        registrarActividad("formacion.validar", profesionalId);
+      }
+      const { profesionalId: _p, ...salida } = item;
+      return enviar(res, 200, salida);
+    }
+    // revocar-validacion: motivo requerido, idempotente sobre pendiente.
+    const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+    const motivo = typeof cuerpo.motivo === "string" ? cuerpo.motivo.trim() : "";
+    if (motivo.length < 2 || motivo.length > 500) return problema(res, 400, "SOLICITUD_INVALIDA");
+    item.estadoValidacion = "pendiente";
+    item.validadaEn = null;
+    const { profesionalId: _p, ...salida } = item;
+    return enviar(res, 200, salida);
+  }
+
+  // Panel de inicio (`panel.leer`: presidencia y secretaría; «A definir» = denegado).
+  if (ruta === "/v1/panel/resumen" && metodo === "GET") {
+    if (!permitido(sesion, ROLES_PANEL)) return problema(res, 403, "SIN_PERMISO");
+    const profesionales = estado.profesionales;
+    const incompletos = profesionales.filter((p) => faltantesDe(p.id).length > 0).length;
+    const actividadReciente = estado.actividad.slice(0, 10).map((evento) => {
+      const p = profesionales.find((x) => x.id === evento.profesionalId);
+      return {
+        tipo: evento.tipo,
+        ocurridoEn: evento.ocurridoEn,
+        profesional: p ? { id: p.id, nombreCompleto: p.nombreCompleto, matricula: p.matricula } : null,
+      };
+    });
+    return enviar(res, 200, {
+      generadoEn: new Date().toISOString(),
+      matriculados: {
+        registrados: profesionales.length,
+        habilitados: profesionales.filter((p) => p.estadoHabilitacion === "habilitado").length,
+        noHabilitados: profesionales.filter((p) => p.estadoHabilitacion === "no_habilitado").length,
+        pendientes: profesionales.filter((p) => p.estadoHabilitacion === "pendiente").length,
+      },
+      documentacion: {
+        incompletos,
+        presentacionesEnRevision: estado.documentos.filter((d) => d.estado === "presentado").length,
+      },
+      actividadReciente,
+    });
+  }
+
+  if (ruta === "/v1/panel/documentacion-faltante" && metodo === "GET") {
+    if (!permitido(sesion, ROLES_PANEL)) return problema(res, 403, "SIN_PERMISO");
+    const estadoH = url.searchParams.get("estadoHabilitacion");
+    const filas = estado.profesionales
+      .filter((p) => p.id !== ID_PROFESIONAL_CON_ERROR && (!estadoH || p.estadoHabilitacion === estadoH))
+      .map((p) => {
+        const pendientes = faltantesDe(p.id);
+        const contar = (sit) => pendientes.filter((t) => t.situacion === sit).length;
+        return {
+          profesional: {
+            id: p.id,
+            nombreCompleto: p.nombreCompleto,
+            matricula: p.matricula,
+            estadoHabilitacion: p.estadoHabilitacion,
+          },
+          sinPresentar: contar("sin_presentar"),
+          enRevision: contar("en_revision"),
+          observados: contar("observado"),
+          rechazados: contar("rechazado"),
+          tiposPendientes: pendientes.map((t) => ({
+            id: t.id,
+            codigo: t.codigo,
+            nombre: t.nombre,
+            situacion: t.situacion,
+          })),
+          total: pendientes.length,
+        };
+      })
+      .filter((f) => f.total > 0)
+      .sort(
+        (a, b) =>
+          b.total - a.total ||
+          a.profesional.nombreCompleto.localeCompare(b.profesional.nombreCompleto, "es") ||
+          a.profesional.id.localeCompare(b.profesional.id),
+      )
+      .map(({ total, ...resto }) => resto);
+    return paginar(res, filas, url);
+  }
+
+  // Exportación CSV auditada (`profesional.exportar`, mismo valor de matriz que panel.leer).
+  if (ruta === "/v1/profesionales/exportacion" && metodo === "GET") {
+    if (!permitido(sesion, ROLES_PANEL)) return problema(res, 403, "SIN_PERMISO");
+    const formato = url.searchParams.get("formato") ?? "csv";
+    if (formato !== "csv") return problema(res, 400, "SOLICITUD_INVALIDA");
+    const estadoH = url.searchParams.get("estadoHabilitacion");
+    const verPersonales = permitido(sesion, ROLES_GESTION);
+    const filas = estado.profesionales
+      .filter((p) => p.id !== ID_PROFESIONAL_CON_ERROR && (!estadoH || p.estadoHabilitacion === estadoH))
+      .sort(
+        (a, b) =>
+          (a.apellido ?? "").localeCompare(b.apellido ?? "", "es") ||
+          (a.nombre ?? "").localeCompare(b.nombre ?? "", "es") ||
+          a.matricula.localeCompare(b.matricula),
+      );
+    const celda = (valor) => {
+      let texto = valor == null ? "" : String(valor);
+      if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
+      if (/[;"\n\r]/.test(texto)) texto = `"${texto.replace(/"/g, '""')}"`;
+      return texto;
+    };
+    const estadoTexto = { habilitado: "habilitado", no_habilitado: "no habilitado", pendiente: "pendiente" };
+    const fechaTexto = (iso) => {
+      if (!iso) return "";
+      const [aaaa, mm, dd] = iso.slice(0, 10).split("-");
+      return `${dd}/${mm}/${aaaa}`;
+    };
+    const encabezado = [
+      "Matrícula",
+      "Nombre completo",
+      "Apellido",
+      "Nombre",
+      "Estado de habilitación",
+      "Fecha de alta de matrícula",
+      "Documentación completa",
+      "Obligatorios sin aprobar",
+      "Credencial vigente",
+      ...(verPersonales ? ["DNI", "Fecha de nacimiento", "Teléfono", "Email", "Domicilio"] : []),
+    ];
+    const lineas = filas.map((p) => {
+      const faltantes = faltantesDe(p.id).length;
+      const base = [
+        p.matricula,
+        p.nombreCompleto,
+        p.apellido ?? "",
+        p.nombre ?? "",
+        estadoTexto[p.estadoHabilitacion] ?? p.estadoHabilitacion,
+        fechaTexto(p.fechaAltaMatricula),
+        faltantes === 0 ? "si" : "no",
+        String(faltantes),
+        estado.credenciales.has(p.id) ? "si" : "no",
+      ];
+      if (verPersonales) {
+        const dp = p.datosPersonales ?? {};
+        base.push(dp.dni ?? "", fechaTexto(dp.fechaNacimiento), dp.telefono ?? "", dp.email ?? "", dp.domicilio ?? "");
+      }
+      return base.map(celda).join(";");
+    });
+    const csv = `\uFEFF${encabezado.map(celda).join(";")}\r\n${lineas.join("\r\n")}\r\n`;
+    registrarActividad("profesional.exportar", null);
+    res.writeHead(200, {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="legajos-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.csv"`,
+      "Cache-Control": "no-store",
+    });
+    return res.end(csv);
+  }
+
+  // === Solicitudes de matriculación de recién egresados (etapa 3, reunión 2026-12-13) ===
+
+  const mSolicitudes = /^\/v1\/solicitudes-matriculacion(?:\/([^/]+)(\/resolver)?)?$/.exec(ruta);
+  if (mSolicitudes) {
+    const [, solicitudId, resolver] = mSolicitudes;
+    const ROLES_SOLICITUD = ["presidencia", "secretaria"];
+    if (!solicitudId && metodo === "GET") {
+      if (!permitido(sesion, ROLES_SOLICITUD)) return problema(res, 403, "SIN_PERMISO");
+      const estadoF = url.searchParams.get("estado");
+      const filas = estado.solicitudesMatriculacion
+        .filter((x) => !estadoF || x.estado === estadoF)
+        .sort((a, b) => b.creadaEn.localeCompare(a.creadaEn))
+        .map(({ claveIdempotencia, ...resto }) => resto);
+      return paginar(res, filas, url);
+    }
+    const solicitud = estado.solicitudesMatriculacion.find((x) => x.id === solicitudId);
+    if (!solicitud) return problema(res, 404, "NO_ENCONTRADO");
+    if (!resolver && metodo === "GET") {
+      if (!permitido(sesion, ROLES_SOLICITUD)) return problema(res, 403, "SIN_PERMISO");
+      const { claveIdempotencia, ...salida } = solicitud;
+      return enviar(res, 200, salida);
+    }
+    if (resolver && metodo === "POST") {
+      if (!permitido(sesion, ROLES_SOLICITUD)) return problema(res, 403, "SIN_PERMISO");
+      if (["aprobada", "rechazada"].includes(solicitud.estado)) {
+        return problema(res, 409, "SOLICITUD_YA_RESUELTA");
+      }
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      const motivo = typeof cuerpo.motivo === "string" ? cuerpo.motivo.trim() : "";
+      if (cuerpo.resolucion === "aprobada") {
+        const matricula = typeof cuerpo.matricula === "string" ? cuerpo.matricula.trim() : "";
+        if (!matricula) return problema(res, 400, "SOLICITUD_INVALIDA");
+        if (
+          estado.profesionales.some(
+            (p) => p.matricula.toLowerCase() === matricula.toLowerCase(),
+          )
+        ) {
+          return problema(res, 409, "MATRICULA_DUPLICADA");
+        }
+        // En la misma transacción nace el legajo pendiente (RN-3.16).
+        const ahoraIso = new Date().toISOString();
+        const profesionalNuevo = {
+          id: `30000000-0000-4000-9000-${String(700 + estado.contadorSolicitudes).padStart(12, "0")}`,
+          nombreCompleto: solicitud.nombreCompleto,
+          matricula,
+          estadoHabilitacion: "pendiente",
+          datos: {},
+          datosPersonales: {
+            dni: null,
+            fechaNacimiento: null,
+            telefono: solicitud.telefono,
+            email: solicitud.email,
+            domicilio: null,
+          },
+          userId: null,
+          creadoEn: ahoraIso,
+          actualizadoEn: ahoraIso,
+        };
+        estado.profesionales.push(profesionalNuevo);
+        solicitud.estado = "aprobada";
+        solicitud.motivoResolucion = motivo || null;
+        solicitud.profesionalId = profesionalNuevo.id;
+        solicitud.resueltaEn = ahoraIso;
+        registrarActividad("legajo.crear", profesionalNuevo.id);
+        const { claveIdempotencia, ...salida } = solicitud;
+        return enviar(res, 200, salida);
+      }
+      if (cuerpo.resolucion === "observada" || cuerpo.resolucion === "rechazada") {
+        if (motivo.length < 2) return problema(res, 400, "SOLICITUD_INVALIDA");
+        solicitud.estado = cuerpo.resolucion;
+        solicitud.motivoResolucion = motivo;
+        solicitud.resueltaEn = new Date().toISOString();
+        const { claveIdempotencia, ...salida } = solicitud;
+        return enviar(res, 200, salida);
+      }
+      return problema(res, 400, "SOLICITUD_INVALIDA");
+    }
+  }
+
+  // === Quejas y sugerencias para directivos (anexo de la etapa 3) ===
+
+  const autorDe = (profesionalId) => {
+    const p = estado.profesionales.find((x) => x.id === profesionalId);
+    return p ? { nombreCompleto: p.nombreCompleto, matricula: p.matricula } : null;
+  };
+  const sugerenciaDto = (x) => ({
+    id: x.id,
+    tipo: x.tipo,
+    texto: x.texto,
+    estado: x.estado,
+    autor: autorDe(x.autorProfesionalId),
+    respuesta: x.respuesta,
+    creadaEn: x.creadaEn,
+    respondidaEn: x.respondidaEn,
+  });
+
+  const mSugerencias = /^\/v1\/sugerencias(?:\/([^/]+))?$/.exec(ruta);
+  if (mSugerencias) {
+    const [, sugerenciaId] = mSugerencias;
+    if (!sugerenciaId && metodo === "POST") {
+      // El envío es solo del profesional matriculado con legajo vinculado.
+      if (!sesion.roles.includes("profesional")) return problema(res, 403, "SIN_PERMISO");
+      if (!sesion.profesionalId) return problema(res, 403, "PROFESIONAL_NO_VINCULADO");
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      const texto = typeof cuerpo.texto === "string" ? cuerpo.texto.trim() : "";
+      if (!["queja", "sugerencia"].includes(cuerpo.tipo) || texto.length < 10 || texto.length > 5000) {
+        return problema(res, 400, "SOLICITUD_INVALIDA");
+      }
+      estado.contadorSugerencias += 1;
+      const nueva = {
+        id: `b0000000-0000-4000-9000-${String(estado.contadorSugerencias).padStart(12, "0")}`,
+        tipo: cuerpo.tipo,
+        texto,
+        estado: "nueva",
+        autorProfesionalId: sesion.profesionalId,
+        respuesta: null,
+        creadaEn: new Date().toISOString(),
+        respondidaEn: null,
+      };
+      estado.sugerencias.push(nueva);
+      return enviar(res, 201, sugerenciaDto(nueva), { Location: `/v1/sugerencias/${nueva.id}` });
+    }
+    // Lectura y gestión: solo presidencia mientras PA-3.15 esté abierta.
+    if (!permitido(sesion, ["presidencia"])) return problema(res, 403, "SIN_PERMISO");
+    if (!sugerenciaId && metodo === "GET") {
+      const estadoF = url.searchParams.get("estado");
+      const filas = estado.sugerencias
+        .filter((x) => !estadoF || x.estado === estadoF)
+        .sort((a, b) => b.creadaEn.localeCompare(a.creadaEn))
+        .map(sugerenciaDto);
+      return paginar(res, filas, url);
+    }
+    const x = estado.sugerencias.find((y) => y.id === sugerenciaId);
+    if (!x) return problema(res, 404, "NO_ENCONTRADO");
+    if (metodo === "GET") return enviar(res, 200, sugerenciaDto(x));
+    if (metodo === "PATCH") {
+      const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
+      const TRANSICIONES = {
+        nueva: ["en_revision", "cerrada"],
+        en_revision: ["respondida", "cerrada"],
+        respondida: ["cerrada"],
+        cerrada: [],
+      };
+      const destino = cuerpo.estado;
+      if (!TRANSICIONES[x.estado]?.includes(destino)) return problema(res, 409, "ESTADO_INVALIDO");
+      if (destino === "respondida") {
+        const respuesta = typeof cuerpo.respuesta === "string" ? cuerpo.respuesta.trim() : x.respuesta;
+        if (!respuesta || respuesta.length < 10 || respuesta.length > 5000) {
+          return problema(res, 400, "SOLICITUD_INVALIDA");
+        }
+        x.respuesta = respuesta;
+        x.respondidaEn = new Date().toISOString();
+      } else if (x.estado !== "cerrada" && typeof cuerpo.respuesta === "string" && cuerpo.respuesta.trim().length >= 10) {
+        x.respuesta = cuerpo.respuesta.trim();
+        x.respondidaEn = new Date().toISOString();
+      }
+      x.estado = destino;
+      return enviar(res, 200, sugerenciaDto(x));
+    }
+  }
+
   const mProf = /^\/v1\/profesionales\/([^/]+)(\/credencial(\/revocar)?)?$/.exec(ruta);
   if (mProf) {
     const [, id, subruta, revocar] = mProf;
@@ -793,6 +1304,7 @@ async function atender(req, res) {
     if (!permitido(sesion, ROLES_GESTION)) return problema(res, 403, "SIN_PERMISO");
     if (revocar && metodo === "POST") {
       if (!estado.credenciales.delete(p.id)) return problema(res, 404, "NO_ENCONTRADO");
+      registrarActividad("credencial.revocar", p.id);
       return enviar(res, 204);
     }
     if (metodo === "GET") {
@@ -800,11 +1312,21 @@ async function atender(req, res) {
       return c ? enviar(res, 200, c) : problema(res, 404, "NO_ENCONTRADO");
     }
     if (metodo === "POST") {
+      // RN-1.18: ningún obligatorio sin aprobar; el 409 lista los faltantes por catálogo.
+      const faltantes = faltantesDe(p.id);
+      if (faltantes.length > 0) {
+        return problema(res, 409, "DOCUMENTACION_INCOMPLETA", {
+          documentosFaltantes: faltantes
+            .map(({ codigo, nombre }) => ({ codigo, nombre }))
+            .sort((a, b) => a.codigo.localeCompare(b.codigo)),
+        });
+      }
       estado.credenciales.set(p.id, {
         id: `60000000-0000-4000-9000-${String(estado.contadorCredenciales).padStart(12, "0")}`,
         emitidaEn: new Date().toISOString(),
         token: nuevoToken(),
       });
+      registrarActividad("credencial.emitir", p.id);
       return enviar(res, 201, credencialDetalle(p));
     }
   }

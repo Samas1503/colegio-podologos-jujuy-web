@@ -41,6 +41,30 @@ export const rutasApi = {
   estadisticas: "/v1/estadisticas",
   perfilPublico: (tenant: string, profesionalId: string) =>
     `/v1/publico/${id(tenant)}/profesionales/${id(profesionalId)}`,
+  // Reunión 2026-12-13: circuito de documentación, revisión y validación de formación.
+  misDocumentos: "/v1/profesionales/yo/documentos",
+  miDocumento: (documentoId: string) => `/v1/profesionales/yo/documentos/${id(documentoId)}`,
+  aprobarDocumento: (documentoId: string) => `/v1/documentos/${id(documentoId)}/aprobar`,
+  observarDocumento: (documentoId: string) => `/v1/documentos/${id(documentoId)}/observar`,
+  rechazarDocumento: (documentoId: string) => `/v1/documentos/${id(documentoId)}/rechazar`,
+  validarFormacion: (profesionalId: string, formacionId: string) =>
+    `/v1/profesionales/${id(profesionalId)}/formacion/${id(formacionId)}/validar`,
+  revocarValidacionFormacion: (profesionalId: string, formacionId: string) =>
+    `/v1/profesionales/${id(profesionalId)}/formacion/${id(formacionId)}/revocar-validacion`,
+  // Panel de inicio y exportación.
+  panelResumen: "/v1/panel/resumen",
+  panelDocumentacionFaltante: "/v1/panel/documentacion-faltante",
+  exportacionProfesionales: "/v1/profesionales/exportacion",
+  // Solicitudes de matriculación de recién egresados (etapa 3).
+  solicitudMatriculacionPublica: (tenant: string) =>
+    `/v1/publico/${id(tenant)}/solicitudes-matriculacion`,
+  solicitudesMatriculacion: "/v1/solicitudes-matriculacion",
+  solicitudMatriculacion: (solicitudId: string) => `/v1/solicitudes-matriculacion/${id(solicitudId)}`,
+  resolverSolicitudMatriculacion: (solicitudId: string) =>
+    `/v1/solicitudes-matriculacion/${id(solicitudId)}/resolver`,
+  // Quejas y sugerencias para directivos (anexo de la etapa 3).
+  sugerencias: "/v1/sugerencias",
+  sugerencia: (sugerenciaId: string) => `/v1/sugerencias/${id(sugerenciaId)}`,
 } as const;
 
 type ValorConsulta = string | number | boolean | null | undefined;
