@@ -577,3 +577,170 @@ La etapa 3 lee el estado de habilitación que esta etapa mantiene. La etapa 2 us
 | T-1.18 | Construir administración de tipos de documento dentro de `/panel/documentacion`.                                                                                                                 | `e2e/etapa-1/tipos-documento.spec.ts › «gestiona tipos de documento»` pasa.             |
 | T-1.19 | Implementar emisión y revocación de credencial con confirmaciones y `Idempotency-Key` opcional en emisión.                                                                                       | Tests de emisión y revocación verdes.                                                   |
 | T-1.20 | Cambiar la verificación a marco SSR + consulta desde el navegador directo a la API por P-42.                                                                                                     | Skeleton visible, CSP permite la API y los tres estados e2e siguen verdes.              |
+
+## 16. Actualización 2026-12-14 — documentación con circuito de revisión, validación de formación, panel de inicio y exportación
+
+Salida de la [reunión con el Colegio del 2026-12-13](../referencias/reunion-2026-12-13.md) (requerimientos 6 y 7, y decisión de entrega). **Esta sección manda sobre cualquier sección anterior que difiera.** Mandan el contrato y las reglas del backend: [spec de la etapa 1 del backend](https://github.com/Samas1503/gestion-profesionales-api/blob/docs/specs-etapas/docs/specs/etapa-1-legajos-y-credencial.md) (sección 16: RN-1.15 a RN-1.25 y HU-1.16 a HU-1.21). El ingreso deja de ser con correo y contraseña: pasa a cuenta de Google según la sección 16 de la [spec de etapa 0](etapa-0-fundacion-ux-y-sistema-de-diseno.md) y el [ADR 0007](../adr/0007-ingreso-con-cuenta-de-google.md); las historias H-1.1 y la pantalla «Ingreso» de la sección 6 quedan actualizadas por esa sección. El aviso de credenciales de prueba se rige por el [ADR 0008](../adr/0008-credenciales-de-prueba-hasta-el-dominio-propio.md).
+
+Permisos nuevos que la interfaz consume tal como llegan en `/v1/auth/me`: `documento.revisar`, `documento.presentar`, `formacion.validar`, `panel.leer` y `profesional.exportar`. Los valores «A definir» de la matriz del backend se comportan como denegado: la interfaz no muestra la acción y, si alguien fuerza la URL, el estado «Sin permiso» es la cara visible del 403.
+
+### 16.1 Historias de usuario agregadas
+
+#### H-1.20 — presentar un documento con respaldo digital
+
+**Dado** un profesional con legajo vinculado en `/profesional/mi-documentacion` y el tipo «DNI» cargado como obligatorio sin presentar.
+**Cuando** elige el tipo, adjunta el archivo y confirma.
+**Entonces** el documento aparece con estado «Presentado, en revisión» y un aviso de que el personal del Colegio lo va a revisar.
+**Y cuando** intenta presentar de nuevo el mismo tipo y año, **entonces** el formulario no se lo ofrece: el tipo ya figura con su estado.
+**Y cuando** la API responde `422 REFERENCIA_INVALIDA` por un archivo que no corresponde, **entonces** ve «El archivo no se puede usar para este documento. Subilo de nuevo.»
+
+#### H-1.21 — corregir un documento observado
+
+**Dado** un documento del profesional en estado «Observado» con el motivo «La imagen está borrosa».
+**Cuando** entra a `/profesional/mi-documentacion`.
+**Entonces** ve el motivo completo en texto, la fecha de la revisión y la acción «Volver a presentar».
+**Y cuando** adjunta un archivo nuevo y confirma, **entonces** el documento vuelve a «Presentado, en revisión» sobre la misma fila.
+**Y dado** un documento «Aprobado» o «Rechazado», **cuando** mira la fila, **entonces** no hay acción de edición: el aprobado está cerrado y el rechazado explica que tiene que presentarlo de nuevo como una presentación nueva.
+
+#### H-1.22 — revisar documentación como secretaría
+
+**Dado** secretaría en la ficha del legajo, pestaña «Documentación», con un documento «Presentado, en revisión».
+**Cuando** elige «Aprobar» y confirma.
+**Entonces** el documento pasa a «Aprobado» sin motivo.
+**Y cuando** elige «Observar» y escribe el motivo «Falta la firma», **entonces** el documento pasa a «Observado» con ese motivo visible para el profesional.
+**Y cuando** intenta observar o rechazar con el motivo vacío, **entonces** el formulario no se envía y marca el campo como obligatorio.
+**Y cuando** la API responde `409 TRANSICION_INVALIDA` porque otro usuario ya revisó el documento, **entonces** ve «Este documento ya fue revisado. Se actualizó el estado.» y la fila se refresca.
+
+#### H-1.23 — tesorería no revisa
+
+**Dado** tesorería con permiso de lectura de documentos en la ficha del legajo.
+**Cuando** mira la pestaña «Documentación».
+**Entonces** ve los estados de cada documento pero no las acciones «Aprobar», «Observar» ni «Rechazar», porque `documento.revisar` no está habilitado para ese rol.
+
+#### H-1.24 — emisión bloqueada por documentación incompleta
+
+**Dado** secretaría en `/panel/legajos/[profesionalId]/credencial` de un legajo con un documento obligatorio sin aprobar.
+**Cuando** confirma la emisión.
+**Entonces** la API responde `409 DOCUMENTACION_INCOMPLETA` y la pantalla muestra «No se puede emitir la credencial: falta aprobar documentación obligatoria.» seguido de la lista de los tipos faltantes con su situación («Sin presentar», «En revisión», «Observado»), cada uno enlazando a la pestaña «Documentación» del legajo.
+**Y dado** el legajo completo, **cuando** emite, **entonces** la credencial se emite igual que antes.
+
+#### H-1.25 — validar una especialización contra su respaldo
+
+**Dado** presidencia en la ficha del legajo, sección «Formación», con una especialización en estado «Pendiente de validación» que tiene un documento aprobado vinculado.
+**Cuando** elige «Validar» y confirma.
+**Entonces** el ítem pasa a «Validada» con la fecha, y en el perfil público esa formación empieza a mostrarse.
+**Y cuando** elige «Revocar validación» sobre una validada y escribe el motivo, **entonces** vuelve a «Pendiente de validación» y desaparece del perfil público.
+**Y cuando** el respaldo vinculado no está aprobado, **entonces** la acción «Validar» no se ofrece y una nota explica: «Primero tiene que estar aprobado el documento de respaldo.»
+
+#### H-1.26 — orden de exhibición de la formación
+
+**Dado** un legajo con especializaciones, diplomas, cursos y otros ítems.
+**Cuando** alguien mira el perfil público, el legajo propio o la ficha interna.
+**Entonces** la formación se muestra primero especializaciones, después diplomas, cursos y por último otros; dentro de cada tipo, de la más reciente a la más vieja.
+**Y cuando** mira el perfil público, **entonces** solo ve los ítems validados: lo pendiente de validación no se publica.
+
+#### H-1.27 — panel de inicio de presidencia y secretaría
+
+**Dado** secretaría que entra a `/panel` con legajos en estados variados.
+**Cuando** carga la página.
+**Entonces** ve tarjetas con los conteos de registrados, habilitados y pendientes; el conteo de matriculados con documentación incompleta y el de presentaciones en revisión; y una lista «Actividad reciente» de hasta 10 entradas que solo muestra qué pasó, cuándo y sobre qué legajo, nunca actor, IP ni detalle técnico.
+**Y cuando** entra a la bandeja «Documentación faltante», **entonces** ve los legajos con obligatorios sin aprobar, ordenados de más incompleto a menos, con el desglose por situación de cada tipo y enlace a la ficha.
+**Y dado** tesorería, **cuando** entra a `/panel`, **entonces** no ve estas tarjetas ni la bandeja hasta que PA-1.15 se cierre, porque `panel.leer` está «A definir» para ese rol.
+
+#### H-1.28 — exportar legajos a CSV
+
+**Dado** presidencia en `/panel/legajos`.
+**Cuando** elige «Exportar CSV» y confirma en el diálogo que avisa que la descarga incluye datos personales según sus permisos y que queda registrada.
+**Entonces** se descarga el archivo `legajos-AAAAMMDD.csv`, se muestra el aviso «Exportación registrada» y la acción queda auditada.
+**Y dado** un rol sin `profesional.exportar`, **cuando** mira la lista, **entonces** no existe la acción «Exportar CSV».
+**Y dado** tesorería, **cuando** fuerza la descarga por URL, **entonces** el backend responde 403 y la interfaz muestra el estado «Sin permiso».
+
+### 16.2 Reglas visibles agregadas
+
+- **RN-1.15.** Estados del documento en texto: «Presentado, en revisión», «Aprobado», «Observado» y «Rechazado», siempre con ícono y texto, nunca solo color. «Sin presentar» no es una fila: es la ausencia del documento y se muestra como tal en la lista de requeridos. Toda presentación entra «en revisión», la suba el profesional o la registre el personal por la documentación física recibida en secretaría.
+- **RN-1.16.** Observar y rechazar exigen motivo visible de 2 a 500 caracteres; aprobar no admite motivo. El motivo se muestra completo al profesional, sin recortes ni tooltips.
+- **RN-1.17.** El circuito es una máquina de estados: las acciones que no aplican al estado actual no se renderizan. Si el estado cambió en el servidor, la interfaz se refresca y explica, nunca muestra una acción vieja como disponible.
+- **RN-1.18.** «Documentación incompleta» significa al menos un documento obligatorio sin aprobar. La emisión de credencial se ofrece siempre, pero el `409 DOCUMENTACION_INCOMPLETA` muestra la lista de faltantes con sus situaciones y enlaces; no se esconde el botón, porque la explicación es más útil que la ausencia.
+- **RN-1.19.** La subida de respaldos usa el subidor de archivos de la etapa 0 con contexto `documentos/legajo`; los estados de carga, error y archivo demasiado grande (`413 CUERPO_DEMASIADO_GRANDE` → «El archivo supera el tamaño permitido.») son los de la sección 16 de la etapa 0. El profesional solo puede adjuntar archivos que subió él mismo.
+- **RN-1.20.** Validar formación exige un documento de respaldo aprobado del mismo profesional; sin respaldo aprobado la acción no se ofrece y la nota lo explica. Revocar exige motivo. Toda edición del contenido del ítem lo devuelve a «Pendiente de validación» y la interfaz lo avisa antes de guardar: «Al cambiar estos datos, la validación se pierde y hay que validarla de nuevo.»
+- **RN-1.21.** El orden de exhibición de la formación es especializaciones, diplomas, cursos y otros; dentro de cada tipo, de más reciente a más viejo. El perfil público solo muestra ítems validados. Las etiquetas visibles son «Especialización», «Diploma», «Curso» y «Otro».
+- **RN-1.22.** El panel de inicio es una vista operativa, no la auditoría: «Actividad reciente» muestra solo tipo de evento en texto claro («Se presentó documentación», «Se aprobó un documento», «Se emitió una credencial»), cuándo y el legajo afectado con enlace. Nunca actor, IP, dispositivo ni diff. Las tarjetas de conteo enlazan a la vista filtrada correspondiente.
+- **RN-1.23.** La exportación CSV se anuncia como acción con consecuencias: el diálogo de confirmación dice que el archivo puede incluir datos personales, que la descarga queda registrada y que hay que guardarlo en un lugar seguro. La interfaz no muestra el contenido del CSV ni lo previsualiza.
+- **RN-1.24.** La entrega de la etapa 1 quedó fijada por la presidencia para el 2026-12-19. Hasta que el Colegio tenga dominio propio, las credenciales impresas y emitidas son de prueba y el aviso del [ADR 0008](../adr/0008-credenciales-de-prueba-hasta-el-dominio-propio.md) se muestra en `/panel/credenciales`, en la confirmación de emisión y en `/profesional/mi-credencial`.
+- **RN-1.25.** Los conteos del panel y la bandeja no inventan datos: si `GET /v1/panel/resumen` falla, la tarjeta muestra el estado de error con reintento; nunca un cero que pueda leerse como dato real.
+- **RN-1.26.** En el detalle interno del legajo, la documentación se agrupa por tipo con la situación de cada uno; el año corriente se destaca. El DNI y los datos personales solo aparecen para roles con `datos_personales.leer`, como antes.
+
+### 16.3 Pantallas y rutas agregadas o modificadas
+
+#### `/profesional/mi-documentacion` (nueva, grupo profesional)
+
+- Propósito: que el profesional presente sus documentos requeridos y siga el estado de cada uno.
+- Guardia: rol `profesional` con legajo vinculado; sin legajo, el estado «Cuenta no vinculada» de siempre.
+- Datos: `GET /v1/profesionales/yo/documentos` y los tipos de documento; mutaciones `POST /v1/profesionales/yo/documentos` y `PATCH /v1/profesionales/yo/documentos/{documentoId}`.
+- Componentes: lista de los tipos requeridos del año con su situación («Sin presentar», «En revisión», «Aprobado», «Observado», «Rechazado»), `SubidorArchivos` de contexto `documentos/legajo`, diálogo de presentación con selector de tipo (solo los que no tienen fila activa), aviso de motivo en observados y rechazados.
+- Estados: carga con esqueleto de filas; vacío («Todavía no presentaste documentación.») con la lista de lo requerido; error con reintento; sin permiso estándar.
+- Textos clave: «El personal del Colegio revisa cada documento. Si algo no está bien, te va a llegar la observación acá mismo.»
+- En móvil, una tarjeta por tipo, con la acción principal de 48px.
+
+#### Ficha de legajo — pestaña «Documentación» (modificada)
+
+- Suma el circuito de revisión: cada documento «En revisión» ofrece «Aprobar», «Observar» y «Rechazar» a roles con `documento.revisar` (presidencia y secretaría hoy). Observar y rechazar abren diálogo con campo de motivo obligatorio y contador de caracteres; aprobar pide confirmación simple. Los errores `409 TRANSICION_INVALIDA` refrescan la fila con el aviso de H-1.22.
+- El personal también registra documentación recibida en papel con el alta existente, que entra directamente «en revisión».
+- Muestra el archivo de respaldo con enlace de descarga autorizada cuando existe.
+
+#### Ficha de legajo — sección «Formación» (modificada)
+
+- Cada ítem muestra su tipo con la etiqueta nueva, su estado de validación («Pendiente de validación» o «Validada» con fecha) y, para roles con `formacion.validar`, las acciones «Validar» y «Revocar validación» según corresponda. Validar exige respaldo aprobado; revocar exige motivo.
+- El orden de exhibición es el de RN-1.21 y el aviso de pérdida de validación al editar es el de RN-1.20.
+
+#### `/panel` — inicio (modificada)
+
+- Para roles con `panel.leer` (presidencia y secretaría hoy), el inicio muestra las tarjetas de conteo de H-1.27, la bandeja «Documentación faltante» (o enlace directo si hay pocos casos) y «Actividad reciente». Para tesorería y administración de la institución, el inicio queda como estaba hasta PA-1.15: no se muestra una sección vacía ni un «sin permiso» embarrado en la página; simplemente no está.
+- La bandeja vive en `/panel/legajos?vista=documentacion` como vista filtrada enriquecida con el desglose por situación, en vez de crear una ruta nueva: reutiliza la convención vigente.
+
+#### `/panel/legajos` — exportación (modificada)
+
+- La acción «Exportar CSV» aparece para roles con `profesional.exportar` en la barra de la lista, con el diálogo de confirmación de RN-1.23. Respeta el filtro de habilitación activo en la URL y lo anuncia: «Se exportan los legajos con el filtro actual: <estado>.»
+
+#### Confirmación de emisión y `/panel/credenciales` (modificada)
+
+- El `409 DOCUMENTACION_INCOMPLETA` se muestra como en H-1.24, con la lista de faltantes enlazada.
+- El aviso de credenciales de prueba del ADR 0008 aparece en la confirmación de emisión («Esta credencial es de prueba hasta que el Colegio tenga su dominio propio.») y como banda informativa en `/panel/credenciales` y `/profesional/mi-credencial`, sin bloquear la operación.
+
+### 16.4 Navegación, accesibilidad y estados
+
+- «Mi documentación» entra al menú del profesional, después de «Mi legajo», visible solo con el permiso `documento.presentar` o el legajo vinculado según `/me`.
+- Los estados de documento usan los cuatro íconos de línea del sistema con texto; el contraste del amarillo de «Observado» se verifica sobre fondo claro (el oro nunca es texto sobre blanco, regla vigente).
+- Los diálogos de revisión atrapan el foco y lo devuelven a la fila; el motivo tiene `aria-describedby` con la explicación de que lo verá el profesional.
+- La descarga del CSV no abre pestaña nueva: es un enlace de descarga directo del servidor de Next que reenvía el archivo, con el token del lado del servidor.
+- Toda acción de escritura usa el patrón de envío no optimista con `Idempotency-Key` cuando el endpoint lo admite; la interfaz deshabilita el botón mientras hay una mutación en vuelo.
+
+### 16.5 Estrategia de tests agregada
+
+- E2E contra la API simulada de cada historia H-1.20 a H-1.28, en celular y escritorio: presentación, corrección de observado, revisión con los tres resultados, bloqueo de emisión con la lista de faltantes, validación y revocación de formación, orden de exhibición, panel con conteos correctos y bandeja ordenada, exportación con confirmación.
+- E2E de permisos: tesorería sin acciones de revisión ni validación; rol sin `profesional.exportar` sin la acción; `/profesional/mi-documentacion` inaccesible para roles del panel.
+- Unit: máquina de estados visible (qué acciones se ofrecen por estado y rol), orden de exhibición de formación, textos exactos de los errores del contrato.
+- Accesibilidad: axe sin violaciones serias en las pantallas nuevas; foco visible en los diálogos.
+- La API simulada incorpora los endpoints nuevos con el estado necesario; los tests aislan datos por tenant ficticio como hoy.
+
+### 16.6 Dependencias, riesgos y preguntas abiertas agregadas
+
+- Depende del almacén de archivos (hoy filesystem del backend; el definitivo en la nube es PA-0.15) y del ingreso con Google (etapa 0, sección 16).
+- Riesgo: la lista exacta de los 15 documentos y cuáles son obligatorios no está confirmada (PA-1.13). Mitigación: el circuito se implementa genérico por tipo; los tipos se cargan como datos cuando el Colegio confirme.
+- Riesgo: credenciales impresas antes de fin de año (PA-1.12) con dominio de prueba. Mitigación: el aviso del ADR 0008 y la puerta del backend que impide credenciales reales sin dominio propio.
+- PA-1.15: si tesorería ve el panel de inicio y la exportación. Hasta cerrarse, no los ve.
+- PA-1.14: contenido exacto de la credencial. El formato visual no cambia con esta actualización.
+
+### 16.7 Tareas agregadas
+
+| Tarea  | Qué incluye                                                                                                                    | Terminado cuando                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| T-1.21 | Construir `/profesional/mi-documentacion` con presentación, estados y corrección de observados.                                | H-1.20 y H-1.21 verdes.                                   |
+| T-1.22 | Sumar el circuito de revisión a la pestaña «Documentación» de la ficha, con motivos y confirmaciones.                          | H-1.22 y H-1.23 verdes.                                   |
+| T-1.23 | Implementar el bloqueo de emisión `DOCUMENTACION_INCOMPLETA` con la lista enlazada de faltantes.                               | H-1.24 verde.                                             |
+| T-1.24 | Sumar validación y revocación de formación con respaldo aprobado, orden de exhibición y aviso de pérdida.                      | H-1.25 y H-1.26 verdes.                                   |
+| T-1.25 | Construir el panel de inicio para `panel.leer` con conteos, bandeja de documentación faltante y actividad reciente minimizada. | H-1.27 verde; tesorería sin tarjetas.                     |
+| T-1.26 | Implementar «Exportar CSV» con confirmación, descarga por el servidor y aviso de registro.                                     | H-1.28 verde.                                             |
+| T-1.27 | Integrar el aviso de credenciales de prueba del ADR 0008 en emisión, credenciales del panel y mi credencial.                   | Texto visible en las tres superficies; test de contenido. |
+| T-1.28 | Extender la API simulada con los endpoints de documentos propios, revisión, validación de formación, panel y exportación.      | Los e2e nuevos corren sin tocar el backend real.          |
+| T-1.29 | Actualizar matriz de rutas y mapa del sitio al implementar cada ruta, en el mismo cambio que `e2e/matriz-rutas-roles.ts`.      | Matriz operativa y documento alineados.                   |
