@@ -140,6 +140,13 @@ export const enlacesProfesional = [
     icono: "legajos",
   },
   {
+    href: "/profesional/mi-documentacion",
+    permiso: "documentos.presentar",
+    etiqueta: "Mi documentación",
+    descripcion: "Presentar y seguir los documentos requeridos.",
+    icono: "documentacion",
+  },
+  {
     href: "/profesional/mi-credencial",
     permiso: "credencial_propia.leer",
     etiqueta: "Mi credencial",

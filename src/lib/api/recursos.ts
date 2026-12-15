@@ -3,6 +3,16 @@ import type { ClienteApi } from "@/lib/api/cliente";
 import { esRol, type Rol } from "@/lib/auth/roles";
 import { formacionInternaDe } from "@/lib/legajos/perfil";
 import type {
+  DocumentoPresentacion,
+  DocumentoRePresentacion,
+  ProfesionalDocumentacionPendiente,
+  PanelResumen,
+  ResolucionSolicitud,
+  SolicitudMatriculacion,
+  SolicitudMatriculacionAlta,
+  EstadoSolicitudMatriculacion,
+  EstadoSugerencia,
+  Sugerencia,
   Contenido,
   ContenidoAlta,
   ContenidoCambios,
@@ -168,6 +178,68 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
       s<ContenidoPublico>(rutasApi.contenidoPublico(tenant, contenidoId)),
     getPerfilPublico: (profesionalId: string) =>
       s<PerfilPublico>(rutasApi.perfilPublico(tenant, profesionalId)),
+
+    // === Reunión 2026-12-13: circuito de documentación, validación, panel y bandejas ===
+
+    listMisDocumentos: () =>
+      s<{ datos: Documento[]; siguienteCursor: string | null }>(rutasApi.misDocumentos),
+    presentarDocumento: (presentacion: DocumentoPresentacion) =>
+      s<Documento>(rutasApi.misDocumentos, { method: "POST", cuerpo: presentacion }),
+    rePresentarDocumento: (documentoId: string, cambios: DocumentoRePresentacion) =>
+      s<Documento>(rutasApi.miDocumento(documentoId), { method: "PATCH", cuerpo: cambios }),
+    aprobarDocumento: (documentoId: string) =>
+      s<Documento>(rutasApi.aprobarDocumento(documentoId), { method: "POST" }),
+    observarDocumento: (documentoId: string, motivo: string) =>
+      s<Documento>(rutasApi.observarDocumento(documentoId), {
+        method: "POST",
+        cuerpo: { motivo },
+      }),
+    rechazarDocumento: (documentoId: string, motivo: string) =>
+      s<Documento>(rutasApi.rechazarDocumento(documentoId), {
+        method: "POST",
+        cuerpo: { motivo },
+      }),
+
+    validarFormacion: (profesionalId: string, formacionId: string) =>
+      s<unknown>(rutasApi.validarFormacion(profesionalId, formacionId), { method: "POST" }),
+    revocarValidacionFormacion: (profesionalId: string, formacionId: string, motivo: string) =>
+      s<unknown>(rutasApi.revocarValidacionFormacion(profesionalId, formacionId), {
+        method: "POST",
+        cuerpo: { motivo },
+      }),
+
+    getPanelResumen: () => s<PanelResumen>(rutasApi.panelResumen),
+    listPanelDocumentacionFaltante: (filtros: { estadoHabilitacion?: string; limite?: number; cursor?: string } = {}) =>
+      s<Pagina<ProfesionalDocumentacionPendiente>>(
+        conConsulta(rutasApi.panelDocumentacionFaltante, filtros),
+      ),
+
+    enviarSolicitudMatriculacion: (alta: SolicitudMatriculacionAlta, idempotencia: string) =>
+      s<SolicitudMatriculacion>(rutasApi.solicitudMatriculacionPublica(tenant), {
+        method: "POST",
+        cuerpo: alta,
+        idempotencia,
+      }),
+    listSolicitudesMatriculacion: (filtros: { estado?: EstadoSolicitudMatriculacion; limite?: number; cursor?: string } = {}) =>
+      s<Pagina<SolicitudMatriculacion>>(conConsulta(rutasApi.solicitudesMatriculacion, filtros)),
+    getSolicitudMatriculacion: (solicitudId: string) =>
+      s<SolicitudMatriculacion>(rutasApi.solicitudMatriculacion(solicitudId)),
+    resolverSolicitudMatriculacion: (solicitudId: string, resolucion: ResolucionSolicitud) =>
+      s<SolicitudMatriculacion>(rutasApi.resolverSolicitudMatriculacion(solicitudId), {
+        method: "POST",
+        cuerpo: resolucion,
+      }),
+
+    enviarSugerencia: (tipo: "queja" | "sugerencia", texto: string) =>
+      s<Sugerencia>(rutasApi.sugerencias, { method: "POST", cuerpo: { tipo, texto } }),
+    listSugerencias: (filtros: { estado?: EstadoSugerencia; limite?: number; cursor?: string } = {}) =>
+      s<Pagina<Sugerencia>>(conConsulta(rutasApi.sugerencias, filtros)),
+    getSugerencia: (sugerenciaId: string) => s<Sugerencia>(rutasApi.sugerencia(sugerenciaId)),
+    gestionarSugerencia: (
+      sugerenciaId: string,
+      cambios: { estado: EstadoSugerencia; respuesta?: string },
+    ) =>
+      s<Sugerencia>(rutasApi.sugerencia(sugerenciaId), { method: "PATCH", cuerpo: cambios }),
 
     /** Tablero del panel: cada bloque llega en null si el rol no tiene su permiso de base. */
     getEstadisticas: (consulta: { anio?: number } = {}) =>
