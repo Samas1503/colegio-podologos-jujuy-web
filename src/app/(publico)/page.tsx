@@ -7,6 +7,7 @@ import {
   AccesosRapidos,
   ElColegio,
   Funciones,
+  LlamadoMatriculacion,
   PasosVerificacion,
 } from "@/components/portada/secciones";
 import { entornoPublico } from "@/config/entorno";
@@ -46,6 +47,7 @@ export default function Page() {
         }}
       />
       <Hero />
+      <LlamadoMatriculacion />
       <ElColegio />
       <Funciones />
       <PasosVerificacion />

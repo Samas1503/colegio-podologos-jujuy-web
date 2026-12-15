@@ -215,7 +215,7 @@ export function crearRecursosApi(cliente: ClienteApi, tenant = "") {
       ),
 
     enviarSolicitudMatriculacion: (alta: SolicitudMatriculacionAlta, idempotencia: string) =>
-      s<SolicitudMatriculacion>(rutasApi.solicitudMatriculacionPublica(tenant), {
+      s<{ recibida: true }>(rutasApi.solicitudMatriculacionPublica(tenant), {
         method: "POST",
         cuerpo: alta,
         idempotencia,
