@@ -3,14 +3,15 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { apiServidor } from "@/lib/api/servidor";
-import type { Estadisticas } from "@/lib/api/tipos";
-import { requerirRoles } from "@/lib/auth/sesion";
+import type { Estadisticas, PanelResumen } from "@/lib/api/tipos";
+import { requerirPermiso, requerirRoles } from "@/lib/auth/sesion";
 import { ROLES_PANEL, ROLES_PROFESIONAL, tieneAlgunRol } from "@/lib/auth/roles";
 import { formatearFecha } from "@/lib/formato";
 import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { ZonaCargando } from "@/components/estados/zona-cargando";
 import { EsqueletoTablero } from "@/components/tablero/esqueleto-tablero";
 import { TableroEstadisticas } from "@/components/tablero/tablero-estadisticas";
+import { PanelOperativo } from "@/components/panel/panel-operativo";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
@@ -77,6 +78,38 @@ async function EncabezadoPanel() {
   );
 }
 
+/**
+ * Vista operativa de presidencia y secretaría (H-1.27): conteos, documentación y
+ * actividad reciente. Sin `panel.leer` la sección simplemente no está (RN: ni sección
+ * vacía ni «sin permiso» embarrado). Un fallo de la API muestra error con reintento,
+ * nunca un cero que pueda leerse como dato real (RN-1.25).
+ */
+async function SeccionPanelOperativo() {
+  const acceso = await requerirPermiso("panel.leer", "/panel");
+  if (acceso.estado !== "permitido") return null;
+
+  let resumen: PanelResumen | null = null;
+  let error: unknown = null;
+  try {
+    resumen = await apiServidor().getPanelResumen();
+  } catch (e) {
+    error = e;
+  }
+
+  if (error) {
+    return (
+      <EstadoPorError
+        error={error}
+        textoError="No pudimos cargar el resumen operativo. Revise su conexión e intente de nuevo."
+        volver="/panel"
+      />
+    );
+  }
+  if (!resumen) return null;
+  await connection();
+  return <PanelOperativo resumen={resumen} ahora={new Date()} />;
+}
+
 /** Estadísticas del tablero: un fallo de la API deja un aviso pero no rompe el inicio. */
 async function SeccionEstadisticas() {
   let estadisticas: Estadisticas | null = null;
@@ -105,6 +138,9 @@ export default function Page() {
       <h1 className="text-3xl font-bold">Panel del Colegio</h1>
       <Suspense fallback={<CargandoEncabezado />}>
         <EncabezadoPanel />
+      </Suspense>
+      <Suspense fallback={<EsqueletoTablero />}>
+        <SeccionPanelOperativo />
       </Suspense>
       <Suspense fallback={<EsqueletoTablero />}>
         <SeccionEstadisticas />

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { apiServidor } from "@/lib/api/servidor";
-import type { FaltanteProfesional, Pagina, TipoDocumento } from "@/lib/api/tipos";
+import type { Pagina, ProfesionalDocumentacionPendiente } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
 import {
-  aniosParaFiltro,
   hrefConFiltrosDocumentacion,
   type FiltrosDocumentacion,
 } from "@/lib/documentacion/filtros";
@@ -11,7 +10,6 @@ import { EstadoPorError } from "@/components/estados/estado-por-error";
 import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ListaFaltantes } from "@/components/documentacion/lista-faltantes";
-import { TiposDocumentoAyuda } from "@/components/documentacion/tipos-ayuda";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -25,15 +23,11 @@ const CLASE_SELECT =
  */
 function FormularioFiltros({
   filtros,
-  tipos,
   hayFiltros,
 }: {
   filtros: FiltrosDocumentacion;
-  tipos: TipoDocumento[];
   hayFiltros: boolean;
 }) {
-  const anios = aniosParaFiltro(new Date().getFullYear());
-
   return (
     <form
       action="/panel/legajos"
@@ -41,38 +35,6 @@ function FormularioFiltros({
       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 md:flex-row md:items-end"
     >
       <input type="hidden" name="vista" value="documentacion" />
-      <div className="flex flex-1 flex-col gap-2">
-        <Label htmlFor="filtro-anio-documentacion">Año</Label>
-        <select
-          id="filtro-anio-documentacion"
-          name="anio"
-          defaultValue={filtros.anio ? String(filtros.anio) : ""}
-          className={CLASE_SELECT}
-        >
-          <option value="">Todos los años</option>
-          {anios.map((anio) => (
-            <option key={anio} value={anio}>
-              {anio}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="flex flex-1 flex-col gap-2">
-        <Label htmlFor="filtro-tipo-documentacion">Tipo de documento</Label>
-        <select
-          id="filtro-tipo-documentacion"
-          name="tipoDocumentoId"
-          defaultValue={filtros.tipoDocumentoId ?? ""}
-          className={CLASE_SELECT}
-        >
-          <option value="">Todos los tipos</option>
-          {tipos.map((tipo) => (
-            <option key={tipo.id} value={tipo.id}>
-              {tipo.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
       <div className="flex flex-1 flex-col gap-2">
         <Label htmlFor="filtro-estado-documentacion">Estado de habilitación</Label>
         <select
@@ -108,33 +70,27 @@ function FormularioFiltros({
  * legajo. Permiso `documentos.leer` (la interfaz oculta; el backend decide).
  */
 export async function ContenidoDocumentacion({ filtros }: { filtros: FiltrosDocumentacion }) {
-  const acceso = await requerirPermiso("documentos.leer", hrefConFiltrosDocumentacion(filtros));
+  // La bandeja es parte del panel operativo: exige `panel.leer` (presidencia y secretaría
+  // hoy; tesorería no la ve hasta que PA-1.15 se cierre, H-1.27).
+  const acceso = await requerirPermiso("panel.leer", hrefConFiltrosDocumentacion(filtros));
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
-  const hayFiltros = Boolean(filtros.anio || filtros.tipoDocumentoId || filtros.estadoHabilitacion);
+  const hayFiltros = Boolean(filtros.estadoHabilitacion);
 
-  let faltantes: Pagina<FaltanteProfesional> | null = null;
-  let tipos: TipoDocumento[] = [];
+  let faltantes: Pagina<ProfesionalDocumentacionPendiente> | null = null;
   let error: unknown = null;
   try {
-    const [paginaFaltantes, paginaTipos] = await Promise.all([
-      apiServidor().listDocumentosFaltantes({
-        anio: filtros.anio,
-        tipoDocumentoId: filtros.tipoDocumentoId,
-        estadoHabilitacion: filtros.estadoHabilitacion,
-        limite: 100,
-      }),
-      apiServidor().listTiposDocumento({ limite: 100 }),
-    ]);
-    faltantes = paginaFaltantes;
-    tipos = paginaTipos.datos;
+    faltantes = await apiServidor().listPanelDocumentacionFaltante({
+      estadoHabilitacion: filtros.estadoHabilitacion,
+      limite: 100,
+    });
   } catch (e) {
     error = e;
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <FormularioFiltros filtros={filtros} tipos={tipos} hayFiltros={hayFiltros} />
+      <FormularioFiltros filtros={filtros} hayFiltros={hayFiltros} />
       {error ? (
         <EstadoPorError
           error={error}
@@ -143,13 +99,12 @@ export async function ContenidoDocumentacion({ filtros }: { filtros: FiltrosDocu
         />
       ) : faltantes && faltantes.datos.length === 0 ? (
         <EstadoVacio
-          titulo="Sin documentación pendiente"
-          descripcion="No hay documentación pendiente para los filtros elegidos."
+          titulo="Sin documentación incompleta"
+          descripcion="No hay legajos con obligatorios sin aprobar para el filtro elegido."
         />
       ) : faltantes ? (
         <ListaFaltantes faltantes={faltantes.datos} />
       ) : null}
-      {tipos.length > 0 ? <TiposDocumentoAyuda tipos={tipos} /> : null}
     </div>
   );
 }

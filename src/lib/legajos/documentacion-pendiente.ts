@@ -21,11 +21,15 @@ const MAXIMA_CANTIDAD_DE_PAGINAS = 20;
  */
 export const resumenDocumentacionPendiente = cache(
   async (anio: number): Promise<ResumenDocumentacionPendiente> => {
+    // La reunión 2026-12-13 cambió el criterio: ya no es «sin presentar en el año» sino
+    // «obligatorios sin aprobar», y el conteo sale de la bandeja del panel (`panel.leer`).
+    // El año queda en la firma porque la renovación anual vuelve cuando PA-1.13 se cierre.
+    void anio;
     let legajos = 0;
     let cursor: string | undefined;
     for (let pagina = 0; pagina < MAXIMA_CANTIDAD_DE_PAGINAS; pagina++) {
       const resultado = await conReintento429(() =>
-        apiServidor().listDocumentosFaltantes({ anio, limite: LIMITE_POR_PAGINA, cursor }),
+        apiServidor().listPanelDocumentacionFaltante({ limite: LIMITE_POR_PAGINA, cursor }),
       );
       legajos += resultado.datos.length;
       if (!resultado.siguienteCursor) return { legajos, completo: true };

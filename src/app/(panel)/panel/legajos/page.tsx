@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Download, FileWarning } from "lucide-react";
-import { Label, SearchField, buttonVariants } from "@heroui/react";
+import { FileWarning } from "lucide-react";
+import { Label, SearchField } from "@heroui/react";
 import { apiServidor } from "@/lib/api/servidor";
 import { ESTADOS_HABILITACION, type EstadoHabilitacion } from "@/lib/api/tipos";
 import { requerirPermiso } from "@/lib/auth/sesion";
@@ -29,6 +29,7 @@ import { EstadoSinPermiso } from "@/components/estados/estado-sin-permiso";
 import { EstadoVacio } from "@/components/estados/estado-vacio";
 import { ContenidoDocumentacion } from "@/components/documentacion/contenido-documentacion";
 import { EsqueletoDocumentacion } from "@/components/documentacion/esqueleto-documentacion";
+import { BotonExportarCsv } from "@/components/legajos/lista/boton-exportar-csv";
 import { ListaLegajos } from "@/components/legajos/lista/lista-legajos";
 import { EsqueletoListaLegajos } from "@/components/legajos/lista/esqueleto-lista";
 import { PestanasEstado, type PestanaEstado } from "@/components/legajos/lista/pestanas-estado";
@@ -130,21 +131,16 @@ async function AccionesLegajos({ searchParams }: { searchParams: SearchParams })
   const acceso = await requerirPermiso("profesionales.leer", hrefConFiltros(filtros));
   if (acceso.estado !== "permitido") return null;
   const puedeCrear = tienePermiso(acceso.sesion, "profesionales.crear");
+  const puedeExportar = tienePermiso(acceso.sesion, "profesionales.exportar");
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      {/* Enlace común (no Link): la ruta CSV no se precarga y `download` la baja directo. */}
-      <a
-        href={hrefCsvLegajos(filtros)}
-        download
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "min-h-12 justify-center px-5 text-lg",
-        )}
-      >
-        <Download aria-hidden="true" />
-        Exportar CSV
-      </a>
+      {puedeExportar ? (
+        <BotonExportarCsv
+          href={hrefCsvLegajos(filtros)}
+          estadoHabilitacion={filtros.estadoHabilitacion}
+        />
+      ) : null}
       {puedeCrear ? <BotonNuevoLegajo /> : null}
     </div>
   );
@@ -249,8 +245,8 @@ function EnlaceDocumentacionPendiente({
         <span className="font-bold">Documentación pendiente</span>
         <span className="text-base text-muted-foreground">
           {resumen
-            ? `${resumen.legajos}${resumen.completo ? "" : "+"} legajos en ${anio}`
-            : `Ver el detalle de ${anio}`}
+            ? `${resumen.legajos}${resumen.completo ? "" : "+"} legajos incompletos`
+            : "Ver el detalle"}
         </span>
       </span>
     </Link>
@@ -289,7 +285,7 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
   if (acceso.estado !== "permitido") return <EstadoSinPermiso />;
 
   const hayFiltros = Boolean(filtros.q || filtros.estadoHabilitacion);
-  const puedeLeerDocumentos = tienePermiso(acceso.sesion, "documentos.leer");
+  const puedeVerBandeja = tienePermiso(acceso.sesion, "panel.leer");
 
   // Año en curso para la tarjeta «Documentación pendiente»: `connection()` fija
   // el instante al request (sin esto, el prerender de Next 16 rechaza leer el reloj).
@@ -297,7 +293,7 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
   const anioActual = new Date().getFullYear();
 
   // En paralelo: la página filtrada, los totales del registro, el mapa de fotos y
-  // el conteo de documentación pendiente (solo con `documentos.leer`). Todo menos
+  // el conteo de documentación pendiente (la bandeja es de `panel.leer`). Todo menos
   // la página degradada: un error secundario no impide mostrar la lista.
   const [resultadoPagina, resultadoResumen, resultadoFotos, resultadoPendientes] =
     await Promise.allSettled([
@@ -308,7 +304,7 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
       }),
       resumenLegajos(),
       fotosDeProfesionales(),
-      puedeLeerDocumentos ? resumenDocumentacionPendiente(anioActual) : Promise.resolve(null),
+      puedeVerBandeja ? resumenDocumentacionPendiente(anioActual) : Promise.resolve(null),
     ]);
 
   const pagina = resultadoPagina.status === "fulfilled" ? resultadoPagina.value : null;
@@ -327,7 +323,7 @@ async function ContenidoLegajos({ filtros }: { filtros: FiltrosLeidosLegajos }) 
             seleccionada={filtros.estadoHabilitacion ?? PESTANA_TODOS}
             pestanas={pestanasDeEstado(filtros, resumen)}
           />
-          {puedeLeerDocumentos ? (
+          {puedeVerBandeja ? (
             <EnlaceDocumentacionPendiente anio={anioActual} resumen={pendientes} />
           ) : null}
           <FormularioBusqueda filtros={filtros} hayFiltros={hayFiltros} />
