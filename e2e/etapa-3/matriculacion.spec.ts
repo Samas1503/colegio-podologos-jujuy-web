@@ -31,7 +31,10 @@ test.describe("solicitud de matriculación", () => {
       .fill("Título habilitante");
 
     await page.getByRole("button", { name: "Enviar solicitud" }).click();
-    await expect(page.getByText(/código de país/)).toBeVisible();
+    // El cartel exacto de la validación E.164 del cliente (RN-3.13), no la ayuda del campo.
+    await expect(
+      page.getByText("Escriba el teléfono con el código de país. Ejemplo ficticio: +540000000000."),
+    ).toBeVisible();
   });
 
   test("envío correcto muestra el éxito sin id ni seguimiento", async ({ page }) => {

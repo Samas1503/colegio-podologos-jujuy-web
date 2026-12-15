@@ -113,7 +113,7 @@ export const LONGITUD_MAXIMA_MOTIVO = 500;
 
 /** Textos de errores del contrato, exactos de la spec (H-1.20, H-1.22). */
 export const ERRORES_CIRCUITO = {
-  referenciaInvalida: "El archivo no se puede usar para este documento. Súbalo de nuevo.",
+  referenciaInvalida: "El archivo no se puede usar para este documento. Subilo de nuevo.",
   transicionInvalida: "Este documento ya fue revisado. Se actualizó el estado.",
   duplicado: "Ese tipo de documento ya fue presentado para este año.",
   archivoGrande: "El archivo supera el tamaño permitido.",

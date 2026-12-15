@@ -14,7 +14,7 @@ test.describe("portal público: autoridades, legislación y portada", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Legislación" })).toBeVisible();
     await esperarCarga(page);
     await expect(
-      page.getByRole("heading", { name: "Ley 5784/13 del ejercicio de la podología" }),
+      page.getByRole("heading", { name: "Ley 5784/18 del ejercicio de la podología" }),
     ).toBeVisible();
     const fuente = page.getByRole("link", { name: /Fuente oficial/ });
     await expect(fuente).toBeVisible();

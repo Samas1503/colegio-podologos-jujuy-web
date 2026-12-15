@@ -39,8 +39,9 @@ test.describe("quejas y sugerencias", () => {
     await page.goto("/profesional/sugerencias");
     await page.getByRole("radio", { name: /Queja/ }).check();
     await page.getByLabel("Escriba el texto").fill("Corta");
-    await page.getByRole("button", { name: "Enviar" }).click();
-    await expect(page.getByText(/al menos 10 caracteres/)).toBeVisible();
+    // H-3Q.1: con menos de 10 caracteres el botón no se habilita y el contador avisa el mínimo.
+    await expect(page.getByRole("button", { name: "Enviar" })).toBeDisabled();
+    await expect(page.getByText(/Escriba al menos 10 caracteres/)).toBeVisible();
   });
 
   test("presidencia ve la bandeja y responde una sugerencia", async ({ page, context }) => {

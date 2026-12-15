@@ -62,9 +62,10 @@ function cors(req) {
   return origen
     ? {
         "Access-Control-Allow-Origin": origen,
-        "Access-Control-Allow-Headers": "Accept, Content-Type, X-Tenant-Slug, X-Request-Id",
+        "Access-Control-Allow-Headers":
+          "Accept, Content-Type, X-Tenant-Slug, X-Request-Id, Idempotency-Key",
         "Access-Control-Expose-Headers": "X-Request-Id",
-        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         Vary: "Origin",
       }
     : {};
@@ -561,10 +562,15 @@ async function atender(req, res) {
   }
 
   // Envío público de la solicitud de matriculación: sin sesión, con Idempotency-Key.
+  // Es una llamada directa del navegador como la verificación: preflight y CORS.
+  if (ruta === `/v1/publico/${TENANT.slug}/solicitudes-matriculacion` && metodo === "OPTIONS") {
+    return enviar(res, 204, undefined, cors(req));
+  }
   if (ruta === `/v1/publico/${TENANT.slug}/solicitudes-matriculacion` && metodo === "POST") {
+    const corsPublico = cors(req);
     const clave = req.headers["idempotency-key"];
     if (!clave || typeof clave !== "string" || clave.length < 8 || clave.length > 200) {
-      return problema(res, 400, "SOLICITUD_INVALIDA");
+      return problema(res, 400, "SOLICITUD_INVALIDA", {}, corsPublico);
     }
     const cuerpo = (await leerCuerpo(req).catch(() => undefined)) ?? {};
     const nombre = typeof cuerpo.nombreCompleto === "string" ? cuerpo.nombreCompleto.trim() : "";
@@ -590,13 +596,13 @@ async function atender(req, res) {
       !/^\+?[0-9 ().-]{6,40}$/.test(telefono) ||
       !documentosValidos
     ) {
-      return problema(res, 400, "SOLICITUD_INVALIDA");
+      return problema(res, 400, "SOLICITUD_INVALIDA", {}, corsPublico);
     }
     // Idempotencia por clave: misma clave devuelve la misma solicitud con 200.
     const repetida = estado.solicitudesMatriculacion.find((x) => x.claveIdempotencia === clave);
     if (repetida) {
       const { claveIdempotencia, ...salida } = repetida;
-      return enviar(res, 200, salida);
+      return enviar(res, 200, salida, corsPublico);
     }
     estado.contadorSolicitudes += 1;
     const nueva = {
@@ -617,7 +623,10 @@ async function atender(req, res) {
     };
     estado.solicitudesMatriculacion.push(nueva);
     const { claveIdempotencia, ...salida } = nueva;
-    return enviar(res, 201, salida, { Location: `/v1/solicitudes-matriculacion/${nueva.id}` });
+    return enviar(res, 201, salida, {
+      ...corsPublico,
+      Location: `/v1/solicitudes-matriculacion/${nueva.id}`,
+    });
   }
 
   if (ruta === "/v1/auth/dev/sesion" && metodo === "POST") {
@@ -1384,8 +1393,10 @@ async function atender(req, res) {
     }
   }
 
+  // El catálogo de tipos no tiene datos personales y el profesional lo necesita para
+  // presentar: la simulada lo sirve a cualquier autenticado (zona gris del contrato,
+  // anotada en el cerebro hasta que el backend la cierre).
   if (ruta === "/v1/tipos-documento" && metodo === "GET") {
-    if (!permitido(sesion, ROLES_LECTURA)) return problema(res, 403, "SIN_PERMISO");
     return paginar(res, TIPOS_DOCUMENTO, url);
   }
 

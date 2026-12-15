@@ -68,7 +68,7 @@ const MENSAJES_POR_CODIGO: Record<string, string> = {
   DOCUMENTACION_INCOMPLETA:
     "No se puede emitir la credencial: falta aprobar documentación obligatoria.",
   TRANSICION_INVALIDA: "Este documento ya fue revisado. Se actualizó el estado.",
-  REFERENCIA_INVALIDA: "El archivo no se puede usar para este documento. Súbalo de nuevo.",
+  REFERENCIA_INVALIDA: "El archivo no se puede usar para este documento. Subilo de nuevo.",
   RESPALDO_NO_APROBADO: "Primero tiene que estar aprobado el documento de respaldo.",
   SOLICITUD_YA_RESUELTA: "Esta solicitud ya fue resuelta.",
   ESTADO_INVALIDO: "Ese cambio de estado no corresponde. Actualice la página e intente de nuevo.",

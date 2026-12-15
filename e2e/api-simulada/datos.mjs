@@ -217,14 +217,41 @@ export function crearEstado() {
       motivoRevision: "El documento no es legible.",
       revisadoEn: "2026-03-02T12:00:00.000Z",
     },
-  ].map((d) => ({
-    ...d,
-    tipoDocumento: {
-      id: d.tipoDocumento.id,
-      codigo: d.tipoDocumento.codigo,
-      nombre: d.tipoDocumento.nombre,
-    },
-  }));
+  ]
+    .map((d) => ({
+      ...d,
+      tipoDocumento: {
+        id: d.tipoDocumento.id,
+        codigo: d.tipoDocumento.codigo,
+        nombre: d.tipoDocumento.nombre,
+      },
+    }))
+    .concat(
+      // El resto de los legajos ficticios (salvo el 1 y el 3, incompletos a propósito
+      // para el circuito y el bloqueo) tiene los tres obligatorios aprobados: la
+      // emisión de credencial en los tests de credenciales usa estos legajos.
+      profesionales
+        .filter((p) => {
+          const n = Number(p.matricula.replace("MP-", ""));
+          return p.id !== ID_PROFESIONAL_CON_ERROR && n >= 2 && n <= 60 && n !== 3;
+        })
+        .flatMap((p) => {
+          const n = Number(p.matricula.replace("MP-", ""));
+          return [TIPOS_DOCUMENTO[0], TIPOS_DOCUMENTO[1], TIPOS_DOCUMENTO[2]].map(
+            (tipo, indiceTipo) => ({
+              id: `50000000-0000-4000-a000-${String(n * 10 + indiceTipo).padStart(12, "0")}`,
+              profesionalId: p.id,
+              tipoDocumento: { id: tipo.id, codigo: tipo.codigo, nombre: tipo.nombre },
+              estado: "aprobado",
+              anio: 2025,
+              presentadoEn: "2025-02-01T12:00:00.000Z",
+              archivoId: null,
+              motivoRevision: null,
+              revisadoEn: "2025-02-05T12:00:00.000Z",
+            }),
+          );
+        }),
+    );
 
   // Credenciales vigentes por profesionalId. El token solo aparece al final de urlVerificacion.
   const credenciales = new Map([

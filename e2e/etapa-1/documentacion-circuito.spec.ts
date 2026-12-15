@@ -101,6 +101,8 @@ test.describe("bloqueo de emisión por documentación incompleta", () => {
       return;
     }
     await emitir.click();
+    // La emisión siempre pide confirmación; el 409 llega después de confirmar.
+    await page.getByRole("button", { name: "Confirmar emisión" }).click();
     // El 409 del contrato muestra los faltantes con enlaces a la documentación.
     await expect(page.getByText(/no se puede emitir|documentación incompleta/i)).toBeVisible({
       timeout: 15_000,

@@ -36,6 +36,11 @@ const RUTAS_BARRIDOS: Destino[] = [
   { ruta: "/profesional", usuario: "profesional" },
   { ruta: "/profesional/mi-legajo", usuario: "profesional" },
   { ruta: "/profesional/mi-credencial", usuario: "profesional" },
+  { ruta: "/matricularme" },
+  { ruta: "/panel/solicitudes-matriculacion", usuario: "secretaria" },
+  { ruta: "/panel/sugerencias", usuario: "presidencia" },
+  { ruta: "/profesional/mi-documentacion", usuario: "profesional" },
+  { ruta: "/profesional/sugerencias", usuario: "profesional" },
 ];
 
 // Detalles públicos y formularios del panel que usan los specs pero no están en la matriz
