@@ -19,6 +19,10 @@ Las specs equivalentes del backend existen en `gestion-profesionales-api/docs/sp
 | [Etapa 4, anexo C — Código interno de afecciones](etapa-4-anexo-c-codigo-interno-afecciones.md) | Íconos, leyenda y selector de los 30 códigos del Colegio, solo para profesionales.        | Spec, sin implementar |
 | [Etapa 5 — Gestión económica](etapa-5-gestion-economica.md)                                     | Movimientos, fondos y cuotas sin fijar importes.                                          | Spec, sin implementar |
 | [Etapa 6 — Comisión por uso del sistema](etapa-6-comision-por-uso.md)                           | Planificada. No implementar hasta su aprobación (~1 año).                                 | Plan, sin implementar |
+| [Etapa 3, anexo — Quejas y sugerencias](etapa-3-anexo-quejas-y-sugerencias.md)                  | Envío del profesional y bandeja de directivos, sin exposición pública.                    | Spec, sin implementar |
+| [Etapa 7 — Dictado por voz con IA propia](etapa-7-dictado-por-voz-con-ia-propia.md)             | Planificada. IA local del servidor, sin datos en la nube ni precios.                      | Plan, sin implementar |
+| [Etapa 8 — Simulador 3D ampliado](etapa-8-simulador-3d-ampliado.md)                             | Planificada. Simulador por zonas con objetivos de aprendizaje.                            | Plan, sin implementar |
+| [Etapa 9 — Especialidades en perfiles](etapa-9-especialidades-en-perfiles.md)                   | Planificada. Especialidades validadas, solo cuando el Colegio defina el catálogo.         | Plan, sin implementar |
 
 ## Cómo leer una spec
 
@@ -31,6 +35,8 @@ Cada spec de etapa tiene las mismas 15 secciones numeradas. Los identificadores 
 - `P-nn`: pregunta abierta de [../preguntas-abiertas.md](../preguntas-abiertas.md).
 
 Las historias tienen criterios Dado/Cuando/Entonces con locator accesible, respuesta simulada de API y aserción visible. El test citado se escribe en `@playwright/test`.
+
+**Actualización de la reunión del 2026-12-13.** Las etapas 0 a 4 sumaron una sección 16 con lo decidido en la [reunión](../referencias/reunion-2026-12-13.md). Cada sección 16 manda sobre las anteriores de su spec donde difiera y continúa la numeración de `H`, `RN` y `T` sin repetir identificadores. El anexo de quejas usa `H-3Q.n`, `RN-3Q.Un` y `T-3Q.nn`. La matriz de trazabilidad de abajo cubre los criterios originales; los criterios de la reunión se trazan dentro de cada spec, en su sección 16.
 
 ## Dependencias
 

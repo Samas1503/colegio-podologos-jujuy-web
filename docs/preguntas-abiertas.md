@@ -63,6 +63,10 @@ Estas preguntas se registran en el backend con código PA-x.y; el frontend las r
 - **PA-0.14.** Quién compra y registra el dominio propio del Colegio (se compra con el mail del Colegio). Hasta tenerlo, las credenciales son de prueba ([ADR 0008](adr/0008-credenciales-de-prueba-hasta-el-dominio-propio.md)).
 - **PA-0.15.** Qué servicio de almacenamiento en la nube se contrata para imágenes y fotos, incluidas las de historias clínicas. Requiere un servicio pago, a definir por separado.
 - **PA-0.16.** Qué vía tienen los matriculados que no tengan cuenta de Google, si el ingreso es solo por Google ([ADR 0007](adr/0007-ingreso-con-cuenta-de-google.md)).
+- **PA-0.17.** Qué operación ejecuta la materialización del primer ingreso con Google (endpoint o hook del backend) y si el frontend la invoca después del callback o el backend la dispara solo. Hasta documentarse en OpenAPI, el punto de invocación queda previsto sin implementar.
+- **PA-0.18.** Si el backend expone el estado del dominio o de la configuración de verificación, para que el aviso de credenciales de prueba refleje la configuración real en vez de la comparación de host del frontend ([ADR 0008](adr/0008-credenciales-de-prueba-hasta-el-dominio-propio.md)).
+- **PA-0.19.** Si el backend expone los límites de tamaño y los tipos admitidos por contexto de archivo, o si el frontend mantiene valores orientativos propios y el 413/400 del backend sigue siendo la única verdad.
+- **PA-0.20.** La matriz generada del backend usa `usuario.asignar_rol` y el anexo de usuarios usa `rol.asignar`/`rol.retirar` para el mismo permiso, con valores que difieren para presidencia. ¿Qué códigos devuelve `/v1/auth/me`? Mientras tanto la política de rutas no depende de ese código.
 - **PA-1.12.** Si las credenciales se pueden imprimir antes de fin de año.
 - **PA-1.13.** Lista exacta de los 15 documentos requeridos del legajo y cuáles son obligatorios (la confirma el Colegio). El circuito de revisión se implementa genérico por tipo mientras tanto.
 - **PA-1.14.** Contenido exacto de la credencial. Dato institucional pendiente.
