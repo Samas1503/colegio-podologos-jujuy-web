@@ -73,7 +73,8 @@ test.describe("solicitudes de matriculación internas", () => {
 
     // La matrícula va en el formulario y la aprobación confirma en diálogo (RN-3.15).
     // La matrícula es única por proyecto: la simulada la exige sin duplicados.
-    const sufijo = { celular: "9101", tablet: "9102", escritorio: "9103" }[testInfo.project.name] ?? "9199";
+    const sufijo =
+      { celular: "9101", tablet: "9102", escritorio: "9103" }[testInfo.project.name] ?? "9199";
     await page.getByLabel("Matrícula para el legajo").fill(`MP-${sufijo}`);
     await page.getByRole("button", { name: "Aprobar e iniciar el legajo" }).click();
     await page.getByRole("button", { name: "Confirmar aprobación" }).click();

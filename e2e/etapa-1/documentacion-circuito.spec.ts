@@ -108,9 +108,7 @@ test.describe("bloqueo de emisión por documentación incompleta", () => {
       timeout: 15_000,
     });
     // H-1.24: cada tipo faltante enlaza a la documentación del legajo con su nombre.
-    const enlaceFaltante = page
-      .getByRole("link", { name: "DNI original y copia" })
-      .first();
+    const enlaceFaltante = page.getByRole("link", { name: "DNI original y copia" }).first();
     await expect(enlaceFaltante).toBeVisible();
     await expect(enlaceFaltante).toHaveAttribute(
       "href",
