@@ -332,3 +332,11 @@ Decisiones y trampas:
 - La barra es full-width con margen como el pie (sin max-w interior): con max-w-6xl el contenido envuelve por apenas 4px a 1440px.
 - En desarrollo el indicador «N» de devtools de Next tapa el botón Menú en las capturas — no es un defecto del diseño; verificar midiendo el DOM u ocultando `nextjs-portal` al capturar.
 - Verificación: 274/274 e2e de las suites tocadas (portada, accesibilidad, responsive, ingresar, padrón) + gate completo en verde.
+
+## Bitácora — corrección del menú móvil tras el rediseño (sesión posterior)
+
+- **Síntoma**: tras convertir el encabezado en barra flotante con `backdrop-blur`, el panel del menú móvil se pintaba detrás del contenido en la mayoría de las páginas (en `/padron` no por casualidad de composición).
+- **Causa raíz**: `backdrop-filter` crea un contexto de apilamiento en la barra; el `z-50` del panel queda confinado dentro de ese contexto y no compite contra elementos del contenido de la página que generan sus propias capas (posicionados, halos). El apilamiento se resuelve a nivel del ancestro común.
+- **Fix**: `relative z-40` en el `<header>` de `marco-publico.tsx` — una sola línea. Todo el encabezado compite como capa única alta; el panel hereda esa victoria sin importar cuántos contextos internos haya.
+- **Lección reutilizable**: cualquier panel desplegable que viva dentro de una barra con `backdrop-blur`/`backdrop-filter` tiene su z-index encapsulado — la elevación debe hacerse en el ancestro que compite con el resto de la página, no en el panel mismo. Z-index alto en el hijo nunca escapa del contexto del padre.
+- Verificado con capturas en `/ingresar`, `/cursos` y `/padron` a 390px con el menú abierto, lint limpio y 10/10 en la spec de portada.
